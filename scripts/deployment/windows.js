@@ -31,6 +31,7 @@ async function main() {
     require(path.join(scriptsPath, "pre-commit.js"));
 
     fs.rmSync(scriptsPath, { recursive: true, force: true });
+    fs.rmSync(path.join(nwjsPath, "nw.exe"), { recursive: true, force: true });
 }
 
 main().catch(err => {
