@@ -55,6 +55,7 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
 - Save files have changed format/location once again, so your old saves can't be transferred. Sorry!
 - Cleric AI is more aggressive when it comes to healing.
 - Buffed the Small Chest on the island just off Adon. It might help against Laeryidyean!
+- Increased rarity of condensed gel and rare enemy accessories.
 - Dalia's side quest also gets a "HELP WANTED" sign so it's more obvious.
 - Compressed all image assets, reducing file size be 20.24 MB!
 
