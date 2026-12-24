@@ -37,3 +37,39 @@ weapon = function(name, amount=1) {
 armor = function(name, amount=1) {
     $gameParty.gainItem($dataArmors[Yanfly.ArmorIdRef[name]], amount);
 };
+
+(function() {
+    var _SceneManager_updateMain = SceneManager.updateMain;
+    var tabWasPressed = false;
+    SceneManager.updateMain = function() {
+        _SceneManager_updateMain.apply(this, arguments);
+        updatePlaytestSpeedToggle();
+    };
+
+    function updatePlaytestSpeedToggle() {
+        var tabPressed = Input.isPressed('tab');
+        var tabTriggered = tabPressed && !tabWasPressed;
+        tabWasPressed = tabPressed;
+
+        if (!$gameTemp || !$gameTemp.isPlaytest()) return;
+        if (typeof DebugManager === 'undefined') return;
+        if (!tabTriggered) return;
+        if (isTabUsedByScene()) return;
+
+        DebugManager.gameSpeed = DebugManager.gameSpeed === 2 ? 1 : 2;
+        syncPlaytestSpeedControl();
+    }
+
+    function isTabUsedByScene() {
+        var scene = SceneManager._scene;
+        return scene instanceof Scene_Shop ||
+            scene instanceof Scene_Equip ||
+            (typeof Scene_Synthesis !== 'undefined' && scene instanceof Scene_Synthesis);
+    }
+
+    function syncPlaytestSpeedControl() {
+        if (typeof MakerManager === 'undefined' || !MakerManager.document) return;
+        var speedSelect = MakerManager.document.getElementById('gameSpd');
+        if (speedSelect) speedSelect.value = String(DebugManager.gameSpeed);
+    }
+})();

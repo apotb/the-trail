@@ -410,6 +410,8 @@ SceneManager.updateMain = function() {
 	if(DebugManager.gameSpeed === 1) {
 		_.SceneManager_updateMain.apply(this, arguments);
 	} else {
+		this._currentTime = this._getTimeInMsWithoutMobileSafari();
+		this._accumulator = 0.0;
 		for(let i = 0; i < DebugManager.gameSpeed; i++) {
 			this.updateInputData();
 			this.changeScene();
