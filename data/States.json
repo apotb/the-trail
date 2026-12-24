@@ -7054,11 +7054,6 @@
         "code": 61,
         "dataId": 0,
         "value": 1
-      },
-      {
-        "code": 61,
-        "dataId": 0,
-        "value": 1
       }
     ],
     "iconIndex": 0,
@@ -7069,7 +7064,7 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "Mimic +2 Turns",
+    "name": "Mimic +1 Turn #1",
     "note": "<Custom Passive Condition>\ncondition = !$gameMap.inRuinedFort();\n</Custom Passive Condition>",
     "overlay": 0,
     "priority": 0,
@@ -8269,7 +8264,13 @@
     "id": 244,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
-    "traits": [],
+    "traits": [
+      {
+        "code": 61,
+        "dataId": 0,
+        "value": 1
+      }
+    ],
     "iconIndex": 0,
     "maxTurns": 1,
     "message1": "",
@@ -8278,10 +8279,10 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Mimic +1 Turn #2",
+    "note": "<Custom Passive Condition>\ncondition = !$gameMap.inRuinedFort() && $gameMap.mapId() != 203;\n</Custom Passive Condition>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 0,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
