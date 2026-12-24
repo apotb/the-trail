@@ -12,15 +12,6 @@ date = new Date();
 // CHRISTMAS
 //
 
-if (date.getMonth() === 11) {
-    Christmas();
-} else {
-    Scene_Title.prototype.initialize = function() {
-        Seasons_Scene_Title_initialize.call(this);
-        $gameSwitches.setValue(81, false);
-    }
-}
-
 Christmas = function() {
     // Switch
     var Seasons_Scene_Title_initialize = Scene_Title.prototype.initialize;
@@ -47,3 +38,12 @@ Christmas = function() {
         }
     };
 };
+
+if (date.getMonth() === 11) {
+    Christmas();
+} else {
+    Scene_Title.prototype.initialize = function() {
+        Seasons_Scene_Title_initialize.call(this);
+        $gameSwitches.setValue(81, false);
+    }
+}
