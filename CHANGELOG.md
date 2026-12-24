@@ -48,9 +48,10 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
   - Sunken Captain
 
 ### Changes
-- Revamped Laeryidyean's Forest.
+- Revamped Haven Harbor and Laeryidyean's Forest.
 - You can now defeat Dilong and complete the Frozen Labyrinth before entering Telluria Castle Town.
 - Seshat's Charm is now a magic equip.
+- Sam's fast-travel doors require Sam's Key (obtained via Gangster's Paradise quest).
 - Updated the logo.
 - Save files have changed format/location once again, so your old saves can't be transferred. Sorry!
 - Cleric AI is more aggressive when it comes to healing.
