@@ -84,6 +84,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Fixed being able to use lower-level meals at full HP while a higher level of Well Fed is already active.
 - Fixed monsters not respawning after Laeryidyean's defeat.
 - Fixed boulder sound spamming when it can't move.
+- Fixed followers still being translucent after leaving Sand Stomper Sanctum with the Classified Documents.
 - Fixed Steam Cloud not working on Windows/Linux.
 - Fixed Discord Rich Presence not working.
 - Fixed Spears and Knuckles using the wrong motion.
