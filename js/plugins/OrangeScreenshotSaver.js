@@ -19,7 +19,7 @@ var OrangeScreenshotSaver = OrangeScreenshotSaver || {};
 
   const fs = require('fs');
   const path = require('path');
-  const screenshotPath = path.join(StorageManager.localFileDirectoryPath(), './screenshots');
+  const screenshotPath = path.join(StorageManager.localFileDirectoryPath(), '..', 'screenshots');
 
   $.generateFileName = function(){
     var date = new Date();

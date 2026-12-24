@@ -623,7 +623,7 @@ StorageManager.backup = function(savefileId) {
             var dirPath = this.localFileDirectoryPath();
             var filePath = this.localFilePath(savefileId) + ".bak";
             if (!fs.existsSync(dirPath)) {
-                fs.mkdirSync(dirPath);
+                fs.mkdirSync(dirPath, { recursive: true });
             }
             fs.writeFileSync(filePath, compressed);
         } else {
@@ -666,7 +666,7 @@ StorageManager.restoreBackup = function(savefileId) {
             var dirPath = this.localFileDirectoryPath();
             var filePath = this.localFilePath(savefileId);
             if (!fs.existsSync(dirPath)) {
-                fs.mkdirSync(dirPath);
+                fs.mkdirSync(dirPath, { recursive: true });
             }
             fs.writeFileSync(filePath, compressed);
             fs.unlinkSync(filePath + ".bak");
@@ -720,7 +720,7 @@ StorageManager.saveToLocalFile = function(savefileId, json) {
     var dirPath = this.localFileDirectoryPath();
     var filePath = this.localFilePath(savefileId);
     if (!fs.existsSync(dirPath)) {
-        fs.mkdirSync(dirPath);
+        fs.mkdirSync(dirPath, { recursive: true });
     }
     if (savefileId > 0 && fs.existsSync(filePath)) this.replaceFile(dirPath, filePath, data);
     else fs.writeFileSync(filePath, data);
@@ -800,26 +800,19 @@ StorageManager.localFileDirectoryPath = function() {
     const path = require('path');
     let directoryPath;
     if (process.platform === 'win32') {
-        directoryPath = path.join(process.env.APPDATA, '.thetrail/');
+        directoryPath = path.join(process.env.APPDATA, 'The Trail', 'save');
     } else if (process.platform === 'darwin') {
-        directoryPath = path.join(process.env.HOME, 'Library', 'Application Support', 'The Trail/');
+        directoryPath = path.join(process.env.HOME, 'Library', 'Application Support', 'The Trail', 'save');
     } else {
-        directoryPath = path.join(process.env.HOME, '.local', 'share', '.thetrail/');
+        const dataHome = process.env.XDG_DATA_HOME || path.join(process.env.HOME, '.local', 'share');
+        directoryPath = path.join(dataHome, 'The Trail', 'save');
     }
     if (!fs.existsSync(directoryPath)) fs.mkdirSync(directoryPath, { recursive: true });
     return directoryPath;
 };
 
 StorageManager.localFilePath = function(savefileId) {
-    var name;
-    if (savefileId < 0) {
-        name = 'config.rpgsave';
-    } else if (savefileId === 0) {
-        name = 'global.rpgsave';
-    } else {
-        name = 'file%1.rpgsave'.format(savefileId);
-    }
-    return this.localFileDirectoryPath() + name;
+    // YEP_SaveCore.js
 };
 
 StorageManager.webStorageKey = function(savefileId) {
