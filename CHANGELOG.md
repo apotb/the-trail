@@ -66,6 +66,7 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
 - Fixed getting Frozen Labyrinth party members early when fast traveling to Frozen Labyrinth.
 - Fixed occasional crash when saving for the first time due to leaderboards.
 - Fixed Steam Cloud not working on Windows/Linux.
+- Fixed Discord Rich Presence not working.
 - Fixed Spears and Knuckles using the wrong motion.
 - Fixed duplicate light shining from Bandito Hideout entrance.
 - Fixed Laeryidyean using the wrong bust at the beginning of his pre-battle dialogue.
