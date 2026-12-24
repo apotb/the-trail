@@ -71,6 +71,7 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
 - Fixed Spears and Knuckles using the wrong motion.
 - Fixed duplicate light shining from Bandito Hideout entrance.
 - Fixed Laeryidyean using the wrong bust at the beginning of his pre-battle dialogue.
+- Fixed several typos, minor issues with events, and edge cases.
 
 OUTRO
 
