@@ -55,6 +55,7 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
 - Save files have changed format/location once again, so your old saves can't be transferred. Sorry!
 - Cleric AI is more aggressive when it comes to healing.
 - Buffed the Small Chest on the island just off Adon. It might help against Laeryidyean!
+- Swapped Scaly Gloves and Henry's Gloves in progression.
 - Increased rarity of condensed gel and rare enemy accessories.
 - Enabled real scaling by default. You can disable it by pressing F3.
 - Dalia's side quest also gets a "HELP WANTED" sign so it's more obvious.
