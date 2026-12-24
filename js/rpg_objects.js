@@ -1717,6 +1717,7 @@ Game_Action.EFFECT_GROW             = 42;
 Game_Action.EFFECT_LEARN_SKILL      = 43;
 Game_Action.EFFECT_COMMON_EVENT     = 44;
 Game_Action.SPECIAL_EFFECT_ESCAPE   = 0;
+Game_Action.WELL_FED_LEVELS         = { 6: 1, 4: 2, 5: 3, 97: 4 };
 Game_Action.HITTYPE_CERTAIN         = 0;
 Game_Action.HITTYPE_PHYSICAL        = 1;
 Game_Action.HITTYPE_MAGICAL         = 2;
@@ -2112,6 +2113,10 @@ Game_Action.prototype.testItemEffect = function(target, effect) {
     case Game_Action.EFFECT_RECOVER_MP:
         return target.mp < target.mmp || effect.value1 < 0 || effect.value2 < 0;
     case Game_Action.EFFECT_ADD_STATE:
+        var wellFedLevel = Game_Action.WELL_FED_LEVELS[effect.dataId];
+        if (wellFedLevel) {
+            return target.wellFedLevel() < wellFedLevel;
+        }
         return !target.isStateAffected(effect.dataId);
     case Game_Action.EFFECT_REMOVE_STATE:
         return target.isStateAffected(effect.dataId);
@@ -2810,6 +2815,15 @@ Game_BattlerBase.prototype.eraseState = function(stateId) {
 
 Game_BattlerBase.prototype.isStateAffected = function(stateId) {
     return this._states.contains(stateId);
+};
+
+Game_BattlerBase.prototype.wellFedLevel = function() {
+    var level = 0;
+    if (this.isStateAffected(6)) level = Math.max(level, 1);
+    if (this.isStateAffected(4)) level = Math.max(level, 2);
+    if (this.isStateAffected(5)) level = Math.max(level, 3);
+    if (this.isStateAffected(97)) level = Math.max(level, 4);
+    return level;
 };
 
 Game_BattlerBase.prototype.isDeathStateAffected = function() {
