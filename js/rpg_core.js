@@ -2370,7 +2370,11 @@ Graphics._updateRealScale = function() {
         if (v >= 1 && v - 0.01 <= 1) v = 1;
         this._realScale = Math.min(h, v);
     } else {
-        this._realScale = this._scale;
+        var scale = Math.floor(Math.min(
+            window.innerWidth / this._width,
+            window.innerHeight / this._height
+        ));
+        this._realScale = Math.max(this._scale, scale);
     }
 };
 
@@ -2393,7 +2397,7 @@ Graphics._makeErrorHtml = function(name, message) {
  * @private
  */
 Graphics._defaultStretchMode = function() {
-    return Utils.isNwjs() || Utils.isMobileDevice();
+    return false; // Utils.isNwjs() || Utils.isMobileDevice();
 };
 
 /**
