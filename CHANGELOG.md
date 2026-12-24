@@ -3,6 +3,7 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
 - Haven Harbor + Laeryidyean's Forest revamp
 - HalfMove
 - Firearms
+- Old save files won't work
 
 ### Additions
 - Added Skeleton Cove.
@@ -49,9 +50,13 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
 ### Changes
 - Revamped Laeryidyean's Forest.
 - You can now defeat Dilong and complete the Frozen Labyrinth before entering Telluria Castle Town.
+- Seshat's Charm is now a magic equip.
 - Updated the logo.
+- Save files have changed format/location once again, so your old saves can't be transferred. Sorry!
 - Cleric AI is more aggressive when it comes to healing.
+- Buffed the Small Chest on the island just off Adon. It might help against Laeryidyean!
 - Dalia's side quest also gets a "HELP WANTED" sign so it's more obvious.
+- Compressed all image assets, reducing file size be 20.24 MB!
 
 ### Bug Fixes
 - Fixed Tellurium oreleaf never regrowing.
@@ -61,6 +66,7 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
 - Fixed Steam Cloud not working on Windows/Linux.
 - Fixed Spears and Knuckles using the wrong motion.
 - Fixed duplicate light shining from Bandito Hideout entrance.
+- Fixed Laeryidyean using the wrong bust at the beginning of his pre-battle dialogue.
 
 OUTRO
 
