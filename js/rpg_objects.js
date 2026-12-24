@@ -466,7 +466,7 @@ Game_System.prototype.restoreRareEnemyTries = function() {
 // Small Chests
 
 Game_System.prototype.totalSmallChests = function() {
-    return 43;
+    return 44;
 };
 
 Game_System.prototype.smallChest = function() {
