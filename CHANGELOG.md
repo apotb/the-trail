@@ -69,6 +69,7 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
 - Fixed getting Frozen Labyrinth party members early when fast traveling to Frozen Labyrinth.
 - Fixed occasional crash when saving for the first time due to leaderboards.
 - Fixed seasons not working.
+- Fixed time emoji not rendering on some systems.
 - Fixed unused vehicles appearing in the top-left corner of maps after riding Captain O'Neil's ship.
 - Fixed Steam Cloud not working on Windows/Linux.
 - Fixed Discord Rich Presence not working.
