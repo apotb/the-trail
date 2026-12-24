@@ -1,12 +1,20 @@
 # Alpha 19: Laeryidyean's Forest 3.0 (??/??/2026)
-Happy 8th Trailiversary, everyone! REST OF INTRO
-- Haven Harbor + Laeryidyean's Forest revamp
-- HalfMove
-- Firearms
-- Old save files won't work
+Merry Trailmas and happy holidays, everyone! It's been a while since the last major update, but The Trail is back and better than ever!
+
+We're kicking off the new year with a totally revamped Haven Harbor and Laeryidyean's Forest. Rather than a slog of dialogue and puzzles, Adon's finale is now an intense gauntlet that will push you to the limit on your hunt for Laeryidyean. Make your way to the coast of the new Haven Harbor and explore the watery Skeleton Cove, which will change tide based on the time. The old Laeryidyean's Forest is now known as Relic Forest, and is accessible much later in Telluria Castle Town.
+
+The Dandy Toads are back! Talk to the general in Telluria Castle once you've reached Chapter 5 to start tracking them down. You'll head back to familiar locations as you uncover criminal motives and secret alliances. As loose ends come together, will your party survive, or will you perish in the crossfire?
+
+Firearms are also being introduced with this update. Fire away at your enemies with new weapons such as the Captain's Blunderbuss or Tellurium Rifle! They inflict huge damage, at the cost of requiring a turn to reload. Sabres are also joining the lineup; usable by your knight, they deal slightly less damage, but greatly increase your critical rate.
+
+New bosses, psychoactive compounds, balance changes, progression improvements, and more await you in Alpha 19. Unfortunately, old saves will NOT work with this update... bhe Overworld is more immersive than ever, so if you've been waiting to replay the game, I think now's a better time than ever!
 
 ### Additions
-- Added Skeleton Cove.
+- Added several new areas:
+  - Haven Coast
+  - Lake Haven
+  - Skeleton Cove
+  - Forgotten Ruins
 - Dalia can now serve you food.
 - Added a new achievement: "On My Own Terms"
 - Added 4 weapons:
@@ -26,7 +34,7 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
 - Added 1 power:
   - Sunken Captain's Tide
 - Added 6 items:
-  - Blue Flower
+  - Blue Flower (old flowers were renamed)
   - Sea Serpent Scale
   - Bone
   - Terry's Plans
@@ -46,21 +54,23 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
   - Sunken Sailor
   - Sunken Deadeye
   - Sunken Captain
+- Added 1 small chest.
 
 ### Changes
 - Revamped Haven Harbor and Laeryidyean's Forest.
 - You can now defeat Dilong and complete the Frozen Labyrinth before entering Telluria Castle Town.
 - Seshat's Charm is now a magic equip.
 - Sam's fast-travel doors require Sam's Key (obtained via Gangster's Paradise quest).
-- Updated the logo.
 - Save files have changed format/location once again, so your old saves can't be transferred. Sorry!
 - Cleric AI is more aggressive when it comes to healing.
 - Buffed the Small Chest on the island just off Adon. It might help against Laeryidyean!
 - Swapped Scaly Gloves and Henry's Gloves in progression.
 - Increased rarity of condensed gel and rare enemy accessories.
 - Enabled real scaling by default. You can disable it by pressing F3.
+- Nerfed the Mimic in the Lost Forest from 3 → 2 turns.
+- Ethereal Flute cost changed from 10 Feral Bat Wings to 5 Bat Wings and 5 Feral Bat Wings.
 - Dalia's side quest also gets a "HELP WANTED" sign so it's more obvious.
-- Compressed all image assets, reducing file size be 20.24 MB!
+- Compressed all image assets, reducing file size by 20.24 MB!
 
 ### Bug Fixes
 - Fixed selling multiple copies of the same equipment sometimes only removing one while still paying you for all of them.
@@ -75,10 +85,16 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
 - Fixed Discord Rich Presence not working.
 - Fixed Spears and Knuckles using the wrong motion.
 - Fixed duplicate light shining from Bandito Hideout entrance.
+- Fixed boat spawning in wrong place when leaving Solus Town for Telluria.
+- Fixed "You don't have the Archaic Hourglass" text showing outside the Ruined Fort.
 - Fixed Laeryidyean using the wrong bust at the beginning of his pre-battle dialogue.
 - Fixed several typos, minor issues with events, and edge cases.
 
-OUTRO
+I know, I know, you all are patiently awaiting the Wasteland. I'm excited for it, too! But the side content and revamps had to come eventually, and honestly? The new-and-improved game has raised my standards for all future updates. I'm sure that whatever comes next will blow you all away!
+
+Until then...
+
+...the journey continues.
 
 Yours truly,
 THE TRAIL TEAM
@@ -92,7 +108,7 @@ The Music Update is back! After being reverted during Alpha 15's development, ma
 ### Main Game vs Demo vs Playtest
 - We have introduced a new Playtest on Steam for The Trail, giving each version of the game a specific purpose:
   - MAIN GAME: the full experience for trusted testers, accessed via Steam key bot in Discord, intended for dedicated players
-  - DEMO: play through Chapter 3, cannot earn achievements, intended for promotion/Steam Next Fests
+  - DEMO: play through Chapter 3, cannot earn achievements, intended for promotion/Steam events
   - PLAYTEST: identical to the main game, but you cannot earn achievements, intended for the general public after/instead of the demo
 
 ### Additions
@@ -259,7 +275,7 @@ NOTICE: Old saves will not work with this update!
 - Aqua Gem and Flarestone now give a 50% chance to apply Soaked/Burning Up! respectively.
 - Fiery Tablet recipe includes Blood Pact and Flesh Doll and inherits the effects of both.
   - Also halved the effects of both accessories... they were hard to get, but kind of OP!
-- Heavily nerfed the Champion's Talisman
+- Heavily nerfed the Champion's Talisman.
 - Removed Earth element from Tarantula.
 - Made Goblins weaker to magic.
 - Made Bats more resistant to magic.
