@@ -86,6 +86,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Fixed Spears and Knuckles using the wrong motion.
 - Fixed duplicate light shining from Bandito Hideout entrance.
 - Fixed boat spawning in wrong place when leaving Solus Town for Telluria.
+- Fixed Mini Green Slime encounter breaking if using Give Up to teleport to Solus Town and approaching it from the right.
 - Fixed "You don't have the Archaic Hourglass" text showing outside the Ruined Fort.
 - Fixed Laeryidyean using the wrong bust at the beginning of his pre-battle dialogue.
 - Fixed several typos, minor issues with events, and edge cases.
