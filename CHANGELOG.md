@@ -61,6 +61,7 @@ Happy 8th Trailiversary, everyone! REST OF INTRO
 - Compressed all image assets, reducing file size be 20.24 MB!
 
 ### Bug Fixes
+- Fixed selling multiple copies of the same equipment sometimes only removing one while still paying you for all of them.
 - Fixed Tellurium oreleaf never regrowing.
 - Fixed party members being translucent and not being able to use Recall Potion after leaving Sand Stomper Sanctum.
 - Fixed getting Frozen Labyrinth party members early when fast traveling to Frozen Labyrinth.
