@@ -99,6 +99,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Fixed the time display on the gold window not updating when opened as part of a message box.
 - Fixed "You don't have the Archaic Hourglass" text showing outside the Ruined Fort.
 - Fixed the quest window and time display not fading in/out properly.
+- Fixed Kevin's doorway.
 - Fixed Laeryidyean using the wrong bust at the beginning of his pre-battle dialogue.
 - Fixed several typos, minor issues with events, and edge cases.
 
