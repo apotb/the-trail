@@ -29,7 +29,8 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
   - Pressure Charm
 - Added 1 magic equip:
   - Sunken Crest
-- Added 1 hat:
+- Added 2 hats:
+  - Azure Rose
   - Sunken Captain's Patch
 - Added 1 power:
   - Sunken Captain's Tide
