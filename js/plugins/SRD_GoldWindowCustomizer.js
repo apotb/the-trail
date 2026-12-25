@@ -536,6 +536,8 @@ Imported["SumRndmDde Gold Window Customizer"] = 1.06;
 			this.refresh();
 			this._systemTimeRefresh = $gameSystem.playtimeText();
 		}
+		if (this._gameTimeRefresh !== $gameVariables.value(36)) this.refresh();
+		this._gameTimeRefresh = $gameVariables.value(36);
 	};
 
 	Window_Gold_Customized.prototype.refresh = function() {
