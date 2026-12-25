@@ -73,6 +73,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Ethereal Flute cost changed from 10 Feral Bat Wings to 5 Bat Wings and 5 Feral Bat Wings.
 - Dalia's side quest also gets a "HELP WANTED" sign so it's more obvious.
 - Save files have changed format/location once again, so your old saves can't be transferred. Sorry!
+- Improved autosave efficiency.
 - Your username on leaderboards will appear blue.
 - Compressed all image assets, reducing file size by 20.24 MB!
 
