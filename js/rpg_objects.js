@@ -374,6 +374,9 @@ Game_System.prototype.onBattleStart = function() {
 
 Game_System.prototype.onBattleWin = function() {
     this._winCount++;
+    if ($gameParty.battleMembers().every(actor => actor.isWtypeEquipped(14))) {
+        OrangeGreenworks.activateAchievement('BATTLE_GUNS'); // Firing Squad
+    }
 };
 
 Game_System.prototype.onBattleEscape = function() {

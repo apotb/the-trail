@@ -17,7 +17,9 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
   - Forgotten Ruins
 - Dalia can now serve you food.
 - Added a new Matt cutscene in Telluria Castle Town.
-- Added a new achievement: "On My Own Terms"
+- Added 2 new achievements:
+  - On My Own Terms
+  - Firing Squad
 - Added 11 weapons:
   - Sabres (new weapon type for P1):
     - Rusted Sabre
