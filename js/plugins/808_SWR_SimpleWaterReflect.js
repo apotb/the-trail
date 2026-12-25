@@ -458,6 +458,9 @@
         this._reflectionLayer = new Sprite(); // Create a new sprite for reflections
         this._baseSprite.addChild(this._reflectionLayer); // Add the reflection layer to the base sprite
         this._reflectionLayer.z = reflectionLayer; // Set the Z-index for the reflection layer
+        this._reflectionMaskSprite = new Sprite(new Bitmap(Graphics.width, Graphics.height));
+        this._reflectionLayer.addChild(this._reflectionMaskSprite);
+        this._reflectionLayer.mask = this._reflectionMaskSprite;
     };
    
 //==============================================================================
@@ -762,6 +765,36 @@ function isInReflectRegion(character) {
     return reflectRegionsSet.has(regionId); // Check if the region ID is in the set of regions that allow reflections.
 }
 
+function isHoleTile(x, y) {
+    if (!$gameMap.isValid(x, y)) return true;
+    if ($gameMap.tileId(x, y, 0)) return false;
+    for (let z = 1; z < 4; z++) {
+        if (Tilemap.isWaterTile($gameMap.tileId(x, y, z))) return false;
+    }
+    return true;
+}
+
+function updateReflectionMask(spriteset) {
+    const mask = spriteset._reflectionMaskSprite;
+    const dx = $gameMap.displayX();
+    const dy = $gameMap.displayY();
+    if (mask._dx === dx && mask._dy === dy) return;
+    mask._dx = dx;
+    mask._dy = dy;
+
+    const tw = $gameMap.tileWidth();
+    const th = $gameMap.tileHeight();
+    mask.bitmap.fillAll('white');
+    for (let y = Math.floor(dy) - 1, y2 = Math.ceil(dy + Graphics.height / th) + 1; y <= y2; y++) {
+        for (let x = Math.floor(dx) - 1, x2 = Math.ceil(dx + Graphics.width / tw) + 1; x <= x2; x++) {
+            if (isHoleTile(x, y)) {
+                mask.bitmap.clearRect(Math.round($gameMap.adjustX(x) * tw), Math.round($gameMap.adjustY(y) * th), tw, th);
+            }
+        }
+    }
+    mask.bitmap.checkDirty();
+}
+
 // Store the original createCharacters function in a variable.
 const _Spriteset_Map_createCharacters = Spriteset_Map.prototype.createCharacters;
 
@@ -907,6 +940,7 @@ const _Spriteset_Map_update = Spriteset_Map.prototype.update;
 Spriteset_Map.prototype.update = function() {
     _Spriteset_Map_update.call(this);
     const time = Date.now() * 0.001;
+    updateReflectionMask(this);
 
     // Refresh event reflections frequently
     if (shouldUpdateReflections && (this._reflectionRefreshTimer === undefined || this._reflectionRefreshTimer <= 0)) {

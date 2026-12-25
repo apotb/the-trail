@@ -97,6 +97,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Fixed monsters not respawning after Laeryidyean's defeat.
 - Fixed boulder sound spamming when it can't move.
 - Fixed followers still being translucent after leaving Sand Stomper Sanctum with the Classified Documents.
+- Fixed being able to see your reflection on hole tiles.
 - Fixed Steam Cloud not working on Windows/Linux.
 - Fixed Discord Rich Presence not working.
 - Fixed Spears and Knuckles using the wrong motion.
