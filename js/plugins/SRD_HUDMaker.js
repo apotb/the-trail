@@ -2126,13 +2126,16 @@ Sprite_HUDObject.prototype.updateAnimations = function() {
 
 Sprite_HUDObject.prototype.updateCondition = function() {
 	if(this._condition) {
-		this._isVisible = this._isActive || ($gameTemp.isManipulatingHud && HUDManager.showPiecesType);
-		if(this.opacity > 0 && !this._isVisible) {
-			this._originalOpacity = this.opacity;
+		this._isVisible = (this._isActive && !$gameTemp._instantQuestHudHide) || ($gameTemp.isManipulatingHud && HUDManager.showPiecesType);
+		if(!this._conditionReady) {
+			this._conditionReady = true;
+			if(!this._isVisible) this.opacity = 0;
+		} else if(!this._isVisible && $gameTemp._instantQuestHudHide) {
 			this.opacity = 0;
-		} else if(this.opacity <= 0 && this._isVisible) {
-			this.opacity = this._originalOpacity;
-			this.refresh(true);
+		} else {
+			var fadingIn = this._isVisible && this.opacity < 255;
+			this.opacity += this._isVisible ? 10 : -10;
+			if(fadingIn && this.opacity >= 255) this.refresh(true);
 		}
 	}
 };

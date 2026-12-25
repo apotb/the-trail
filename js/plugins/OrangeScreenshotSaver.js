@@ -29,7 +29,15 @@ var OrangeScreenshotSaver = OrangeScreenshotSaver || {};
   $.saveScreenshot = function(){
     if (!Utils.isNwjs()) return;
     try {
-      $gameSystem.setShowMapQuestWindow(false);
+      $gameTemp._instantQuestHudHide = true;
+      clearTimeout($._restoreHudTimer);
+      $._restoreHudTimer = setTimeout(function() {
+        $gameTemp._instantQuestHudHide = false;
+        if (scene() instanceof Scene_Map) {
+          scene()._gabWindow?.show();
+          scene()._mapNameWindow?.show();
+        }
+      }, 200);
       if (scene() instanceof Scene_Map) {
         scene()._gabWindow?.hide();
         scene()._mapNameWindow?.hide();
@@ -49,20 +57,12 @@ var OrangeScreenshotSaver = OrangeScreenshotSaver || {};
           fs.writeFileSync(fileName, base64Data, 'base64');
 
           if (!fs.existsSync(fileName)) alert("Screenshot failed to save");
-  
-          setTimeout(function() {
-            $gameSystem.setShowMapQuestWindow(true);
-            if (scene() instanceof Scene_Map) {
-              scene()._gabWindow?.show();
-              scene()._mapNameWindow?.show();
-            }
-          }, 100);
         });
       }, 100);
     } catch (error) {
       console.error("An error occurred while saving the screenshot:", error);
       alert("Screenshot failed: " + error.message);
-      $gameSystem.setShowMapQuestWindow(true);
+      $gameTemp._instantQuestHudHide = false;
     }
   };
 
