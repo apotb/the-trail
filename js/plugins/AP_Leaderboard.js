@@ -289,7 +289,7 @@ Window_Leaderboard.prototype.makeCommandList = function() {
                 entry = leaderboard[i];
                 if (lb[0] == "Playtime") value = this.formatPlaytime(entry[2]);
                 else value = Yanfly.Util.toGroup(entry[2]);
-                this.addCommand("#" + (i + 1) + " " + entry[1] + ": " + value);
+                this.addCommand("#" + (i + 1) + " " + entry[1] + ": " + value, '', true, entry);
             } else {
                 this.addCommand("");
             }
@@ -345,7 +345,24 @@ Window_Leaderboard.prototype.drawItem = function(index) {
             break;
     }
     this.changePaintOpacity(this.isCommandEnabled(index));
-    this.drawText(this.commandName(index), rect.x, rect.y, rect.width, align);
+    var entry = this._list[index].ext;
+    if (API_STEAM.loggedIn() && entry && entry[0] == API_STEAM.userId()) {
+        var text = this.commandName(index);
+        var prefix = "#" + (index % this.maxRows()) + " ";
+        var name = entry[1];
+        var suffix = text.slice(prefix.length + name.length);
+        var pw = this.textWidth(prefix);
+        var nw = this.textWidth(name);
+        var x = rect.x + (rect.width - pw - nw - this.textWidth(suffix)) / 2;
+        var color = this.contents.textColor;
+        this.drawText(prefix, x, rect.y, rect.width, 'left');
+        this.changeTextColor(this.textColor(1));
+        this.drawText(name, x + pw, rect.y, rect.width, 'left');
+        this.changeTextColor(color);
+        this.drawText(suffix, x + pw + nw, rect.y, rect.width, 'left');
+    } else {
+        this.drawText(this.commandName(index), rect.x, rect.y, rect.width, align);
+    }
 };
 
 //=============================================================================
@@ -394,7 +411,17 @@ Window_Login.prototype.drawItem = function(index) {
     var text = this.commandName(index);
     this.resetTextColor();
     this.changePaintOpacity(this.isCommandEnabled(index));
-    this.drawText(text, rect.x, rect.y, rect.width, align);
+    if (index === 0 && API_STEAM.loggedIn()) {
+        var prefix = "Logged in as ";
+        var name = API_STEAM.username();
+        var pw = this.textWidth(prefix);
+        var x = rect.x + (rect.width - pw - this.textWidth(name)) / 2;
+        this.drawText(prefix, x, rect.y, rect.width, 'left');
+        this.changeTextColor(this.textColor(1));
+        this.drawText(name, x + pw, rect.y, rect.width, 'left');
+    } else {
+        this.drawText(text, rect.x, rect.y, rect.width, align);
+    }
 };
 
 //=============================================================================
