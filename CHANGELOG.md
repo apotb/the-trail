@@ -82,6 +82,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Nerfed the Mimic in the Lost Forest from 3 → 2 turns.
 - Ethereal Flute cost changed from 10 Feral Bat Wings to 5 Bat Wings and 5 Feral Bat Wings.
 - Champion's Banquet can be skipped on subsequent playthroughs.
+- Adjusted default non-animated enemy breathing speed.
 - Dalia's side quest also gets a "HELP WANTED" sign so it's more obvious.
 - Save files have changed format/location once again, so your old saves can't be transferred. Sorry!
 - Improved autosave efficiency.
