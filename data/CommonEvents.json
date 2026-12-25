@@ -22647,5 +22647,80 @@
     "name": "CHEST - LF Tier 3",
     "switchId": 1,
     "trigger": 0
+  },
+  {
+    "id": 104,
+    "list": [
+      {
+        "code": 355,
+        "indent": 0,
+        "parameters": [
+          "$gameTemp._savedLightRadius = $gameVariables.GetRadius();"
+        ]
+      },
+      {
+        "code": 655,
+        "indent": 0,
+        "parameters": [
+          "$gameTemp._savedLightColor = $gameVariables.GetPlayerColor();"
+        ]
+      },
+      {
+        "code": 655,
+        "indent": 0,
+        "parameters": [
+          "$gameTemp._savedLightBrightness = $gameVariables._Terrax_Lighting_PlayerBrightness;"
+        ]
+      },
+      {
+        "code": 0,
+        "indent": 0,
+        "parameters": []
+      }
+    ],
+    "name": "Save Light Radius",
+    "switchId": 1,
+    "trigger": 0
+  },
+  {
+    "id": 105,
+    "list": [
+      {
+        "code": 355,
+        "indent": 0,
+        "parameters": [
+          "$gameVariables.SetRadius($gameTemp._savedLightRadius);"
+        ]
+      },
+      {
+        "code": 655,
+        "indent": 0,
+        "parameters": [
+          "$gameVariables.SetRadiusTarget($gameTemp._savedLightRadius);"
+        ]
+      },
+      {
+        "code": 655,
+        "indent": 0,
+        "parameters": [
+          "$gameVariables.SetPlayerColor($gameTemp._savedLightColor);"
+        ]
+      },
+      {
+        "code": 655,
+        "indent": 0,
+        "parameters": [
+          "$gameVariables.SetPlayerBrightness($gameTemp._savedLightBrightness || 0);"
+        ]
+      },
+      {
+        "code": 0,
+        "indent": 0,
+        "parameters": []
+      }
+    ],
+    "name": "Restore Light Radius",
+    "switchId": 1,
+    "trigger": 0
   }
 ]
