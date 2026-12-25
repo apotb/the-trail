@@ -15,8 +15,8 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
   - Lake Haven
   - Skeleton Cove
   - Forgotten Ruins
-- Dalia can now serve you food.
 - Added a new Matt cutscene in Telluria Castle Town.
+- Dalia can now serve you food.
 - Added 2 new achievements:
   - On My Own Terms
   - Firing Squad
@@ -88,15 +88,15 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
   - Werewolf: MHP 2500 → 2000
   - Chilling Apparition: MHP 2000 → 1600, MDF 75 → 60
 - Cleric AI is more aggressive when it comes to healing.
-- Buffed the Small Chest on the island just off Adon. It might help against Laeryidyean!
-- Swapped Scaly Gloves and Henry's Gloves in progression.
-- Increased rarity of condensed gel and rare enemy accessories.
+- Swapped Scaly Gloves and Henry's Gloves in progression (again).
+- Increased rarity of Condensed Gel and rare enemy accessories.
 - Enabled real scaling by default. You can disable it by pressing F3.
 - Autosave now waits if the player is being chased by an enemy.
 - Ethereal Flute cost changed from 10 Feral Bat Wings to 5 Bat Wings and 5 Feral Bat Wings.
 - Champion's Banquet can be skipped on subsequent playthroughs.
 - Adjusted default non-animated enemy breathing speed.
 - Dalia's side quest also gets a "HELP WANTED" sign so it's more obvious.
+- Buffed the Small Chest on the island just off Adon.
 - Save files have changed format/location once again, so your old saves can't be transferred. Sorry!
 - Improved autosave efficiency.
 - Your username on leaderboards will appear blue.
@@ -105,7 +105,8 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 ### Bug Fixes
 - Fixed selling multiple copies of the same equipment sometimes only removing one while still paying you for all of them.
 - Fixed Tellurium oreleaf never regrowing.
-- Fixed party members being translucent and not being able to use Recall Potion after leaving Sand Stomper Sanctum.
+- Fixed followers still being translucent after leaving Sand Stomper Sanctum with the Classified Documents.
+- Fixed not being able to use Recall Potion after leaving Sand Stomper Sanctum.
 - Fixed getting Frozen Labyrinth party members early when fast traveling to Frozen Labyrinth.
 - Fixed occasional crash when saving for the first time due to leaderboards.
 - Fixed seasons not working.
@@ -114,7 +115,6 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Fixed being able to use lower-level meals at full HP while a higher level of Well Fed is already active.
 - Fixed monsters not respawning after Laeryidyean's defeat.
 - Fixed boulder sound spamming when it can't move.
-- Fixed followers still being translucent after leaving Sand Stomper Sanctum with the Classified Documents.
 - Fixed being able to see your reflection on hole tiles.
 - Fixed lighting bugs in Relic Woods and Ruined Fort.
 - Fixed Steam Cloud not working on Windows/Linux.
@@ -127,7 +127,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Fixed "You don't have the Archaic Hourglass" text showing outside the Ruined Fort.
 - Fixed the quest window and time display not fading in/out properly.
 - Fixed Kevin's doorway.
-- Fixed sleeping in Telluria Castle resetting exhaustion and apply Well Rested after already recovering.
+- Fixed sleeping in Telluria Castle resetting exhaustion and applying Well Rested AFTER already recovering.
 - Fixed not being able to run away from Skeleton Warrior blocking boulder in Relic Woods - Maze.
 - Fixed treasure popups staying too fast after peeling potatoes or being captured by Sand Stompers.
 - Fixed Recall Potions being usable during the Dandy Toad raid on Telluria Castle Town.
