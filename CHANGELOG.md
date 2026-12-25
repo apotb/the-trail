@@ -61,7 +61,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - You can now defeat Dilong and complete the Frozen Labyrinth before entering Telluria Castle Town.
 - Seshat's Charm is now a magic equip.
 - Sam's fast-travel doors require Sam's Key (obtained via Gangster's Paradise quest).
-- Save files have changed format/location once again, so your old saves can't be transferred. Sorry!
+- Slashing skills now require a weapon that does slashing damage. Sorry, spear lovers.
 - Cleric AI is more aggressive when it comes to healing.
 - Buffed the Small Chest on the island just off Adon. It might help against Laeryidyean!
 - Swapped Scaly Gloves and Henry's Gloves in progression.
@@ -70,6 +70,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Nerfed the Mimic in the Lost Forest from 3 → 2 turns.
 - Ethereal Flute cost changed from 10 Feral Bat Wings to 5 Bat Wings and 5 Feral Bat Wings.
 - Dalia's side quest also gets a "HELP WANTED" sign so it's more obvious.
+- Save files have changed format/location once again, so your old saves can't be transferred. Sorry!
 - Compressed all image assets, reducing file size by 20.24 MB!
 
 ### Bug Fixes
