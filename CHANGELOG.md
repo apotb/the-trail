@@ -16,6 +16,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
   - Skeleton Cove
   - Forgotten Ruins
 - Dalia can now serve you food.
+- Added a new Matt cutscene in Telluria Castle Town.
 - Added a new achievement: "On My Own Terms"
 - Added 11 weapons:
   - Sabres (new weapon type for P1):
