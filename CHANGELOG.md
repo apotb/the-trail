@@ -1,13 +1,13 @@
 # Alpha 19: Laeryidyean's Forest 3.0 (??/??/2026)
 Merry Trailmas and happy holidays, everyone! It's been a while since the last major update, but The Trail is back and better than ever!
 
-We're kicking off the new year with a totally revamped Haven Harbor and Laeryidyean's Forest. Rather than a slog of dialogue and puzzles, Adon's finale is now an intense gauntlet that will push you to the limit on your hunt for Laeryidyean. Make your way to the coast of the new Haven Harbor and explore the watery Skeleton Cove, which will change tide based on the time. The old Laeryidyean's Forest is now known as Relic Forest, and is accessible much later in Telluria Castle Town.
+We're kicking off the new year with a totally revamped Haven Harbor and Laeryidyean's Forest. Rather than a slog of dialogue and puzzles, Adon's finale is now an intense gauntlet that will push you to the limit on your hunt for Laeryidyean. Make your way to the coast of the new Haven Harbor and explore the watery Skeleton Cove, which will change tide based on the time. The old Laeryidyean's Forest is now known as Relic Woods, and is accessible much later in Telluria Castle Town.
 
 The Dandy Toads are back! Talk to the general in Telluria Castle once you've reached Chapter 5 to start tracking them down. You'll head back to familiar locations as you uncover criminal motives and secret alliances. As loose ends come together, will your party survive, or will you perish in the crossfire?
 
 Firearms are also being introduced with this update. Fire away at your enemies with new weapons such as the Captain's Blunderbuss or Tellurium Rifle! They inflict huge damage, at the cost of requiring a turn to reload. Sabres are also joining the lineup; usable by your knight, they deal slightly less damage, but greatly increase your critical rate.
 
-New bosses, psychoactive compounds, balance changes, progression improvements, and more await you in Alpha 19. Unfortunately, old saves will NOT work with this update... bhe Overworld is more immersive than ever, so if you've been waiting to replay the game, I think now's a better time than ever!
+New bosses, psychoactive compounds, balance changes, progression improvements, and more await you in Alpha 19. Unfortunately, old saves will NOT work with this update... the Overworld is more immersive than ever, so if you've been waiting to replay the game, I think now's a better time than ever!
 
 ### Additions
 - Added several new areas:
@@ -128,7 +128,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Fixed the quest window and time display not fading in/out properly.
 - Fixed Kevin's doorway.
 - Fixed sleeping in Telluria Castle resetting exhaustion and apply Well Rested after already recovering.
-- Fixed not being able to run away from Skeleton Warrior blocking boulder in Laeryidyean's Forest - Maze.
+- Fixed not being able to run away from Skeleton Warrior blocking boulder in Relic Woods - Maze.
 - Fixed treasure popups staying too fast after peeling potatoes or being captured by Sand Stompers.
 - Fixed Recall Potions being usable during the Dandy Toad raid on Telluria Castle Town.
 - Fixed Laeryidyean using the wrong bust at the beginning of his pre-battle dialogue.

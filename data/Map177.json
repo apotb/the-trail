@@ -3363,117 +3363,7 @@
     },
     null,
     null,
-    {
-      "id": 6,
-      "name": "sam",
-      "note": "<shadow>",
-      "pages": [
-        {
-          "conditions": {
-            "actorId": 1,
-            "actorValid": false,
-            "itemId": 1,
-            "itemValid": false,
-            "selfSwitchCh": "A",
-            "selfSwitchValid": false,
-            "switch1Id": 1,
-            "switch1Valid": false,
-            "switch2Id": 1,
-            "switch2Valid": false,
-            "variableId": 16,
-            "variableValid": true,
-            "variableValue": 17
-          },
-          "directionFix": false,
-          "image": {
-            "tileId": 0,
-            "characterName": "Shopkeeper1",
-            "direction": 8,
-            "pattern": 1,
-            "characterIndex": 3
-          },
-          "list": [
-            {
-              "code": 0,
-              "indent": 0,
-              "parameters": []
-            }
-          ],
-          "moveFrequency": 3,
-          "moveRoute": {
-            "list": [
-              {
-                "code": 0,
-                "parameters": []
-              }
-            ],
-            "repeat": true,
-            "skippable": false,
-            "wait": false
-          },
-          "moveSpeed": 3,
-          "moveType": 0,
-          "priorityType": 1,
-          "stepAnime": false,
-          "through": false,
-          "trigger": 0,
-          "walkAnime": true
-        },
-        {
-          "conditions": {
-            "actorId": 1,
-            "actorValid": false,
-            "itemId": 1,
-            "itemValid": false,
-            "selfSwitchCh": "A",
-            "selfSwitchValid": false,
-            "switch1Id": 1,
-            "switch1Valid": false,
-            "switch2Id": 1,
-            "switch2Valid": false,
-            "variableId": 16,
-            "variableValid": true,
-            "variableValue": 18
-          },
-          "directionFix": false,
-          "image": {
-            "characterIndex": 0,
-            "characterName": "",
-            "direction": 2,
-            "pattern": 0,
-            "tileId": 0
-          },
-          "list": [
-            {
-              "code": 0,
-              "indent": 0,
-              "parameters": []
-            }
-          ],
-          "moveFrequency": 3,
-          "moveRoute": {
-            "list": [
-              {
-                "code": 0,
-                "parameters": []
-              }
-            ],
-            "repeat": true,
-            "skippable": false,
-            "wait": false
-          },
-          "moveSpeed": 3,
-          "moveType": 0,
-          "priorityType": 0,
-          "stepAnime": false,
-          "through": false,
-          "trigger": 0,
-          "walkAnime": true
-        }
-      ],
-      "x": 13,
-      "y": 18
-    },
+    null,
     {
       "id": 7,
       "name": "p2",
@@ -3831,10 +3721,10 @@
           "directionFix": false,
           "image": {
             "tileId": 0,
-            "characterName": "Adon",
+            "characterName": "Boss1",
             "direction": 8,
             "pattern": 1,
-            "characterIndex": 7
+            "characterIndex": 4
           },
           "list": [
             {
@@ -4525,7 +4415,7 @@
               "indent": 0,
               "parameters": [
                 0,
-                22,
+                120,
                 0
               ]
             },
@@ -4633,8 +4523,8 @@
               "code": 101,
               "indent": 0,
               "parameters": [
-                "Adon",
-                7,
+                "Boss1",
+                4,
                 0,
                 2
               ]
@@ -4643,172 +4533,7 @@
               "code": 401,
               "indent": 0,
               "parameters": [
-                "\\laeSo, who's name did you hear first? Mine, or \\c[18]Apocalypse\\c[0]?"
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                120
-              ]
-            },
-            {
-              "code": 205,
-              "indent": 0,
-              "parameters": [
-                0,
-                {
-                  "list": [
-                    {
-                      "code": 16,
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": false
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 16,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Adon",
-                7,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\laeI'm asking you a question... why did you come this far?"
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Actor4",
-                2,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\p3We're looking for \\c[18]Apocalypse\\c[0]."
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "We know you're in our way, and we're"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "not going to turn back."
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Adon",
-                7,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\laeI see... so that's how they spin the narrative now."
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                90
-              ]
-            },
-            {
-              "code": 205,
-              "indent": 0,
-              "parameters": [
-                0,
-                {
-                  "list": [
-                    {
-                      "code": 19,
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": false
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 19,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                90
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Adon",
-                7,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\laeYou have conviction in your words. I will humor you."
+                "\\-This ends now."
               ]
             },
             {
@@ -4821,7 +4546,7 @@
                     {
                       "code": 15,
                       "parameters": [
-                        120
+                        60
                       ],
                       "indent": null
                     },
@@ -4829,7 +4554,7 @@
                       "code": 41,
                       "parameters": [
                         "Boss1",
-                        0
+                        5
                       ],
                       "indent": null
                     },
@@ -4899,7 +4624,7 @@
                 {
                   "code": 15,
                   "parameters": [
-                    120
+                    60
                   ],
                   "indent": null
                 }
@@ -4913,7 +4638,7 @@
                   "code": 41,
                   "parameters": [
                     "Boss1",
-                    0
+                    5
                   ],
                   "indent": null
                 }
@@ -5009,24 +4734,7 @@
               "indent": 0,
               "parameters": [
                 "Boss1",
-                0,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\laeDefeat me, and the path forward will open."
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Boss1",
-                0,
+                5,
                 0,
                 2
               ]
@@ -5035,83 +4743,7 @@
               "code": 401,
               "indent": 0,
               "parameters": [
-                "\\laeBut now that you've made your move...\\!"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "it's \\c[18]Apocalypse\\c[0]'s turn."
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Boss1",
-                0,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\laeI hope you understand that the closer you are to"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\c[18]Apocalypse\\c[0], the easier it is for \\c[18]him\\c[0] to strike."
-              ]
-            },
-            {
-              "code": 245,
-              "indent": 0,
-              "parameters": [
-                {
-                  "name": "",
-                  "volume": 90,
-                  "pitch": 100,
-                  "pan": 0
-                }
-              ]
-            },
-            {
-              "code": 250,
-              "indent": 0,
-              "parameters": [
-                {
-                  "name": "Saint3",
-                  "volume": 90,
-                  "pitch": 100,
-                  "pan": 0
-                }
-              ]
-            },
-            {
-              "code": 224,
-              "indent": 0,
-              "parameters": [
-                [
-                  255,
-                  0,
-                  255,
-                  170
-                ],
-                20,
-                true
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                90
+                "\\-Make your move, adventurers!"
               ]
             },
             {
@@ -5126,6 +4758,15 @@
               "indent": 0,
               "parameters": [
                 90
+              ]
+            },
+            {
+              "code": 121,
+              "indent": 0,
+              "parameters": [
+                120,
+                120,
+                0
               ]
             },
             {
@@ -5302,14 +4943,14 @@
               "code": 655,
               "indent": 0,
               "parameters": [
-                "  \"battle_laeryidyean\","
+                "  \"battle_apocalypse_1\","
               ]
             },
             {
               "code": 655,
               "indent": 0,
               "parameters": [
-                "  \"\","
+                "  \"Victory2\","
               ]
             },
             {
@@ -5323,7 +4964,7 @@
               "code": 655,
               "indent": 0,
               "parameters": [
-                "  true,"
+                "  false,"
               ]
             },
             {
@@ -5337,7 +4978,7 @@
               "code": 655,
               "indent": 0,
               "parameters": [
-                "  false"
+                "  true"
               ]
             },
             {
@@ -5352,9 +4993,18 @@
               "indent": 0,
               "parameters": [
                 0,
-                24,
+                53,
                 false,
                 false
+              ]
+            },
+            {
+              "code": 121,
+              "indent": 0,
+              "parameters": [
+                146,
+                146,
+                0
               ]
             },
             {
@@ -5365,139 +5015,6 @@
               ]
             },
             {
-              "code": 355,
-              "indent": 0,
-              "parameters": [
-                "OrangeGreenworks.activateAchievement('BOSS_LAERYIDYEAN');"
-              ]
-            },
-            {
-              "code": 111,
-              "indent": 0,
-              "parameters": [
-                12,
-                "$gameSystem.playtime() / 60 / 60 < 1"
-              ]
-            },
-            {
-              "code": 355,
-              "indent": 1,
-              "parameters": [
-                "OrangeGreenworks.activateAchievement('SPEEDRUN_LAERYIDYEAN');"
-              ]
-            },
-            {
-              "code": 0,
-              "indent": 1,
-              "parameters": []
-            },
-            {
-              "code": 412,
-              "indent": 0,
-              "parameters": []
-            },
-            {
-              "code": 121,
-              "indent": 0,
-              "parameters": [
-                23,
-                23,
-                0
-              ]
-            },
-            {
-              "code": 355,
-              "indent": 0,
-              "parameters": [
-                "$gameSystem._moonRespawnList = [];"
-              ]
-            },
-            {
-              "code": 134,
-              "indent": 0,
-              "parameters": [
-                0
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                120
-              ]
-            },
-            {
-              "code": 205,
-              "indent": 0,
-              "parameters": [
-                -1,
-                {
-                  "list": [
-                    {
-                      "code": 29,
-                      "parameters": [
-                        3
-                      ],
-                      "indent": null
-                    },
-                    {
-                      "code": 4,
-                      "indent": null
-                    },
-                    {
-                      "code": 15,
-                      "parameters": [
-                        120
-                      ],
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": true
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 29,
-                  "parameters": [
-                    3
-                  ],
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 4,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 15,
-                  "parameters": [
-                    120
-                  ],
-                  "indent": null
-                }
-              ]
-            },
-            {
               "code": 101,
               "indent": 0,
               "parameters": [
@@ -5511,85 +5028,7 @@
               "code": 401,
               "indent": 0,
               "parameters": [
-                "\\p2We... actually did it."
-              ]
-            },
-            {
-              "code": 205,
-              "indent": 0,
-              "parameters": [
-                -1,
-                {
-                  "list": [
-                    {
-                      "code": 13,
-                      "indent": null
-                    },
-                    {
-                      "code": 15,
-                      "parameters": [
-                        120
-                      ],
-                      "indent": null
-                    },
-                    {
-                      "code": 29,
-                      "parameters": [
-                        4
-                      ],
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": true
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 13,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 15,
-                  "parameters": [
-                    120
-                  ],
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 29,
-                  "parameters": [
-                    4
-                  ],
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                120
+                "\\p2That was pretty tough... but we prevailed!"
               ]
             },
             {
@@ -5597,216 +5036,7 @@
               "indent": 0,
               "parameters": [
                 "Actor4",
-                2,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\p3Hm..."
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Actor4",
-                2,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\p3Now that Laeryidyean's dead, I'm sure \\c[18]Apocalypse\\c[0] won't be happy."
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Actor4",
-                3,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\p4So what, we have a target on our backs now?"
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Actor4",
-                2,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\p3Maybe... only time will tell."
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Actor4",
-                5,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\p2We got our lead though! Did you hear what he said? Telluria!"
-              ]
-            },
-            {
-              "code": 205,
-              "indent": 0,
-              "parameters": [
-                -1,
-                {
-                  "list": [
-                    {
-                      "code": 16,
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": false
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 16,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 205,
-              "indent": 0,
-              "parameters": [
                 7,
-                {
-                  "list": [
-                    {
-                      "code": 16,
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": false
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 16,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 205,
-              "indent": 0,
-              "parameters": [
-                8,
-                {
-                  "list": [
-                    {
-                      "code": 16,
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": false
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 16,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 205,
-              "indent": 0,
-              "parameters": [
-                9,
-                {
-                  "list": [
-                    {
-                      "code": 16,
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": false
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 16,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Shopkeeper1",
-                3,
                 0,
                 2
               ]
@@ -5815,169 +5045,29 @@
               "code": 401,
               "indent": 0,
               "parameters": [
-                "\\samAre you four alright?"
+                "\\p4This must have been the evil force the receptionist"
               ]
             },
             {
-              "code": 122,
+              "code": 401,
               "indent": 0,
               "parameters": [
-                16,
-                16,
-                1,
-                0,
-                1
+                "was talking about. Who would have thought it'd"
               ]
             },
             {
-              "code": 205,
+              "code": 401,
               "indent": 0,
               "parameters": [
-                6,
-                {
-                  "list": [
-                    {
-                      "code": 44,
-                      "parameters": [
-                        {
-                          "name": "Move1",
-                          "volume": 90,
-                          "pitch": 100,
-                          "pan": 0
-                        }
-                      ],
-                      "indent": null
-                    },
-                    {
-                      "code": 15,
-                      "parameters": [
-                        60
-                      ],
-                      "indent": null
-                    },
-                    {
-                      "code": 4,
-                      "indent": null
-                    },
-                    {
-                      "code": 4,
-                      "indent": null
-                    },
-                    {
-                      "code": 4,
-                      "indent": null
-                    },
-                    {
-                      "code": 4,
-                      "indent": null
-                    },
-                    {
-                      "code": 15,
-                      "parameters": [
-                        120
-                      ],
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": true
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 44,
-                  "parameters": [
-                    {
-                      "name": "Move1",
-                      "volume": 90,
-                      "pitch": 100,
-                      "pan": 0
-                    }
-                  ],
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 15,
-                  "parameters": [
-                    60
-                  ],
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 4,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 4,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 4,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 4,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 15,
-                  "parameters": [
-                    120
-                  ],
-                  "indent": null
-                }
+                "be a stronger version of Laeryidyean?"
               ]
             },
             {
               "code": 101,
               "indent": 0,
               "parameters": [
-                "Shopkeeper1",
-                3,
+                "Actor4",
+                2,
                 0,
                 2
               ]
@@ -5986,234 +5076,49 @@
               "code": 401,
               "indent": 0,
               "parameters": [
-                "\\samSo it's done."
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Shopkeeper1",
-                11,
-                0,
-                2
+                "\\p3It was powerful indeed, but just a shell of who"
               ]
             },
             {
               "code": 401,
               "indent": 0,
               "parameters": [
-                "\\samI think this is a cause for celebration."
+                "Laeryidyean really was. Nothing but powerful"
               ]
             },
             {
               "code": 401,
               "indent": 0,
               "parameters": [
-                "Let's get back to Haven Harbor..."
+                "vessel without a soul. I wonder how it came"
               ]
             },
             {
-              "code": 205,
+              "code": 401,
               "indent": 0,
               "parameters": [
-                6,
-                {
-                  "list": [
-                    {
-                      "code": 37,
-                      "indent": null
-                    },
-                    {
-                      "code": 1,
-                      "indent": null
-                    },
-                    {
-                      "code": 1,
-                      "indent": null
-                    },
-                    {
-                      "code": 1,
-                      "indent": null
-                    },
-                    {
-                      "code": 1,
-                      "indent": null
-                    },
-                    {
-                      "code": 1,
-                      "indent": null
-                    },
-                    {
-                      "code": 44,
-                      "parameters": [
-                        {
-                          "name": "Move1",
-                          "volume": 90,
-                          "pitch": 100,
-                          "pan": 0
-                        }
-                      ],
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": true
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 37,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 1,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 1,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 1,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 1,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 1,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 44,
-                  "parameters": [
-                    {
-                      "name": "Move1",
-                      "volume": 90,
-                      "pitch": 100,
-                      "pan": 0
-                    }
-                  ],
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 122,
-              "indent": 0,
-              "parameters": [
-                16,
-                16,
-                1,
-                0,
-                1
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                60
-              ]
-            },
-            {
-              "code": 223,
-              "indent": 0,
-              "parameters": [
-                [
-                  -255,
-                  -255,
-                  -255,
-                  0
-                ],
-                180,
-                true
-              ]
-            },
-            {
-              "code": 221,
-              "indent": 0,
-              "parameters": []
-            },
-            {
-              "code": 223,
-              "indent": 0,
-              "parameters": [
-                [
-                  0,
-                  0,
-                  0,
-                  0
-                ],
-                1,
-                false
+                "into existence... did \\c[18]Apocalypse\\c[0] do this?"
               ]
             },
             {
               "code": 356,
               "indent": 0,
               "parameters": [
-                "Quest 11 Change Description Entry To 3"
+                "Quest 51 Change Description Entry To 2"
               ]
             },
             {
               "code": 356,
               "indent": 0,
               "parameters": [
-                "Quest 11 Complete Objective 6"
+                "Quest 51 Complete Objective 2"
               ]
             },
             {
               "code": 356,
               "indent": 0,
               "parameters": [
-                "Quest Set Completed 11"
+                "Quest Set Completed 51"
               ]
             },
             {
@@ -6249,7 +5154,7 @@
               "code": 401,
               "indent": 0,
               "parameters": [
-                "Sector By Sector"
+                "The Mystery of Relic Woods"
               ]
             },
             {
@@ -6260,110 +5165,19 @@
               ]
             },
             {
+              "code": 221,
+              "indent": 0,
+              "parameters": []
+            },
+            {
               "code": 122,
               "indent": 0,
               "parameters": [
                 16,
                 16,
-                1,
                 0,
-                1
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                120
-              ]
-            },
-            {
-              "code": 117,
-              "indent": 0,
-              "parameters": [
-                41
-              ]
-            },
-            {
-              "code": 241,
-              "indent": 0,
-              "parameters": [
-                {
-                  "name": "scene_adonsaved",
-                  "volume": 90,
-                  "pitch": 100,
-                  "pan": 0
-                }
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "GabText The team walked back through the forest."
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "ShowGab"
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "GabText Their mission completed, they remained in silence."
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "ShowGab"
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "GabText The day was still ripe."
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "ShowGab"
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "GabText They prepared for the celebration that they'd be greeted with."
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "ShowGab"
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "WaitForGab"
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                60
+                0,
+                19
               ]
             },
             {
@@ -6371,25 +5185,6 @@
               "indent": 0,
               "parameters": [
                 0
-              ]
-            },
-            {
-              "code": 201,
-              "indent": 0,
-              "parameters": [
-                0,
-                69,
-                19,
-                4,
-                2,
-                2
-              ]
-            },
-            {
-              "code": 117,
-              "indent": 0,
-              "parameters": [
-                37
               ]
             },
             {
@@ -6438,7 +5233,7 @@
             "itemValid": false,
             "selfSwitchCh": "A",
             "selfSwitchValid": false,
-            "switch1Id": 23,
+            "switch1Id": 146,
             "switch1Valid": true,
             "switch2Id": 1,
             "switch2Valid": false,

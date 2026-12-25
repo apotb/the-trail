@@ -12916,235 +12916,6 @@
     "id": 55,
     "list": [
       {
-        "code": 108,
-        "indent": 0,
-        "parameters": [
-          "### ALPHA 18.1"
-        ]
-      },
-      {
-        "code": 108,
-        "indent": 0,
-        "parameters": [
-          "# Update game over common events array"
-        ]
-      },
-      {
-        "code": 355,
-        "indent": 0,
-        "parameters": [
-          "$gameSystem._GOCCommonEvents = [0, 0, 10];"
-        ]
-      },
-      {
-        "code": 115,
-        "indent": 0,
-        "parameters": []
-      },
-      {
-        "code": 108,
-        "indent": 0,
-        "parameters": [
-          "### Useful for later:"
-        ]
-      },
-      {
-        "code": 108,
-        "indent": 0,
-        "parameters": [
-          "# Skill re-initialization"
-        ]
-      },
-      {
-        "code": 355,
-        "indent": 0,
-        "parameters": [
-          "$gameParty.members().forEach(a => {"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "  if (a) a.initSkills();"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "});"
-        ]
-      },
-      {
-        "code": 108,
-        "indent": 0,
-        "parameters": [
-          "# Delete nameless (removed) items from inventory"
-        ]
-      },
-      {
-        "code": 355,
-        "indent": 0,
-        "parameters": [
-          "var items = [];"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          ""
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "$dataItems.forEach(item => {"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "  if (item) if (item.name == \"\") items.push(item);"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "});"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          ""
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "items.forEach(item => {"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "  $gameParty.loseItem(item, 9999, true);"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "});"
-        ]
-      },
-      {
-        "code": 108,
-        "indent": 0,
-        "parameters": [
-          "# Refresh ponds"
-        ]
-      },
-      {
-        "code": 355,
-        "indent": 0,
-        "parameters": [
-          "$gameSystem.initPonds();"
-        ]
-      },
-      {
-        "code": 108,
-        "indent": 0,
-        "parameters": [
-          "# Refresh fast travel"
-        ]
-      },
-      {
-        "code": 355,
-        "indent": 0,
-        "parameters": [
-          "$gameSystem._travelMaps = {maps:{},current:null};"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "$gameSystem._travelMapsId = 0;"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "$gameTemp.reserveCommonEvent(70);"
-        ]
-      },
-      {
-        "code": 108,
-        "indent": 0,
-        "parameters": [
-          "### ALPHA 19"
-        ]
-      },
-      {
-        "code": 108,
-        "indent": 0,
-        "parameters": [
-          "# New Haven Harbor"
-        ]
-      },
-      {
-        "code": 355,
-        "indent": 0,
-        "parameters": [
-          "if ($gameSystem._travelMaps.maps[0].locations['Haven Harbor'].transfer[1] === 11) {"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "  $gameSystem._travelMaps.maps[0].locations['Haven Harbor'].transfer = [43, 6, 16];"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "}"
-        ]
-      },
-      {
-        "code": 355,
-        "indent": 0,
-        "parameters": [
-          "if ($gameSystem._travelMaps.maps[0].locations[\"Laeryidyean's Forest\"]) {"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "  delete $gameSystem._travelMaps.maps[0].locations[\"Laeryidyean's Forest\"];"
-        ]
-      },
-      {
-        "code": 655,
-        "indent": 0,
-        "parameters": [
-          "}"
-        ]
-      },
-      {
         "code": 0,
         "indent": 0,
         "parameters": []
@@ -15743,13 +15514,6 @@
         "code": 355,
         "indent": 1,
         "parameters": [
-          "Galv.MAPT.setLocation(0,\"Laeryidyean's Forest\",\"loc_laeryidyeans_forest\",2436,2316,167,31,15,\"Dangerous territory home to a skeleton lord.\",1,106,93);"
-        ]
-      },
-      {
-        "code": 355,
-        "indent": 1,
-        "parameters": [
           "Galv.MAPT.setLocation(0,\"Solus Valley\",\"loc_solus_valley\",1812,2772,83,7,34,\"Peaceful valley settlement. Once a colony of Solus Town.\",1,76,115);"
         ]
       },
@@ -15772,6 +15536,13 @@
         "indent": 1,
         "parameters": [
           "Galv.MAPT.setLocation(0,\"Frozen Labyrinth\",\"loc_frozen_labyrinth\",948,732,207,29,40,\"A remote dungeon in the frigid corner of Telluria Field.\",1,43,32);"
+        ]
+      },
+      {
+        "code": 355,
+        "indent": 1,
+        "parameters": [
+          "Galv.MAPT.setLocation(0,\"Relic Woods\",\"loc_laeryidyeans_forest\",2436,2316,167,31,15,\"Dangerous, uncharted territory home to many skeletons.\",1,106,93);"
         ]
       },
       {
@@ -16935,7 +16706,7 @@
         "code": 108,
         "indent": 0,
         "parameters": [
-          "Laeryidyean's Forest - Start"
+          "Relic Woods - Start"
         ]
       },
       {
@@ -17028,7 +16799,7 @@
         "code": 108,
         "indent": 0,
         "parameters": [
-          "Laeryidyean's Forest - Start"
+          "Relic Woods - Start"
         ]
       },
       {
@@ -17560,7 +17331,7 @@
         "code": 408,
         "indent": 0,
         "parameters": [
-          "Laeryidyean's Forest - Target"
+          "Relic Woods - Target"
         ]
       },
       {
@@ -17766,7 +17537,7 @@
         "code": 408,
         "indent": 0,
         "parameters": [
-          "Laeryidyean's Forest - Target"
+          "Relic Woods - Target"
         ]
       },
       {

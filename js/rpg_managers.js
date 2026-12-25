@@ -382,7 +382,7 @@ DataManager.loadGameWithoutRescue = function(savefileId) {
     var globalInfo = this.loadGlobalInfo();
     if (this.isThisGameFile(savefileId)) {
         var json = JsonEx.parse(StorageManager.load(savefileId));
-        if (json.system._versionId < 81 && !$gameTemp.isPlaytest()) return false; // ALPHA 18 CUTOFF
+        if (json.system._versionId < 84 && !$gameTemp.isPlaytest()) return false; // ALPHA 19 CUTOFF
         this.createGameObjects();
         this.extractSaveContents(json);
         this._lastAccessedId = savefileId;
