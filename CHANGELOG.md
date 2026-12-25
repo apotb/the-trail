@@ -68,6 +68,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Swapped Scaly Gloves and Henry's Gloves in progression.
 - Increased rarity of condensed gel and rare enemy accessories.
 - Enabled real scaling by default. You can disable it by pressing F3.
+- Autosave now waits if the player is being chased by an enemy.
 - Nerfed the Mimic in the Lost Forest from 3 → 2 turns.
 - Ethereal Flute cost changed from 10 Feral Bat Wings to 5 Bat Wings and 5 Feral Bat Wings.
 - Dalia's side quest also gets a "HELP WANTED" sign so it's more obvious.

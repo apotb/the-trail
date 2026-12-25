@@ -4401,7 +4401,7 @@
         "indent": 2,
         "parameters": [
           12,
-          "$gameMap.isEventRunQuick()"
+          "$gameMap.isEventRunQuick() || $gameMap.events().some(event => event._chasePlayer)"
         ]
       },
       {
