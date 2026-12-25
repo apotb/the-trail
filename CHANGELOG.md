@@ -72,14 +72,27 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - You can now defeat Dilong and complete the Frozen Labyrinth before entering Telluria Castle Town.
 - Seshat's Charm is now a magic equip.
 - Sam's fast-travel doors require Sam's Key (obtained via Gangster's Paradise quest).
-- Slashing skills now require a weapon that does slashing damage. Sorry, spear lovers.
+- Slashing skills now require a weapon that does slashing damage. Sorry, spear lovers!
+- Nerfed defensive stats of several enemies in Telluria Field:
+  - Feral Bat: MDF 40 → 36
+  - Baby Turtle: MHP 1500 → 1000, DEF 40 → 32
+  - Giant Turtle: MHP 4000 → 2500, DEF 55 → 40, MDF 70 → 45
+  - Mimic: DEF 45 → 35, MDF 90 → 70, Turns 3 → 2 only in Lost Forest
+  - Baby Ent: DEF 40 → 32, MDF 80 → 60
+  - Horrorspore: MHP 2000 → 1600, MDF 70 → 55
+  - Baby Dragon: MHP 6000 → 5000, MDF 80 → 60
+  - Dilong, Nature Dragon: DEF 55 → 50, MDF 90 → 80
+  - Ice Golem: MHP 6000 → 5000, DEF 40 → 38
+  - Ice Slime: DEF 40 → 30
+  - Polar Bear: MHP 1800 → 1500
+  - Werewolf: MHP 2500 → 2000
+  - Chilling Apparition: MHP 2000 → 1600, MDF 75 → 60
 - Cleric AI is more aggressive when it comes to healing.
 - Buffed the Small Chest on the island just off Adon. It might help against Laeryidyean!
 - Swapped Scaly Gloves and Henry's Gloves in progression.
 - Increased rarity of condensed gel and rare enemy accessories.
 - Enabled real scaling by default. You can disable it by pressing F3.
 - Autosave now waits if the player is being chased by an enemy.
-- Nerfed the Mimic in the Lost Forest from 3 → 2 turns.
 - Ethereal Flute cost changed from 10 Feral Bat Wings to 5 Bat Wings and 5 Feral Bat Wings.
 - Champion's Banquet can be skipped on subsequent playthroughs.
 - Adjusted default non-animated enemy breathing speed.

@@ -3362,7 +3362,7 @@
       24,
       22,
       10,
-      40,
+      36,
       160,
       20
     ]
@@ -3717,9 +3717,9 @@
       2500,
       0,
       30,
-      45,
+      35,
       80,
-      90,
+      70,
       50,
       50
     ]
@@ -3777,12 +3777,12 @@
     "name": "Horrorspore",
     "note": "<Armor Weakness: Slashing>\n<Element: Plant>\n<Passive State: 136>\n\n<AI Priority>\nState !== Poisoned +++ Random 60%: Poison Powder\n</AI Priority>\n\n<Enemy Drops>\nCloth Mask: 5%\nRaw Truffle: 75%\nRaw Truffle: 75%\nBrown Mushroom: 75%\nBrown Mushroom: 75%\nWorm: 50%\nWorm: 50%\nWorm: 50%\nHRG Scroll: 10%\nPlant Essence: 20%\n</Enemy Drops>",
     "params": [
-      2000,
+      1600,
       0,
       32,
       32,
       10,
-      70,
+      55,
       40,
       20
     ]
@@ -3836,9 +3836,9 @@
       1800,
       0,
       10,
-      40,
+      32,
       60,
-      80,
+      60,
       10,
       45
     ]
@@ -3945,10 +3945,10 @@
     "name": "Baby Turtle",
     "note": "<Armor Weakness: Bludgeoning>\n<Element: Earth>\n\n<Enemy Drops>\nTurtle Scute: 75%\nTurtle Scute: 75%\nThick-Skinned Herb: 75%\nThick-Skinned Herb: 75%\nRing of the Forest: 2.5%\nDEF Scroll ★: 10%\nEarth Essence: 20%\n</Enemy Drops>",
     "params": [
-      1500,
+      1000,
       0,
       27,
-      40,
+      32,
       10,
       40,
       10,
@@ -4022,12 +4022,12 @@
     "name": "Giant Turtle",
     "note": "<Armor Weakness: Bludgeoning>\n<Element: Earth>\n\n<Enemy Drops>\nGiant Turtle Shell: 50%\nThick-Skinned Herb: 100%\nThick-Skinned Herb: 100%\nThick-Skinned Herb: 75%\nThick-Skinned Herb: 75%\nTurtle Scute: 100%\nTurtle Scute: 100%\nTurtle Scute: 75%\nTurtle Scute: 75%\nRing of the Forest: 2.5%\nDEF Scroll ★: 10%\nEarth Essence: 20%\n</Enemy Drops>",
     "params": [
-      4000,
+      2500,
       0,
       29,
-      55,
+      40,
       10,
-      70,
+      45,
       1,
       50
     ]
@@ -4095,10 +4095,10 @@
     "name": "Ice Golem",
     "note": "<Armor Weakness: Bludgeoning>\n<Element: Ice>\n<Passive State: 136, 140, 144>\n\n<Breathing Speed: 60>\n<Attack Animation: 4>\n\n<AI Priority>\nState !== Icy Barrier +++ Random 25%: Ice Barrier\n</AI Priority>\n\n<Enemy Drops>\nWarm Scarf: 5%\nGlacial Bulwark: 5%\nIce Cube: 100%\nIce Cube: 100%\nIce Cube: 100%\nIce Cube: 75%\nIce Cube: 75%\nIce Cube: 75%\nFrozen Jewel: 50%\nIce Skates: 2%\nGRD Scroll: 10%\nIce Essence: 20%\n</Enemy Drops>",
     "params": [
-      6000,
+      5000,
       0,
       26,
-      40,
+      38,
       60,
       60,
       20,
@@ -4166,12 +4166,12 @@
     "name": "Chilling Apparition",
     "note": "<Element: Ice, Dark>\n<Element Absorb: Ice>\n<Passive State: 57, 129, 144>\n\n<Sideview Battler: FloatingSkull_6>\n<Sideview No Collapse>\n<Floating>\n<Attack Animation: 4>\n\n<AI Priority>\nRandom 50% +++ State !== Deep Freeze: Ice II\nRandom 50% +++ State !== Blinded: Dark Orb\nAlways: Attack\n</AI Priority>\n\n<Enemy Drops>\nPocket Mirror: 5%\nWarm Scarf: 5%\nFrozen Jewel: 20%\nIce Skates: 1%\nMAT Scroll ★: 10%\nIce Essence: 20%\n</Enemy Drops>\n\n<Night Boost>\nDark Essence: 20% +20%\n</Night Boost>",
     "params": [
-      2000,
+      1600,
       0,
       22,
       30,
       60,
-      75,
+      60,
       30,
       15
     ]
@@ -4232,7 +4232,7 @@
     "name": "Werewolf",
     "note": "<Armor Weakness: Slashing>\n<Element: Ice>\n<Passive State: 144>\n\n<Sideview Battler: Werewolf_4>\n<Scale Sprite: 200%>\n<Attack Animation: 19>\n\n<Enemy Drops>\nWarm Scarf: 5%\nFrozen Jewel: 20%\nIce Skates: 1%\nRazor-Sharp Fang: 5%\nIce Essence: 20%\n</Enemy Drops>",
     "params": [
-      2500,
+      2000,
       0,
       34,
       35,
@@ -4288,12 +4288,12 @@
     "name": "Baby Dragon",
     "note": "<Armor Weakness: Piercing>\n<Element: Earth, Wind>\n<Passive State: 145>\n\n<Floating>\n<Floating Rate: 0.05>\n<Attack Animation: 211>\n\n<AI Priority>\nTurn % 4 === 1: Future Sight, Highest HP\nTurn % 4 === 2: Cyclone\nTurn % 4 === 3: Spike Shock\nTurn % 4 === 0: Spike Shock\n</AI Priority>\n\n<Enemy Drops>\nDragon Scale: 100%\nDragon Scale: 100%\nDragon Scale: 50%\nDragon Scale: 25%\nDragon Scale: 12.5%\nDragonfruit: 50%\nMDF Scroll ★: 10%\nEarth Essence: 100%\nWind Essence: 100%\n</Enemy Drops>\n\n<Conditional Enchanted Dragon Scale Drop>\nSwitch 95 ON: +75%\n</Conditional Enchanted Dragon Scale Drop>\n\n<Conditional Enchanted Dragon Scale Drop>\nSwitch 95 ON: +75%\n</Conditional Enchanted Dragon Scale Drop>\n\n<Conditional Dragon Scale Helmet Drop>\nSwitch 95 ON: +25%\n</Conditional Dragon Scale Helmet Drop>\n\n<Conditional Sorrowful Headpiece Drop>\nSwitch 95 ON: +25%\n</Conditional Sorrowful Headpiece Drop>",
     "params": [
-      6000,
+      5000,
       0,
       32,
       40,
       60,
-      80,
+      60,
       140,
       50
     ]
@@ -4352,9 +4352,9 @@
       30000,
       0,
       36,
-      55,
+      50,
       70,
-      90,
+      80,
       120,
       60
     ]
@@ -4561,7 +4561,7 @@
       1500,
       60,
       24,
-      40,
+      30,
       52,
       60,
       15,
@@ -5144,7 +5144,7 @@
     "name": "Polar Bear",
     "note": "<Armor Weakness: Slashing>\n<Element: Ice>\n<Passive State: 144>\n\n<Sideview Battler: Bear_2>\n<Attack Animation: 19>\n\n<Enemy Drops>\nWarm Scarf: 5%\nRaw Bear Meat: 75%\nRaw Bear Meat: 75%\nLeather: 75%\nLeather: 75%\nHoney: 50%\nHoney: 50%\nFrozen Jewel: 20%\nIce Skates: 0.5%\nIce Essence: 20%\n</Enemy Drops>",
     "params": [
-      1800,
+      1500,
       0,
       30,
       35,
