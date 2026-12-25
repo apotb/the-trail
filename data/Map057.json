@@ -24927,13 +24927,6 @@
               "code": 355,
               "indent": 1,
               "parameters": [
-                "Moghunter.trpopup_waitD = 0;"
-              ]
-            },
-            {
-              "code": 655,
-              "indent": 1,
-              "parameters": [
                 "$gameSelfSwitches.setValue([57, 40, 'B'], false);"
               ]
             },
@@ -24958,13 +24951,6 @@
             },
             {
               "code": 355,
-              "indent": 1,
-              "parameters": [
-                "Moghunter.trpopup_waitD = Number(Moghunter.parameters['Duration']);;"
-              ]
-            },
-            {
-              "code": 655,
               "indent": 1,
               "parameters": [
                 "$gameSelfSwitches.setValue([57, 40, 'B'], true);"
@@ -25924,6 +25910,13 @@
               "code": 412,
               "indent": 0,
               "parameters": []
+            },
+            {
+              "code": 355,
+              "indent": 0,
+              "parameters": [
+                "Moghunter.trpopup_waitD = Number(Moghunter.parameters['Duration']);"
+              ]
             },
             {
               "code": 123,
