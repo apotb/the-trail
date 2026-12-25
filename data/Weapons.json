@@ -2829,7 +2829,7 @@
     ],
     "iconIndex": 865,
     "name": "Captain's Sabre",
-    "note": "<Rarity: 1>\n<Weapon Image: 99>",
+    "note": "<Rarity: 1>\n<Weapon Image: 99>\n<Upgrade Slots: 1>",
     "params": [
       0,
       0,
@@ -2845,6 +2845,102 @@
   },
   {
     "id": 72,
+    "animationId": 111,
+    "description": "A crude firearm frequently used by inexperienced travelers.\nSlow to load, but a clean shot packs a major punch!",
+    "etypeId": 1,
+    "traits": [
+      {
+        "code": 31,
+        "dataId": 1,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 17,
+        "value": 0
+      },
+      {
+        "code": 54,
+        "dataId": 2,
+        "value": 1
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 0.05
+      },
+      {
+        "code": 22,
+        "dataId": 2,
+        "value": 0.05
+      }
+    ],
+    "iconIndex": 873,
+    "name": "Fire Lance",
+    "note": "<Weapon Image: 408>\n<Replace Attack: Fire>",
+    "params": [
+      0,
+      0,
+      6,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "price": 75,
+    "wtypeId": 14
+  },
+  {
+    "id": 73,
+    "animationId": 111,
+    "description": "Has a heavier barrel than the \\iw[72], allowing\nshots to punch through armor like paper.",
+    "etypeId": 1,
+    "traits": [
+      {
+        "code": 31,
+        "dataId": 1,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 17,
+        "value": 0
+      },
+      {
+        "code": 54,
+        "dataId": 2,
+        "value": 1
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 0.07
+      },
+      {
+        "code": 22,
+        "dataId": 2,
+        "value": 0.07
+      }
+    ],
+    "iconIndex": 874,
+    "name": "Hand Cannon",
+    "note": "<Weapon Image: 407>\n<Replace Attack: Fire>\n\n<Custom Buy Show Eval>\nvisible = $gameSelfSwitches.value([182, 38, 'A']);\n</Custom Buy Show Eval>",
+    "params": [
+      0,
+      0,
+      8,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "price": 150,
+    "wtypeId": 14
+  },
+  {
+    "id": 74,
     "animationId": 111,
     "description": "A worn, salt-eaten firearm once used by sailors. Its blast\nscatters across the battlefield, striking all enemies at once.",
     "etypeId": 1,
@@ -2867,17 +2963,17 @@
       {
         "code": 22,
         "dataId": 0,
-        "value": 0.1
+        "value": 0.09
       },
       {
         "code": 22,
         "dataId": 2,
-        "value": 0.1
+        "value": 0.09
       }
     ],
-    "iconIndex": 867,
+    "iconIndex": 875,
     "name": "Rusted Blunderbuss",
-    "note": "<Weapon Image: 405>\n<Replace Attack: Buckshot>",
+    "note": "<Weapon Image: 487>\n<Replace Attack: Buckshot>",
     "params": [
       0,
       0,
@@ -2892,7 +2988,7 @@
     "wtypeId": 14
   },
   {
-    "id": 73,
+    "id": 75,
     "animationId": 152,
     "description": "Corroded by years beneath the waves, this modified blunderbuss\nstill packs a punch. Has a 50% chance to apply \\it[33] to enemies.",
     "etypeId": 1,
@@ -2935,7 +3031,7 @@
     ],
     "iconIndex": 868,
     "name": "Captain's Blunderbuss",
-    "note": "<Rarity: 1>\n<Weapon Image: 405>\n<Replace Attack: Buckshot>",
+    "note": "<Rarity: 1>\n<Weapon Image: 499>\n<Replace Attack: Buckshot>\n<Upgrade Slots: 1>",
     "params": [
       0,
       0,
@@ -2947,6 +3043,241 @@
       0
     ],
     "price": 300,
+    "wtypeId": 14
+  },
+  {
+    "id": 76,
+    "animationId": 111,
+    "description": "Standard issue for Tellurian infantry. Heavy, accurate,\nand capable of dropping targets with a single bullet.",
+    "etypeId": 1,
+    "traits": [
+      {
+        "code": 31,
+        "dataId": 1,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 17,
+        "value": 0
+      },
+      {
+        "code": 54,
+        "dataId": 2,
+        "value": 1
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 0.12
+      },
+      {
+        "code": 22,
+        "dataId": 2,
+        "value": 0.12
+      }
+    ],
+    "iconIndex": 867,
+    "name": "Arquebus",
+    "note": "<Rarity: 1>\n<Weapon Image: 464>\n<Replace Attack: Fire>\n<Upgrade Slots: 1>",
+    "params": [
+      0,
+      0,
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "price": 800,
+    "wtypeId": 14
+  },
+  {
+    "id": 77,
+    "animationId": 111,
+    "description": "A refined long gun with a reliable flintlock\nmechanism. Deals very heavy single target damage.",
+    "etypeId": 1,
+    "traits": [
+      {
+        "code": 31,
+        "dataId": 1,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 17,
+        "value": 0
+      },
+      {
+        "code": 54,
+        "dataId": 2,
+        "value": 1
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 0.15
+      },
+      {
+        "code": 22,
+        "dataId": 2,
+        "value": 0.15
+      }
+    ],
+    "iconIndex": 1190,
+    "name": "Flintlock Musket",
+    "note": "<Rarity: 2>\n<Weapon Image: 429>\n<Replace Attack: Fire>\n<Upgrade Slots: 2>",
+    "params": [
+      0,
+      0,
+      24,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "price": 2000,
+    "wtypeId": 14
+  },
+  {
+    "id": 78,
+    "animationId": 111,
+    "description": "A compact sidearm with a flintlock mechanism. Slightly\nweaker than a rifle, but leaves a hand free for a shield.",
+    "etypeId": 1,
+    "traits": [
+      {
+        "code": 31,
+        "dataId": 1,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 17,
+        "value": 0
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 0.13
+      },
+      {
+        "code": 22,
+        "dataId": 2,
+        "value": 0.13
+      }
+    ],
+    "iconIndex": 1189,
+    "name": "Flintlock Pistol",
+    "note": "<Rarity: 2>\n<Weapon Image: 381>\n<Replace Attack: Fire>\n<Upgrade Slots: 2>",
+    "params": [
+      0,
+      0,
+      19,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "price": 1500,
+    "wtypeId": 14
+  },
+  {
+    "id": 79,
+    "animationId": 111,
+    "description": "A wide-bore flintlock gun that scatters shots across the\nbattlefield. Hits every enemy, though not as hard as a rifle.",
+    "etypeId": 1,
+    "traits": [
+      {
+        "code": 31,
+        "dataId": 1,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 17,
+        "value": 0
+      },
+      {
+        "code": 54,
+        "dataId": 2,
+        "value": 1
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 0.14
+      },
+      {
+        "code": 22,
+        "dataId": 2,
+        "value": 0.14
+      }
+    ],
+    "iconIndex": 1188,
+    "name": "Flintlock Blunderbuss",
+    "note": "<Rarity: 2>\n<Weapon Image: 405>\n<Replace Attack: Buckshot>\n<Upgrade Slots: 2>",
+    "params": [
+      0,
+      0,
+      18,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "price": 2000,
+    "wtypeId": 14
+  },
+  {
+    "id": 80,
+    "animationId": 111,
+    "description": "A precision rifle with a tellurium-lined chamber.\nEnhances bullet speed, precision, and deadliness.",
+    "etypeId": 1,
+    "traits": [
+      {
+        "code": 31,
+        "dataId": 1,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 17,
+        "value": 0
+      },
+      {
+        "code": 54,
+        "dataId": 2,
+        "value": 1
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 0.16
+      },
+      {
+        "code": 22,
+        "dataId": 2,
+        "value": 0.16
+      }
+    ],
+    "iconIndex": 876,
+    "name": "Tellurium Rifle",
+    "note": "<Rarity: 3>\n<Weapon Image: 476>\n<Replace Attack: Fire>\n<Upgrade Slots: 3>\n\n<Synthesis Ingredients>\nFlintlock Musket\nSteel Ingot: 2\nTellurium Alloy: 2\nTellurium Core\n</Synthesis Ingredients>\n<Custom Synthesis Effect>\nOrangeGreenworks.activateAchievement('COLLECT_WEAPON');\n</Custom Synthesis Effect>",
+    "params": [
+      0,
+      0,
+      32,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "price": 5000,
     "wtypeId": 14
   }
 ]

@@ -17,13 +17,20 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
   - Forgotten Ruins
 - Dalia can now serve you food.
 - Added a new achievement: "On My Own Terms"
-- Added 4 weapons:
+- Added 11 weapons:
   - Sabres (new weapon type for P1):
     - Rusted Sabre
     - Captain's Sabre
   - Firearms (new weapon type):
+    - Fire Lance
+    - Hand Cannon
     - Rusted Blunderbuss
     - Captain's Blunderbuss
+    - Arquebus
+    - Flintlock Musket
+    - Flintlock Pistol
+    - Flintlock Blunderbuss
+    - Tellurium Rifle
 - Added 2 accessories:
   - Sea Serpent Fang
   - Pressure Charm

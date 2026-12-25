@@ -127,7 +127,7 @@ Game_Temp.prototype.recipeTemplate = function(name) {
                 [
                     27, 23, 30, 24, 25, 26, 32, 51, // Bladesville
                     42, 43, 53, 52, // Telluria Field
-                    45, 49, 50, 44, // Tellurium
+                    45, 49, 50, 44, 80, // Tellurium
                 ],
                 [
                     47, 48, 136, 137, 117, 97, 108, // Shields
