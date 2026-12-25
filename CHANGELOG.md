@@ -101,6 +101,7 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Fixed the quest window and time display not fading in/out properly.
 - Fixed Kevin's doorway.
 - Fixed sleeping in Telluria Castle resetting exhaustion and apply Well Rested after already recovering.
+- Fixed not being able to run away from Skeleton Warrior blocking boulder in Laeryidyean's Forest - Maze.
 - Fixed Laeryidyean using the wrong bust at the beginning of his pre-battle dialogue.
 - Fixed several typos, minor issues with events, and edge cases.
 
