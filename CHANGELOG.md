@@ -42,8 +42,9 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
 - Added 2 hats:
   - Azure Rose
   - Sunken Captain's Patch
-- Added 1 power:
+- Added 2 powers:
   - Sunken Captain's Tide
+  - Laeryidyean's Strength EX
 - Added 6 items:
   - Blue Flower (old flowers were renamed)
   - Sea Serpent Scale

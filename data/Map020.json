@@ -39882,17 +39882,6 @@
               ]
             },
             {
-              "code": 128,
-              "indent": 2,
-              "parameters": [
-                242,
-                1,
-                0,
-                1,
-                true
-              ]
-            },
-            {
               "code": 101,
               "indent": 2,
               "parameters": [
@@ -39918,6 +39907,76 @@
                 0,
                 1,
                 false
+              ]
+            },
+            {
+              "code": 355,
+              "indent": 2,
+              "parameters": [
+                "var oldItem = $dataArmors[242];"
+              ]
+            },
+            {
+              "code": 655,
+              "indent": 2,
+              "parameters": [
+                "var newItem = $dataArmors[255];"
+              ]
+            },
+            {
+              "code": 655,
+              "indent": 2,
+              "parameters": [
+                "var wearer = $gameParty.members().find(function(actor) {"
+              ]
+            },
+            {
+              "code": 655,
+              "indent": 2,
+              "parameters": [
+                "    return actor.hasBaseItem(oldItem);"
+              ]
+            },
+            {
+              "code": 655,
+              "indent": 2,
+              "parameters": [
+                "});"
+              ]
+            },
+            {
+              "code": 655,
+              "indent": 2,
+              "parameters": [
+                "$gameParty.clearAllMatchingBaseItems(oldItem, true);"
+              ]
+            },
+            {
+              "code": 655,
+              "indent": 2,
+              "parameters": [
+                "if (wearer) {"
+              ]
+            },
+            {
+              "code": 655,
+              "indent": 2,
+              "parameters": [
+                "    var rose = $gameParty.getMatchingBaseItem(newItem, false);"
+              ]
+            },
+            {
+              "code": 655,
+              "indent": 2,
+              "parameters": [
+                "    if (rose) wearer.changeEquip(2, rose);"
+              ]
+            },
+            {
+              "code": 655,
+              "indent": 2,
+              "parameters": [
+                "}"
               ]
             },
             {
