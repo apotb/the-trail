@@ -18,7 +18,8 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
   - Quicksand Cave
 - Added a new Matt cutscene in Telluria Castle Town.
 - Dalia can now serve you food.
-- Added 3 new achievements:
+- Added 4 new achievements:
+  - Full Potential
   - On My Own Terms
   - Firing Squad
   - Dandy Toad Control... Again

@@ -961,7 +961,11 @@ Game_Battler.prototype.onAllActionsEnd = function() {
       if (this.isMaxedSkillMasteryLevel(skillId)) continue;
       var level = this.skillMasteryLevel(skillId);
       this.gainSkillMasteryUses(skillId, 1);
-      if (this.skillMasteryLevel(skillId) > level) levelup = true;
+      var newLevel = this.skillMasteryLevel(skillId);
+      if (newLevel > level) {
+        levelup = true;
+        if (newLevel === 10) OrangeGreenworks.activateAchievement('BATTLE_MASTERY'); // Full Potential
+      }
     }
     if (levelup && Yanfly.Param.SMLAnimation > 0) {
       if (this.isActor()) {
