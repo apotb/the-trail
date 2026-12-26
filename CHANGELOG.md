@@ -15,11 +15,13 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
   - Lake Haven
   - Skeleton Cove
   - Forgotten Ruins
+  - Quicksand Cave
 - Added a new Matt cutscene in Telluria Castle Town.
 - Dalia can now serve you food.
-- Added 2 new achievements:
+- Added 3 new achievements:
   - On My Own Terms
   - Firing Squad
+  - Dandy Toad Control... Again
 - Added 11 weapons:
   - Sabres (new weapon type for P1):
     - Rusted Sabre
@@ -66,7 +68,6 @@ New bosses, psychoactive compounds, balance changes, progression improvements, a
   - Sunken Sailor
   - Sunken Deadeye
   - Sunken Captain
-- Added 1 small chest.
 
 ### Changes
 - Revamped Haven Harbor and Laeryidyean's Forest.

@@ -469,7 +469,7 @@ Game_System.prototype.restoreRareEnemyTries = function() {
 // Small Chests
 
 Game_System.prototype.totalSmallChests = function() {
-    return 44;
+    return 46;
 };
 
 Game_System.prototype.smallChest = function() {
@@ -7585,7 +7585,7 @@ Game_CharacterBase.prototype.isOnLadder = function() {
 };
 
 Game_CharacterBase.prototype.isOnBush = function() {
-    return $gameMap.isBush(this._x, this._y) && $gamePlayer.regionId() !== 30;
+    return $gameMap.isBush(this._x, this._y) && this.regionId() !== 30;
 };
 
 Game_CharacterBase.prototype.terrainTag = function() {
