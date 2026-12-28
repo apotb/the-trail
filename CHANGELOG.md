@@ -92,6 +92,7 @@ A bestiary, new bosses, balance changes, progression improvements, and more awai
 - Increased rarity of Condensed Gel and rare enemy accessories.
 - Enabled real scaling by default. You can disable it by pressing F3.
 - Autosave now waits if the player is being chased by an enemy.
+- Speedster Boots, Hermes Boots, and Ice Skates increase movement speed.
 - Ethereal Flute cost changed from 10 Feral Bat Wings to 5 Bat Wings and 5 Feral Bat Wings.
 - Champion's Banquet can be skipped on subsequent playthroughs.
 - Adjusted default non-animated enemy breathing speed.
