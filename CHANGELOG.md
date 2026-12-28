@@ -144,8 +144,12 @@ Until then...
 Yours truly,
 THE TRAIL TEAM
 
+<br><br>
+
 # Alpha 18.2 (9/15/2026)
 Updated the game's logo.
+
+<br><br>
 
 # Alpha 18.1: Music Update Vol. 1 - Welcome to Adon (3/4/2026)
 The Music Update is back! After being reverted during Alpha 15's development, many of the custom tracks have returned, featuring new samples and better mastering. Enjoy the new sounds of Adon!
@@ -188,6 +192,8 @@ The Music Update is back! After being reverted during Alpha 15's development, ma
 - Fixed quest "High Protein Diet" showing Dirty Mike as the quest giver rather than Larry.
 - Fixed the autosave in the Great Pyramid sometimes happening after the Warden's cutscene has begun.
 - Fixed a few wall lamps using floor lamp sprite.
+
+<br><br>
 
 # Alpha 18: Back to the Basics (2/28/2026)
 It's about time we returned to what made The Trail great in the first place! In my opinion, the latest content has felt somewhat distanced from the humble beginnings of the game. This update serves to unify systems/content from previous updates to make the Overworld feel much more cohesive from start to finish.
@@ -379,6 +385,8 @@ Until then... the journey continues.
 Yours truly,
 AP
 
+<br><br>
+
 # Alpha 17.1 (8/10/2025)
 Howdy everyone! It's been a couple months since the last update, but development is finally picking up again!
 This is just a minor patch, but it adds an item rarity system, as well as fixing a notable softlock.
@@ -415,6 +423,8 @@ This is just a minor patch, but it adds an item rarity system, as well as fixing
 - Improved performance in battle.
 
 Expect more news on Alpha 18 within the coming weeks!
+
+<br><br>
 
 # Alpha 17: Path of the Purple (5/30/2025)
 Now that you've witnessed the destructive power of Apocalypse first-hand, it's time to take up arms! The thing is, no one really knows where Apocalypse is... so it's up to you to track him down.
@@ -658,6 +668,8 @@ the journey continues.
 
 Yours truly,
 AP
+
+<br><br>
 
 # Alpha 16: The Comeback Update (3/28/2025)
 Didn't expect the update to come so quick, did ya'? It hasn't even been a month since Alpha 15.6!
