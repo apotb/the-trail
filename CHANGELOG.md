@@ -103,6 +103,7 @@ A bestiary, new bosses, balance changes, progression improvements, and more awai
 - Compressed all image assets, reducing file size by 20.24 MB!
 
 ### Bug Fixes
+- Fixed broken transparency on some poison swamp tiles in Laeryidyean's Forest.
 - Fixed selling multiple copies of the same equipment sometimes only removing one while still paying you for all of them.
 - Fixed Tellurium oreleaf never regrowing.
 - Fixed followers still being translucent after leaving Sand Stomper Sanctum with the Classified Documents.
