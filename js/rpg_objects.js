@@ -127,7 +127,7 @@ Game_Temp.prototype.recipeTemplate = function(name) {
                 [
                     27, 23, 30, 24, 25, 26, 32, 51, // Bladesville
                     42, 43, 53, 52, // Telluria Field
-                    45, 49, 50, 44, // Tellurium
+                    45, 49, 50, 44, 80, // Tellurium
                 ],
                 [
                     47, 48, 136, 137, 117, 97, 108, // Shields
@@ -374,6 +374,9 @@ Game_System.prototype.onBattleStart = function() {
 
 Game_System.prototype.onBattleWin = function() {
     this._winCount++;
+    if ($gameParty.battleMembers().every(actor => actor.isWtypeEquipped(14))) {
+        OrangeGreenworks.activateAchievement('BATTLE_GUNS'); // Firing Squad
+    }
 };
 
 Game_System.prototype.onBattleEscape = function() {
@@ -466,7 +469,7 @@ Game_System.prototype.restoreRareEnemyTries = function() {
 // Small Chests
 
 Game_System.prototype.totalSmallChests = function() {
-    return 43;
+    return 46;
 };
 
 Game_System.prototype.smallChest = function() {
@@ -1717,6 +1720,7 @@ Game_Action.EFFECT_GROW             = 42;
 Game_Action.EFFECT_LEARN_SKILL      = 43;
 Game_Action.EFFECT_COMMON_EVENT     = 44;
 Game_Action.SPECIAL_EFFECT_ESCAPE   = 0;
+Game_Action.WELL_FED_LEVELS         = { 6: 1, 4: 2, 5: 3, 97: 4 };
 Game_Action.HITTYPE_CERTAIN         = 0;
 Game_Action.HITTYPE_PHYSICAL        = 1;
 Game_Action.HITTYPE_MAGICAL         = 2;
@@ -2112,6 +2116,10 @@ Game_Action.prototype.testItemEffect = function(target, effect) {
     case Game_Action.EFFECT_RECOVER_MP:
         return target.mp < target.mmp || effect.value1 < 0 || effect.value2 < 0;
     case Game_Action.EFFECT_ADD_STATE:
+        var wellFedLevel = Game_Action.WELL_FED_LEVELS[effect.dataId];
+        if (wellFedLevel) {
+            return target.wellFedLevel() < wellFedLevel;
+        }
         return !target.isStateAffected(effect.dataId);
     case Game_Action.EFFECT_REMOVE_STATE:
         return target.isStateAffected(effect.dataId);
@@ -2810,6 +2818,15 @@ Game_BattlerBase.prototype.eraseState = function(stateId) {
 
 Game_BattlerBase.prototype.isStateAffected = function(stateId) {
     return this._states.contains(stateId);
+};
+
+Game_BattlerBase.prototype.wellFedLevel = function() {
+    var level = 0;
+    if (this.isStateAffected(6)) level = Math.max(level, 1);
+    if (this.isStateAffected(4)) level = Math.max(level, 2);
+    if (this.isStateAffected(5)) level = Math.max(level, 3);
+    if (this.isStateAffected(97)) level = Math.max(level, 4);
+    return level;
 };
 
 Game_BattlerBase.prototype.isDeathStateAffected = function() {
@@ -7114,6 +7131,10 @@ Game_Map.prototype.isAnyEventStarting = function() {
 
 // Return if in certain zones
 
+Game_Map.prototype.indoors = function() {
+    return !!this.tileset().meta['Inside'] || !!$dataMap.meta['Inside'];
+};
+
 Game_Map.prototype.inRuinedFort = function() {
     return [132, 133, 75, 135, 131, 134].contains(this.mapId());
 };
@@ -7122,8 +7143,8 @@ Game_Map.prototype.inTrueTelluriaCastle = function() {
     return [93, 92, 2, 88, 94, 213, 214, 7].contains(this.mapId());
 };
 
-Game_Map.prototype.indoors = function() {
-    return !!this.tileset().meta['Inside'] || !!$dataMap.meta['Inside'];
+Game_Map.prototype.inRelicWoods = function() {
+    return [167, 168, 169, 170, 178, 171, 174, 173, 179, 180, 175, 176, 177].contains(this.mapId());
 };
 
 //-----------------------------------------------------------------------------
@@ -7564,7 +7585,7 @@ Game_CharacterBase.prototype.isOnLadder = function() {
 };
 
 Game_CharacterBase.prototype.isOnBush = function() {
-    return $gameMap.isBush(this._x, this._y);
+    return $gameMap.isBush(this._x, this._y) && this.regionId() !== 30;
 };
 
 Game_CharacterBase.prototype.terrainTag = function() {

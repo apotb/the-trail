@@ -1286,6 +1286,7 @@ Game_Party.prototype.getMatchingBaseItem = function(baseItem, equipped) {
       if (!item) continue;
       if (!item.baseItemId) continue;
       if (item.baseItemId !== baseItemId) continue;
+      if (!equipped && this.numItems(item) <= 0) continue;
       return item;
     }
     return null;

@@ -1,13 +1,16 @@
 #!/usr/bin/env node
 
 const fs = require('fs')
+const os = require('os')
 const path = require('path')
+const { spawn } = require('child_process')
 
 // CONFIGURATION
 
 const config_path = path.join(__dirname, 'config.json')
 const config = JSON.parse(fs.readFileSync(config_path))
 const minify = config['pre-commit'].minify;
+const bestiaryWarnings = config['pre-commit'].bestiaryWarnings !== false;
 
 // JSON EDITING/PRETTYIFYING
 
@@ -75,10 +78,58 @@ try {
         let tilesets = JSON.parse(fs.readFileSync(`${data_directory}/Tilesets.json`))
         tilesets = tilesetFunction(tilesets)
         fs.writeFileSync(`${data_directory}/Tilesets.json`, JSON.stringify(tilesets, null, indent))
+
+        warnBestiaryErrors()
     })
 } catch (err) {
     console.error(err)
     process.exit(1)
+}
+
+function warnBestiaryErrors() {
+    if (!bestiaryWarnings) return
+    if (config.deployment.extraPath) return
+    try {
+        const { bestiaryWarnings: collectBestiaryWarnings } = require('../tools/bestiary-editor/server.js')
+        const warnings = collectBestiaryWarnings()
+        if (!warnings.length) return
+        const lines = [
+            '',
+            'WARNING: Bestiary has errors on ' + warnings.length + ' non-hidden ' + (warnings.length === 1 ? 'entry' : 'entries') + ':'
+        ]
+        warnings.forEach(entry => {
+            lines.push('  #' + entry.id + ' ' + entry.name + ': ' + entry.issues.join(', '))
+        })
+        printBestiaryWarning('\x1b[31m' + lines.join('\n') + '\x1b[0m\n')
+    } catch (err) {
+        printBestiaryWarning('\x1b[31mWARNING: Could not check bestiary entries: ' + err.message + '\x1b[0m\n')
+    }
+}
+
+function printBestiaryWarning(text) {
+    if (!process.env.GIT_INDEX_FILE) {
+        process.stdout.write(text)
+        return
+    }
+
+    try {
+        const { findGitPids } = require('./print-after-git.js')
+        const gitPids = findGitPids(process.ppid)
+        const warningFile = path.join(os.tmpdir(), 'trail-bestiary-warning-' + process.pid + '.txt')
+        fs.writeFileSync(warningFile, text)
+        const child = spawn(process.execPath, [path.join(__dirname, 'print-after-git.js'), warningFile].concat(gitPids), {
+            detached: true,
+            stdio: 'inherit',
+            windowsHide: true
+        })
+        child.on('error', function () {
+            try { fs.unlinkSync(warningFile) } catch (err) {}
+            process.stdout.write(text)
+        })
+        child.unref()
+    } catch (err) {
+        process.stdout.write(text)
+    }
 }
 
 // TILESETS
@@ -116,7 +167,8 @@ const outside = {
         8,
         9,
         11,
-        12
+        12,
+        16
     ]
 }
 
@@ -155,10 +207,12 @@ function tilesetFunction(tilesets) {
         flags[i] = tilesets[4].flags[i - E]
     }
 
-    // Copy D flags (Custom) to all non-TOB tilesets, based off tileset 2
+    // Copy D flags (Custom) to all non-ToB/WaC tilesets, based off tileset 2
     flags = tilesets[2].flags
     for (i = 1; i < tilesets.length; i++) {
-        if (tilesets[i].name.startsWith('ToB')) continue;
+        if (tilesets[i].name.startsWith('ToB') ||
+            tilesets[i].name.startsWith('WaC') ||
+            tilesets[i].name.startsWith('DTR')) continue;
         for (j = D; j < E; j++) {
             tilesets[i].flags[j] = flags[j];
         }

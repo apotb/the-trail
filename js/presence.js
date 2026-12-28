@@ -1,8 +1,6 @@
 const clientId = '1004968765815005215';
 const DiscordRPC = require('discord-rpc');
-const RPC = new DiscordRPC.Client({
-    transport: 'ipc'
-});
+let RPC = null;
 
 const startTimestamp = Date.now();
 var refreshes = -1;
@@ -17,91 +15,100 @@ DiscordRPC.register(clientId);
 async function setActivity() {
     if (!RPC || !rpcReady) return;
 
-    refreshes++;
+    try {
+        refreshes++;
 
-    var details = "Launching game...";
-    var state = "Playing ";
-    var smallImageKey = smallImageKeys[refreshes % smallImageKeys.length];
-    var smallImageText = "No save loaded";
+        var details = "Launching game...";
+        var state = "Playing ";
+        var smallImageKey = smallImageKeys[refreshes % smallImageKeys.length];
+        var smallImageText = "No save loaded";
 
-    if ($dataVersion) {
-        state += $dataVersion.name;
-    } else {
-        state += "the game";
-    }
-
-    if ($gameMap) {
-        if ($gameMap._mapId === 0 || !$gameTemp._isGameLoaded) {
-            details = "In the main menu";
+        if ($dataVersion) {
+            state += $dataVersion.name;
         } else {
-            if ($gameParty.inBattle()) {
-                details = `Fighting ${$dataTroops[$gameTroop._troopId].name}`;
-                state = `Turn ${Math.max($gameTroop.turnCount(), 1)}`;
-            } else details = `Location: ${$gameMap.displayName() ? $gameMap.displayName() : '???'}`;
+            state += "the game";
+        }
 
-            switch(smallImageKey) {
-                case `power`:
-                    smallImageText = "Party Levels: ";
-                    for (i = 0; i < $gameParty.members().length; i++) smallImageText += ($gameParty.members()[i]._level + ", ");
-                    smallImageText = smallImageText.slice(0, -2);
-                    break;
-                case `quests`:
-                    smallImageText = "Quests Completed: " + $gameSystem.questCompletionRate() + "%";
-                    break;
-                case `bits`:
-                    smallImageText = "Bits: " + $gameParty.gold();
-                    break;
-                case `hammer`:
-                    smallImageText = "Crafting Completion: " + Math.round((($gameSystem.synthedTotal()) / Yanfly.IS.SynthesisRecipeCount) * 100) + "%";
-                    break;
-                case `chest`:
-                    smallImageText = "Small Chests Opened: " + $gameVariables.value(50);
-                    break;
-                default:
-                    smallImageText = "That wasn't supposed to happen!";
+        if ($gameMap) {
+            if ($gameMap._mapId === 0 || !$gameTemp._isGameLoaded) {
+                details = "In the main menu";
+            } else {
+                if ($gameParty.inBattle()) {
+                    details = `Fighting ${$dataTroops[$gameTroop._troopId].name}`;
+                    state = `Turn ${Math.max($gameTroop.turnCount(), 1)}`;
+                } else details = `Location: ${$gameMap.displayName() ? $gameMap.displayName() : '???'}`;
+
+                switch(smallImageKey) {
+                    case `power`:
+                        smallImageText = "Party Levels: ";
+                        for (i = 0; i < $gameParty.members().length; i++) smallImageText += ($gameParty.members()[i]._level + ", ");
+                        smallImageText = smallImageText.slice(0, -2);
+                        break;
+                    case `quests`:
+                        smallImageText = "Quests Completed: " + $gameSystem.questCompletionRate() + "%";
+                        break;
+                    case `bits`:
+                        smallImageText = "Bits: " + $gameParty.gold();
+                        break;
+                    case `hammer`:
+                        smallImageText = "Crafting Completion: " + Math.round((($gameSystem.synthedTotal()) / Yanfly.IS.SynthesisRecipeCount) * 100) + "%";
+                        break;
+                    case `chest`:
+                        smallImageText = "Small Chests Opened: " + $gameVariables.value(50);
+                        break;
+                    default:
+                        smallImageText = "That wasn't supposed to happen!";
+                }
             }
         }
-    }
 
-    RPC.setActivity({
-        details: details,
-        state: state,
-        startTimestamp: startTimestamp,
-        largeImageKey: `large_image`,
-        largeImageText: $gameParty?.teamName() ?? "Loading...",
-        smallImageKey: smallImageKey,
-        smallImageText: smallImageText,
-        instance: false,
-    });
+        RPC.setActivity({
+            details: details,
+            state: state,
+            startTimestamp: startTimestamp,
+            largeImageKey: `large_image`,
+            largeImageText: $gameParty?.teamName() ?? "Loading...",
+            smallImageKey: smallImageKey,
+            smallImageText: smallImageText,
+            instance: false,
+        }).catch(() => {});
+    } catch (e) {
+        // ignore activity update errors
+    }
 }
 
-RPC.on('ready', async () => {
-    rpcReady = true;
-    setActivity();
-
-    if (activityInterval) clearInterval(activityInterval);
-    activityInterval = setInterval(() => {
+function bindClient(client) {
+    client.on('ready', async () => {
+        if (client !== RPC) return;
+        rpcReady = true;
         setActivity();
-    }, 15 * 1000);
-});
 
-RPC.on('disconnected', () => {
-    rpcReady = false;
-    if (activityInterval) {
-        clearInterval(activityInterval);
-        activityInterval = null;
-    }
-    scheduleLoginRetry();
-});
+        if (activityInterval) clearInterval(activityInterval);
+        activityInterval = setInterval(() => {
+            setActivity();
+        }, 15 * 1000);
+    });
 
-RPC.on('error', () => {
-    rpcReady = false;
-    if (activityInterval) {
-        clearInterval(activityInterval);
-        activityInterval = null;
-    }
-    scheduleLoginRetry();
-});
+    client.on('disconnected', () => {
+        if (client !== RPC) return;
+        rpcReady = false;
+        if (activityInterval) {
+            clearInterval(activityInterval);
+            activityInterval = null;
+        }
+        scheduleLoginRetry();
+    });
+
+    client.on('error', () => {
+        if (client !== RPC) return;
+        rpcReady = false;
+        if (activityInterval) {
+            clearInterval(activityInterval);
+            activityInterval = null;
+        }
+        scheduleLoginRetry();
+    });
+}
 
 function scheduleLoginRetry() {
     if (isShuttingDown) return;
@@ -113,6 +120,22 @@ function scheduleLoginRetry() {
 }
 
 function login() {
+    const previous = RPC;
+    RPC = null;
+    rpcReady = false;
+    if (previous) {
+        try {
+            previous.removeAllListeners();
+            Promise.resolve(previous.destroy()).catch(() => {});
+        } catch (e) {
+            // ignore destroy errors
+        }
+    }
+
+    RPC = new DiscordRPC.Client({
+        transport: 'ipc'
+    });
+    bindClient(RPC);
     RPC.login({ clientId: clientId }).catch(() => {
         scheduleLoginRetry();
     });
@@ -124,14 +147,14 @@ async function cleanupPresence() {
     try {
         if (activityInterval) clearInterval(activityInterval);
         if (loginRetryTimeout) clearTimeout(loginRetryTimeout);
-        if (rpcReady) {
+        if (rpcReady && RPC) {
             await RPC.clearActivity();
         }
     } catch (e) {
         // ignore cleanup errors
     } finally {
         try {
-            RPC.destroy();
+            if (RPC) Promise.resolve(RPC.destroy()).catch(() => {});
         } catch (e) {
             // ignore destroy errors
         }
@@ -148,15 +171,6 @@ process.on('SIGINT', () => {
 process.on('SIGTERM', () => {
     cleanupPresence();
     process.exit(0);
-});
-process.on('uncaughtException', (err) => {
-    console.error(err);
-    cleanupPresence();
-    process.exit(1);
-});
-process.on('unhandledRejection', (err) => {
-    console.error(err);
-    cleanupPresence();
 });
 
 login();

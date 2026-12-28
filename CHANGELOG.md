@@ -1,22 +1,165 @@
-# Alpha 18.2
-INTRO
+# Alpha 19: Laeryidyean's Forest 3.0 (??/??/2026)
+Merry Trailmas and happy holidays, everyone! It's been a while since the last major update, but The Trail is back and better than ever!
+
+We're kicking off the new year with a totally revamped Haven Harbor and Laeryidyean's Forest. Rather than a slog of dialogue and puzzles, Adon's finale is now an intense gauntlet that will push you to the limit on your hunt for Laeryidyean. Make your way to the coast of the new Haven Harbor and explore the watery Skeleton Cove, which will change tide based on the time. The old Laeryidyean's Forest is now known as Relic Woods, and is accessible much later in Telluria Castle Town.
+
+The Dandy Toads are back! Talk to the general in Telluria Castle once you've reached Chapter 5 to start tracking them down. You'll head back to familiar locations as you uncover criminal motives and secret alliances. As loose ends come together, will your party survive, or will you perish in the crossfire?
+
+Firearms are also being introduced with this update. Fire away at your enemies with new weapons such as the Captain's Blunderbuss or Tellurium Rifle! They inflict huge damage, at the cost of requiring a turn to reload. Sabres are also joining the lineup; usable by your knight, they deal slightly less damage, but greatly increase your critical rate.
+
+A bestiary, new bosses, balance changes, progression improvements, and more await you in Alpha 19. Unfortunately, old saves will NOT work with this update... the Overworld is more immersive than ever, so if you've been waiting to replay the game, I think now's a better time than ever!
 
 ### Additions
-- 
+- Added several new areas:
+  - Haven Coast
+  - Lake Haven
+  - Skeleton Cove
+  - Forgotten Ruins
+  - Quicksand Cave
+- Implemented a bestiary.
+- Added a new Matt cutscene in Telluria Castle Town.
+- Dalia can now serve you food.
+- Added 8 new achievements:
+  - Monster Hunter
+  - Apex Predator
+  - Slayer of Worlds
+  - Down With the Ship
+  - Dandy Toad Control... Again
+  - Full Potential
+  - Firing Squad
+  - On My Own Terms
+- Added 11 weapons:
+  - Sabres (new weapon type for P1):
+    - Rusted Sabre
+    - Captain's Sabre
+  - Firearms (new weapon type):
+    - Fire Lance
+    - Hand Cannon
+    - Rusted Blunderbuss
+    - Captain's Blunderbuss
+    - Arquebus
+    - Flintlock Musket
+    - Flintlock Pistol
+    - Flintlock Blunderbuss
+    - Tellurium Rifle
+- Added 2 accessories:
+  - Sea Serpent Fang
+  - Pressure Charm
+- Added 1 magic equip:
+  - Sunken Crest
+- Added 2 hats:
+  - Azure Rose
+  - Sunken Captain's Patch
+- Added 2 powers:
+  - Sunken Captain's Tide
+  - Laeryidyean's Strength EX
+- Added 6 items:
+  - Blue Flower (old flowers were renamed)
+  - Sea Serpent Scale
+  - Bone
+  - Terry's Plans
+  - Illegally Manufactured Parts
+  - Inscribed Mechanical Plating
+- Added 4 enemies:
+  - Sea Serpent
+  - Sunken Sailor
+  - Sunken Deadeye
+  - Sunken Captain
 
 ### Changes
+- Revamped Haven Harbor and Laeryidyean's Forest.
+- You can now defeat Dilong and complete the Frozen Labyrinth before entering Telluria Castle Town.
+- Seshat's Charm is now a magic equip.
+- Sam's fast-travel doors require Sam's Key (obtained via Gangster's Paradise quest).
+- Slashing skills now require a weapon that does slashing damage. Sorry, spear lovers!
+- Nerfed defensive stats of several enemies in Telluria Field:
+  - Feral Bat: MDF 40 → 36
+  - Baby Turtle: MHP 1500 → 1000, DEF 40 → 32
+  - Giant Turtle: MHP 4000 → 2500, DEF 55 → 40, MDF 70 → 45
+  - Mimic: DEF 45 → 35, MDF 90 → 70, Turns 3 → 2 only in Lost Forest
+  - Baby Ent: DEF 40 → 32, MDF 80 → 60
+  - Horrorspore: MHP 2000 → 1600, MDF 70 → 55
+  - Baby Dragon: MHP 6000 → 5000, MDF 80 → 60
+  - Dilong, Nature Dragon: DEF 55 → 50, MDF 90 → 80
+  - Ice Golem: MHP 6000 → 5000, DEF 40 → 38
+  - Ice Slime: DEF 40 → 30
+  - Polar Bear: MHP 1800 → 1500
+  - Werewolf: MHP 2500 → 2000
+  - Chilling Apparition: MHP 2000 → 1600, MDF 75 → 60
 - Cleric AI is more aggressive when it comes to healing.
+- Enemies will prefer to target party members afflicted by Weak Point.
+- Swapped Scaly Gloves and Henry's Gloves in progression (again).
+- Increased rarity of Condensed Gel and rare enemy accessories.
+- Enabled real scaling by default. You can disable it by pressing F3.
+- Autosave now waits if the player is being chased by an enemy.
+- Ethereal Flute cost changed from 10 Feral Bat Wings to 5 Bat Wings and 5 Feral Bat Wings.
+- Champion's Banquet can be skipped on subsequent playthroughs.
+- Adjusted default non-animated enemy breathing speed.
+- Dalia's side quest also gets a "HELP WANTED" sign so it's more obvious.
+- Buffed the Small Chest on the island just off Adon.
+- Save files have changed format/location once again, so your old saves can't be transferred. Sorry!
+- Improved autosave efficiency.
+- Your username on leaderboards will appear blue.
+- Compressed all image assets, reducing file size by 20.24 MB!
 
 ### Bug Fixes
+- Fixed broken transparency on some poison swamp tiles in Laeryidyean's Forest.
+- Fixed selling multiple copies of the same equipment sometimes only removing one while still paying you for all of them.
+- Fixed Tellurium oreleaf never regrowing.
+- Fixed followers still being translucent after leaving Sand Stomper Sanctum with the Classified Documents.
+- Fixed not being able to use Recall Potion after leaving Sand Stomper Sanctum.
+- Fixed getting Frozen Labyrinth party members early when fast traveling to Frozen Labyrinth.
+- Fixed occasional crash when saving for the first time due to leaderboards.
+- Fixed enemies spamming Backstab while fatigued.
+- Fixed seasons not working.
+- Fixed time emoji not rendering on some systems.
+- Fixed unused vehicles appearing in the top-left corner of maps after riding Captain O'Neil's ship.
+- Fixed being able to use lower-level meals at full HP while a higher level of Well Fed is already active.
+- Fixed monsters not respawning after Laeryidyean's defeat.
+- Fixed boulder sound spamming when it can't move.
+- Fixed being able to see your reflection on hole tiles.
+- Fixed guest party members being able to gain skill mastery levels.
+- Fixed lighting bugs in Relic Woods and Ruined Fort.
+- Fixed Steam Cloud not working on Windows/Linux.
+- Fixed Discord Rich Presence not working.
+- Fixed Spears and Knuckles using the wrong motion.
 - Fixed duplicate light shining from Bandito Hideout entrance.
+- Fixed boat spawning in wrong place when leaving Solus Town for Telluria.
+- Fixed Mini Green Slime encounter breaking if using Give Up to teleport to Solus Town and approaching it from the right.
+- Fixed the time display on the gold window not updating when opened as part of a message box.
+- Fixed "You don't have the Archaic Hourglass" text showing outside the Ruined Fort.
+- Fixed the quest window and time display not fading in/out properly.
+- Fixed Kevin's doorway.
+- Fixed sleeping in Telluria Castle resetting exhaustion and applying Well Rested AFTER already recovering.
+- Fixed not being able to run away from Skeleton Warrior blocking boulder in Relic Woods - Maze.
+- Fixed treasure popups staying too fast after peeling potatoes or being captured by Sand Stompers.
+- Fixed Recall Potions being usable during the Dandy Toad raid on Telluria Castle Town.
+- Fixed Laeryidyean using the wrong bust at the beginning of his pre-battle dialogue.
+- Fixed several typos, minor issues with events, and edge cases.
 
-# Alpha 18.1: The Music Update Vol. 1 - Welcome to Adon (3/4/2026)
+I know, I know, you all are patiently awaiting the Wasteland. I'm excited for it, too! But the side content and revamps had to come eventually, and honestly? The new-and-improved game has raised my standards for all future updates. I'm sure that whatever comes next will blow you all away!
+
+Until then...
+
+...the journey continues.
+
+Yours truly,
+THE TRAIL TEAM
+
+<br><br>
+
+# Alpha 18.2 (9/15/2026)
+Updated the game's logo.
+
+<br><br>
+
+# Alpha 18.1: Music Update Vol. 1 - Welcome to Adon (3/4/2026)
 The Music Update is back! After being reverted during Alpha 15's development, many of the custom tracks have returned, featuring new samples and better mastering. Enjoy the new sounds of Adon!
 
 ### Main Game vs Demo vs Playtest
 - We have introduced a new Playtest on Steam for The Trail, giving each version of the game a specific purpose:
   - MAIN GAME: the full experience for trusted testers, accessed via Steam key bot in Discord, intended for dedicated players
-  - DEMO: play through Chapter 3, cannot earn achievements, intended for promotion/Steam Next Fests
+  - DEMO: play through Chapter 3, cannot earn achievements, intended for promotion/Steam events
   - PLAYTEST: identical to the main game, but you cannot earn achievements, intended for the general public after/instead of the demo
 
 ### Additions
@@ -51,6 +194,8 @@ The Music Update is back! After being reverted during Alpha 15's development, ma
 - Fixed quest "High Protein Diet" showing Dirty Mike as the quest giver rather than Larry.
 - Fixed the autosave in the Great Pyramid sometimes happening after the Warden's cutscene has begun.
 - Fixed a few wall lamps using floor lamp sprite.
+
+<br><br>
 
 # Alpha 18: Back to the Basics (2/28/2026)
 It's about time we returned to what made The Trail great in the first place! In my opinion, the latest content has felt somewhat distanced from the humble beginnings of the game. This update serves to unify systems/content from previous updates to make the Overworld feel much more cohesive from start to finish.
@@ -183,7 +328,7 @@ NOTICE: Old saves will not work with this update!
 - Aqua Gem and Flarestone now give a 50% chance to apply Soaked/Burning Up! respectively.
 - Fiery Tablet recipe includes Blood Pact and Flesh Doll and inherits the effects of both.
   - Also halved the effects of both accessories... they were hard to get, but kind of OP!
-- Heavily nerfed the Champion's Talisman
+- Heavily nerfed the Champion's Talisman.
 - Removed Earth element from Tarantula.
 - Made Goblins weaker to magic.
 - Made Bats more resistant to magic.
@@ -242,6 +387,8 @@ Until then... the journey continues.
 Yours truly,
 AP
 
+<br><br>
+
 # Alpha 17.1 (8/10/2025)
 Howdy everyone! It's been a couple months since the last update, but development is finally picking up again!
 This is just a minor patch, but it adds an item rarity system, as well as fixing a notable softlock.
@@ -278,6 +425,8 @@ This is just a minor patch, but it adds an item rarity system, as well as fixing
 - Improved performance in battle.
 
 Expect more news on Alpha 18 within the coming weeks!
+
+<br><br>
 
 # Alpha 17: Path of the Purple (5/30/2025)
 Now that you've witnessed the destructive power of Apocalypse first-hand, it's time to take up arms! The thing is, no one really knows where Apocalypse is... so it's up to you to track him down.
@@ -521,6 +670,8 @@ the journey continues.
 
 Yours truly,
 AP
+
+<br><br>
 
 # Alpha 16: The Comeback Update (3/28/2025)
 Didn't expect the update to come so quick, did ya'? It hasn't even been a month since Alpha 15.6!

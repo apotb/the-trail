@@ -16,7 +16,7 @@
     "volume": 90
   },
   "disableDashing": false,
-  "displayName": "Laeryidyean's Forest - Center",
+  "displayName": "Relic Woods - Center",
   "encounterList": [],
   "encounterStep": 30,
   "height": 55,
@@ -13075,7 +13075,7 @@
     {
       "id": 3,
       "name": "EV003",
-      "note": "",
+      "note": "light 100 #ffbb73",
       "pages": [
         {
           "conditions": {
@@ -13106,7 +13106,7 @@
               "code": 123,
               "indent": 0,
               "parameters": [
-                "A",
+                "D",
                 0
               ]
             },
@@ -13164,7 +13164,7 @@
             "actorValid": false,
             "itemId": 1,
             "itemValid": false,
-            "selfSwitchCh": "A",
+            "selfSwitchCh": "D",
             "selfSwitchValid": true,
             "switch1Id": 1,
             "switch1Valid": false,
@@ -13542,6 +13542,13 @@
                 80,
                 0,
                 0
+              ]
+            },
+            {
+              "code": 117,
+              "indent": 0,
+              "parameters": [
+                105
               ]
             },
             {
@@ -13942,6 +13949,13 @@
               ]
             },
             {
+              "code": 117,
+              "indent": 0,
+              "parameters": [
+                105
+              ]
+            },
+            {
               "code": 356,
               "indent": 0,
               "parameters": [
@@ -14339,6 +14353,13 @@
               ]
             },
             {
+              "code": 117,
+              "indent": 0,
+              "parameters": [
+                105
+              ]
+            },
+            {
               "code": 356,
               "indent": 0,
               "parameters": [
@@ -14733,6 +14754,13 @@
                 80,
                 0,
                 0
+              ]
+            },
+            {
+              "code": 117,
+              "indent": 0,
+              "parameters": [
+                105
               ]
             },
             {
@@ -15494,571 +15522,7 @@
       "x": 1,
       "y": 0
     },
-    {
-      "id": 16,
-      "name": "sam",
-      "note": "<shadow>",
-      "pages": [
-        {
-          "conditions": {
-            "actorId": 1,
-            "actorValid": false,
-            "itemId": 1,
-            "itemValid": false,
-            "selfSwitchCh": "A",
-            "selfSwitchValid": false,
-            "switch1Id": 1,
-            "switch1Valid": false,
-            "switch2Id": 1,
-            "switch2Valid": false,
-            "variableId": 1,
-            "variableValid": false,
-            "variableValue": 0
-          },
-          "directionFix": false,
-          "image": {
-            "tileId": 0,
-            "characterName": "Shopkeeper1",
-            "direction": 8,
-            "pattern": 1,
-            "characterIndex": 3
-          },
-          "list": [
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                60
-              ]
-            },
-            {
-              "code": 205,
-              "indent": 0,
-              "parameters": [
-                0,
-                {
-                  "list": [
-                    {
-                      "code": 18,
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": false
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 18,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Shopkeeper1",
-                3,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\samHm?"
-              ]
-            },
-            {
-              "code": 205,
-              "indent": 0,
-              "parameters": [
-                0,
-                {
-                  "list": [
-                    {
-                      "code": 16,
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": false
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 16,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Shopkeeper1",
-                3,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\samOh, you four. Good, good,"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "I anticipated your arrival."
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Actor4",
-                3,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\p4Wha- how did you get here...?"
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Shopkeeper1",
-                3,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\samNot a concern. The real concern"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "is the trials that await you."
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Shopkeeper1",
-                3,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\samLaeryidyean's Forest... this place has"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "a lot of history behind it, but all that"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "matters now is that he has transformed it"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "into a deadly gauntlet."
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Shopkeeper1",
-                3,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\samHe's created many puzzles across"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "this forest, and his skeleton minions"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "have been dispatched to take out any"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "adventurers who dare enter."
-              ]
-            },
-            {
-              "code": 205,
-              "indent": 0,
-              "parameters": [
-                0,
-                {
-                  "list": [
-                    {
-                      "code": 19,
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": false
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 19,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Shopkeeper1",
-                3,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\samHm... where should you begin..."
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                60
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "CAM EVENT 4 1600"
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                60
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Shopkeeper1",
-                3,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\samThere's something on the ground next"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "to that pedestal. Maybe you should go"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "inspect it?"
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                60
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "CAM PLAYER 1600"
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                60
-              ]
-            },
-            {
-              "code": 205,
-              "indent": 0,
-              "parameters": [
-                0,
-                {
-                  "list": [
-                    {
-                      "code": 16,
-                      "indent": null
-                    },
-                    {
-                      "code": 0
-                    }
-                  ],
-                  "repeat": false,
-                  "skippable": false,
-                  "wait": false
-                }
-              ]
-            },
-            {
-              "code": 505,
-              "indent": 0,
-              "parameters": [
-                {
-                  "code": 16,
-                  "indent": null
-                }
-              ]
-            },
-            {
-              "code": 101,
-              "indent": 0,
-              "parameters": [
-                "Shopkeeper1",
-                3,
-                0,
-                2
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "\\samBest of luck. I'll be up ahead"
-              ]
-            },
-            {
-              "code": 401,
-              "indent": 0,
-              "parameters": [
-                "to help you later on."
-              ]
-            },
-            {
-              "code": 221,
-              "indent": 0,
-              "parameters": []
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "Quest 11 Complete Objective 4"
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "Quest 11 Show Objective 5"
-              ]
-            },
-            {
-              "code": 250,
-              "indent": 0,
-              "parameters": [
-                {
-                  "name": "Move1",
-                  "volume": 90,
-                  "pitch": 100,
-                  "pan": 0
-                }
-              ]
-            },
-            {
-              "code": 123,
-              "indent": 0,
-              "parameters": [
-                "A",
-                0
-              ]
-            },
-            {
-              "code": 230,
-              "indent": 0,
-              "parameters": [
-                60
-              ]
-            },
-            {
-              "code": 222,
-              "indent": 0,
-              "parameters": []
-            },
-            {
-              "code": 0,
-              "indent": 0,
-              "parameters": []
-            }
-          ],
-          "moveFrequency": 3,
-          "moveRoute": {
-            "list": [
-              {
-                "code": 0,
-                "parameters": []
-              }
-            ],
-            "repeat": true,
-            "skippable": false,
-            "wait": false
-          },
-          "moveSpeed": 3,
-          "moveType": 0,
-          "priorityType": 1,
-          "stepAnime": false,
-          "through": false,
-          "trigger": 3,
-          "walkAnime": true
-        },
-        {
-          "conditions": {
-            "actorId": 1,
-            "actorValid": false,
-            "itemId": 1,
-            "itemValid": false,
-            "selfSwitchCh": "A",
-            "selfSwitchValid": true,
-            "switch1Id": 1,
-            "switch1Valid": false,
-            "switch2Id": 1,
-            "switch2Valid": false,
-            "variableId": 1,
-            "variableValid": false,
-            "variableValue": 0
-          },
-          "directionFix": false,
-          "image": {
-            "characterIndex": 0,
-            "characterName": "",
-            "direction": 2,
-            "pattern": 0,
-            "tileId": 0
-          },
-          "list": [
-            {
-              "code": 0,
-              "indent": 0,
-              "parameters": []
-            }
-          ],
-          "moveFrequency": 3,
-          "moveRoute": {
-            "list": [
-              {
-                "code": 0,
-                "parameters": []
-              }
-            ],
-            "repeat": true,
-            "skippable": false,
-            "wait": false
-          },
-          "moveSpeed": 3,
-          "moveType": 0,
-          "priorityType": 0,
-          "stepAnime": false,
-          "through": false,
-          "trigger": 0,
-          "walkAnime": true
-        }
-      ],
-      "x": 18,
-      "y": 46
-    },
+    null,
     {
       "id": 17,
       "name": "fakesam",
@@ -20304,6 +19768,13 @@
               ]
             },
             {
+              "code": 356,
+              "indent": 1,
+              "parameters": [
+                "HideActiveQuestWindow"
+              ]
+            },
+            {
               "code": 242,
               "indent": 1,
               "parameters": [
@@ -20379,6 +19850,23 @@
               ]
             },
             {
+              "code": 101,
+              "indent": 1,
+              "parameters": [
+                "Actor4",
+                2,
+                0,
+                2
+              ]
+            },
+            {
+              "code": 401,
+              "indent": 1,
+              "parameters": [
+                "\\p3I wonder what's he doing all the way out here?"
+              ]
+            },
+            {
               "code": 205,
               "indent": 1,
               "parameters": [
@@ -20440,7 +19928,7 @@
               "code": 401,
               "indent": 1,
               "parameters": [
-                "\\p4Well, we've made it here... where to next?"
+                "\\p4Well, what do you think of this place? Where to next?"
               ]
             },
             {
@@ -21043,7 +20531,21 @@
               "code": 401,
               "indent": 1,
               "parameters": [
-                "\\p3Laeryidyean! Give us a real fight!"
+                "\\p3It really is Laeryidyean! But he's..."
+              ]
+            },
+            {
+              "code": 401,
+              "indent": 1,
+              "parameters": [
+                "a different color? Something is"
+              ]
+            },
+            {
+              "code": 401,
+              "indent": 1,
+              "parameters": [
+                "off about this creature..."
               ]
             },
             {
@@ -21321,6 +20823,23 @@
               "indent": 1,
               "parameters": [
                 "Actor4",
+                1,
+                0,
+                2
+              ]
+            },
+            {
+              "code": 401,
+              "indent": 1,
+              "parameters": [
+                "\\p2Sam? So you are actually here... but why?"
+              ]
+            },
+            {
+              "code": 101,
+              "indent": 1,
+              "parameters": [
+                "Actor4",
                 3,
                 0,
                 2
@@ -21589,7 +21108,7 @@
               "code": 401,
               "indent": 1,
               "parameters": [
-                "beat up... Laeryidyean must have"
+                "beat up... Laeryidyean EX must have"
               ]
             },
             {
@@ -21613,28 +21132,69 @@
               "code": 401,
               "indent": 1,
               "parameters": [
-                "\\samHe's a master of manipulating the mind"
+                "\\samWhen he was \"alive\", he was a master of manipulating"
               ]
             },
             {
               "code": 401,
               "indent": 1,
               "parameters": [
-                "and influencing others. Be wary of this"
+                "the mind and influencing others, and this \"revival\""
               ]
             },
             {
               "code": 401,
               "indent": 1,
               "parameters": [
-                "as you continue to progress to the end"
+                "of him is no different."
+              ]
+            },
+            {
+              "code": 101,
+              "indent": 1,
+              "parameters": [
+                "Shopkeeper1",
+                3,
+                0,
+                2
               ]
             },
             {
               "code": 401,
               "indent": 1,
               "parameters": [
-                "of the island."
+                "\\samIT's a good copy, really. Walks the same,"
+              ]
+            },
+            {
+              "code": 401,
+              "indent": 1,
+              "parameters": [
+                "talks the same, and is much stronger than"
+              ]
+            },
+            {
+              "code": 401,
+              "indent": 1,
+              "parameters": [
+                "the original. But it's still not really him."
+              ]
+            },
+            {
+              "code": 101,
+              "indent": 1,
+              "parameters": [
+                "Shopkeeper1",
+                3,
+                0,
+                2
+              ]
+            },
+            {
+              "code": 401,
+              "indent": 1,
+              "parameters": [
+                "\\samBe wary of that thing as you traverse the island."
               ]
             },
             {
@@ -21782,6 +21342,13 @@
               "parameters": [
                 "A",
                 0
+              ]
+            },
+            {
+              "code": 356,
+              "indent": 1,
+              "parameters": [
+                "ShowActiveQuestWindow"
               ]
             },
             {
@@ -22382,6 +21949,13 @@
               ]
             },
             {
+              "code": 117,
+              "indent": 0,
+              "parameters": [
+                105
+              ]
+            },
+            {
               "code": 356,
               "indent": 0,
               "parameters": [
@@ -22765,6 +22339,13 @@
                 80,
                 0,
                 0
+              ]
+            },
+            {
+              "code": 117,
+              "indent": 0,
+              "parameters": [
+                105
               ]
             },
             {
@@ -23154,6 +22735,13 @@
               ]
             },
             {
+              "code": 117,
+              "indent": 0,
+              "parameters": [
+                105
+              ]
+            },
+            {
               "code": 356,
               "indent": 0,
               "parameters": [
@@ -23537,6 +23125,13 @@
                 80,
                 0,
                 0
+              ]
+            },
+            {
+              "code": 117,
+              "indent": 0,
+              "parameters": [
+                105
               ]
             },
             {
@@ -24436,10 +24031,10 @@
           "directionFix": false,
           "image": {
             "tileId": 0,
-            "characterName": "Adon",
+            "characterName": "Boss1",
             "direction": 4,
             "pattern": 1,
-            "characterIndex": 7
+            "characterIndex": 4
           },
           "list": [
             {
@@ -25520,6 +25115,13 @@
                 80,
                 0,
                 0
+              ]
+            },
+            {
+              "code": 117,
+              "indent": 0,
+              "parameters": [
+                105
               ]
             },
             {

@@ -150,7 +150,8 @@ Imported["SumRndmDde Shaking Text"] = 1.12;
 			if(Imported.YEP_MessageCore && this.checkWordWrap(textState)) {
 				return this.processNewLine(textState);
 			}
-			var c = textState.text[textState.index++];
+			var c = this.nextTextCharacter(textState.text, textState.index);
+			textState.index += c.length;
 			var w = this.textWidth(c);
 			var h = textState.height;
 			this.createShakingCharacter(textState, c, w, h);
