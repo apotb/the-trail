@@ -19,6 +19,7 @@
  *   <Bestiary Name: Terry>
  *   <Bestiary Color: 18>
  *   <Bestiary Color: red>
+ *   <Bestiary Kills: 5>
  *   <Bestiary Drop Rate: Dragon Scale Helmet: 50%>
  *   <Bestiary Drop Rate: Green Mage Crystal: Eval $gameSwitches.value(45) ? 0.05 : 1>
  *   <Bestiary Drop Rate: Fido's Collar: Live>
@@ -30,6 +31,8 @@
  * user, enemy, a, s, and v. Live keeps the current in-game rate.
  * ??% hides the rate and shows ??% instead.
  * Hide Zero Drop omits a Live or Eval conditional drop while its rate is 0%.
+ * Bestiary Kills is how many defeats reveal the full entry. Missing or
+ * invalid values default to 1.
  *
  * Console:
  *   Bestiary.markAllSeen()
@@ -130,7 +133,29 @@ Bestiary.isDefeated = function(enemyId) {
 
 Bestiary.kills = function(enemyId) {
     this.ensureData();
-    return $gameSystem._bestiaryKills[enemyId] || 0;
+    var count = $gameSystem._bestiaryKills[enemyId] || 0;
+    if (!count && this.isDefeated(enemyId)) return 1;
+    return count;
+};
+
+Bestiary.killsNeeded = function(enemy) {
+    var text = this.metaText(enemy, 'Bestiary Kills');
+    if (text === '') return 1;
+    var value = parseInt(text, 10);
+    if (isNaN(value) || value < 1) return 1;
+    return value;
+};
+
+Bestiary.isRevealed = function(enemyId) {
+    var enemy = $dataEnemies && $dataEnemies[enemyId];
+    if (!enemy) return false;
+    return this.kills(enemyId) >= this.killsNeeded(enemy);
+};
+
+Bestiary.revealHint = function(enemy) {
+    if (!enemy) return 'Requires 1 more kills to fill entry.';
+    var remaining = Math.max(0, this.killsNeeded(enemy) - this.kills(enemy.id));
+    return 'Requires ' + remaining + ' more kills to fill entry.';
 };
 
 Bestiary.defeatedCount = function() {
@@ -202,8 +227,9 @@ Bestiary.markAllDefeated = function() {
         if (!$gameSystem._bestiaryDefeated.contains(enemy.id)) {
             $gameSystem._bestiaryDefeated.push(enemy.id);
         }
-        if (!$gameSystem._bestiaryKills[enemy.id]) {
-            $gameSystem._bestiaryKills[enemy.id] = 1;
+        var needed = Bestiary.killsNeeded(enemy);
+        if (($gameSystem._bestiaryKills[enemy.id] || 0) < needed) {
+            $gameSystem._bestiaryKills[enemy.id] = needed;
         }
     });
     this.updateSteam();
@@ -296,7 +322,7 @@ Bestiary.displayName = function(enemy, defeated) {
     var duplicates = roster.filter(function(other) {
         if (!Bestiary.isSeen(other.id)) return false;
         var otherName = other.name;
-        if (Bestiary.isDefeated(other.id) && Bestiary.revealedName(other)) {
+        if (Bestiary.isRevealed(other.id) && Bestiary.revealedName(other)) {
             otherName = Bestiary.revealedName(other);
         }
         return otherName === name;
@@ -1088,7 +1114,7 @@ Scene_Bestiary.prototype.onListChange = function() {
 
 Scene_Bestiary.prototype.onListOk = function() {
     var enemy = this._listWindow.enemy();
-    if (enemy && Bestiary.isDefeated(enemy.id) && this._dropWindow.maxItems() > 0) {
+    if (enemy && Bestiary.isRevealed(enemy.id) && this._dropWindow.maxItems() > 0) {
         this._listWindow.deactivate();
         this._dropWindow.activate();
         this._dropWindow.select(0);
@@ -1153,7 +1179,7 @@ Window_BestiaryList.prototype.drawItem = function(index) {
     var enemy = this._data[index];
     var rect = this.itemRect(index);
     var seen = Bestiary.isSeen(enemy.id);
-    var defeated = Bestiary.isDefeated(enemy.id);
+    var defeated = Bestiary.isRevealed(enemy.id);
     var number = (index + 1).padZero(3);
     this.changePaintOpacity(seen);
     this.drawText(number, rect.x, rect.y, 52);
@@ -1212,7 +1238,7 @@ Window_BestiaryInfo.prototype.refresh = function() {
         this.resetTextColor();
         return;
     }
-    var defeated = Bestiary.isDefeated(enemy.id);
+    var defeated = Bestiary.isRevealed(enemy.id);
     var y = 0;
     var section = 26;
     this.contents.fontSize = 28;
@@ -1435,7 +1461,7 @@ Window_BestiaryDrops.prototype.setEnemy = function(enemy) {
 
 Window_BestiaryDrops.prototype.refresh = function() {
     this._data = [];
-    if (this._enemy && Bestiary.isDefeated(this._enemy.id)) {
+    if (this._enemy && Bestiary.isRevealed(this._enemy.id)) {
         this._data = Bestiary.parseDrops(this._enemy);
     }
     this.createContents();
@@ -1494,8 +1520,8 @@ Window_BestiaryDrops.prototype.drawAllItems = function() {
     this.changeTextColor(this.systemColor());
     this.drawText('Drops', 8, 0, this.contentsWidth());
     this.resetTextColor();
-    if (!Bestiary.isDefeated(this._enemy.id)) {
-        this.drawText('Defeat this enemy to learn more about them.', 8, this.lineHeight(), this.contentsWidth());
+    if (!Bestiary.isRevealed(this._enemy.id)) {
+        this.drawText(Bestiary.revealHint(this._enemy), 8, this.lineHeight(), this.contentsWidth());
         this.contents.fontSize = this.standardFontSize();
         return;
     }

@@ -27,6 +27,7 @@ const els = {
   fieldColor: document.getElementById("fieldColor"),
   fieldLocation: document.getElementById("fieldLocation"),
   fieldLore: document.getElementById("fieldLore"),
+  fieldRevealKills: document.getElementById("fieldRevealKills"),
   fieldHidden: document.getElementById("fieldHidden"),
   dropOverrides: document.getElementById("dropOverrides"),
   dropOverrideList: document.getElementById("dropOverrideList"),
@@ -107,6 +108,7 @@ function badges(enemy) {
   if (!enemy.lore) out.push('<span class="badge warn">No lore</span>');
   if (enemy.name === "???" && !enemy.revealName) out.push('<span class="badge warn">No reveal name</span>');
   if (!enemy.hidden && !enemy.order) out.push('<span class="badge">Unordered</span>');
+  if (!enemy.hidden && !isRevealKillsValid(enemy.revealKills)) out.push('<span class="badge warn">No kills to reveal</span>');
   if (hasUnconfiguredDrops(enemy)) out.push('<span class="badge warn">Unconfigured drops</span>');
   return out.join(" ");
 }
@@ -221,6 +223,7 @@ function applyFields() {
   enemy.color = els.fieldColor.value.trim();
   enemy.location = els.fieldLocation.value.trim();
   enemy.lore = els.fieldLore.value.trim();
+  enemy.revealKills = readRevealKills(els.fieldRevealKills.value);
   enemy.hidden = els.fieldHidden.checked;
 }
 
@@ -240,6 +243,8 @@ function renderEditor() {
   els.fieldColor.value = enemy.color || "";
   els.fieldLocation.value = enemy.location || "";
   els.fieldLore.value = enemy.lore || "";
+  els.fieldRevealKills.value = enemy.revealKills == null || enemy.revealKills === "" ? "" : String(enemy.revealKills);
+  els.fieldRevealKills.classList.toggle("invalid", !isRevealKillsValid(enemy.revealKills));
   els.fieldHidden.checked = !!enemy.hidden;
   renderDropOverrides(enemy);
   renderPreview();
@@ -270,7 +275,26 @@ function hasEnemyError(enemy) {
   if (enemy.name === "???" && !enemy.revealName) return true;
   if (!enemy.order) return true;
   if (enemy.color && !nameColorCss(enemy.color)) return true;
+  if (!isRevealKillsValid(enemy.revealKills)) return true;
   return conditionalDrops(enemy).some((drop) => !isOverrideConfigured(drop) || !isOverrideValid(drop));
+}
+
+function readRevealKills(value) {
+  const text = String(value == null ? "" : value).trim();
+  if (text === "") return "";
+  const number = Number(text);
+  return Number.isFinite(number) ? number : text;
+}
+
+function normalizeRevealKills(value) {
+  const number = Number(value);
+  return Number.isInteger(number) && number >= 1 ? number : "";
+}
+
+function isRevealKillsValid(value) {
+  if (value == null || value === "") return false;
+  const number = Number(value);
+  return Number.isInteger(number) && number >= 1;
 }
 
 function isOverrideConfigured(drop) {
@@ -420,6 +444,8 @@ function renderPreview() {
     '<h4' + (nameCss ? ' style="color:' + nameCss + '"' : "") + ">" + escapeHtml(name) + "</h4>" +
     '<div class="line">Location: ' + escapeHtml(enemy.location || "???") + "</div>" +
     '<div class="line">Lore: ' + escapeHtml(enemy.lore || "No records have been written yet") + "</div>" +
+    '<div class="line">Reveals after ' + (isRevealKillsValid(enemy.revealKills) ? normalizeRevealKills(enemy.revealKills) : "???") +
+    (normalizeRevealKills(enemy.revealKills) === 1 ? " kill" : " kills") + "</div>" +
     '<div class="line">HP ' + enemy.params[0] + " · Bits " + enemy.gold + " · EXP " + enemy.exp + "</div>" +
     (enemy.armorWeakness ? '<div class="line">Armor: ' + escapeHtml(enemy.armorWeakness) + "</div>" : "") +
     '<div class="drops">' + (drops || '<div class="muted">No recorded drops.</div>') + "</div>";
@@ -574,6 +600,13 @@ async function saveAll() {
       alert(enemy.name + ": enter a valid override for " + invalid.name + ".");
       return;
     }
+    if (!enemy.hidden && !isRevealKillsValid(enemy.revealKills)) {
+      state.selectedId = enemy.id;
+      renderList();
+      renderEditor();
+      alert(enemy.name + ": fill in kills to reveal with a whole number of 1 or more.");
+      return;
+    }
   }
   const entries = state.enemies.map((enemy) => ({
     id: enemy.id,
@@ -582,6 +615,7 @@ async function saveAll() {
     lore: enemy.lore || "",
     revealName: enemy.revealName || "",
     color: enemy.color || "",
+    revealKills: enemy.hidden && !isRevealKillsValid(enemy.revealKills) ? "" : normalizeRevealKills(enemy.revealKills),
     dropOverrides: conditionalDrops(enemy).map((drop) => ({
       name: drop.name,
       value: overrideText(drop),
@@ -606,10 +640,14 @@ async function saveAll() {
   await loadAll();
 }
 
-["fieldReveal", "fieldColor", "fieldLocation", "fieldLore"].forEach((id) => {
+["fieldReveal", "fieldColor", "fieldLocation", "fieldLore", "fieldRevealKills"].forEach((id) => {
   document.getElementById(id).addEventListener("input", () => {
     applyFields();
     markDirty();
+    if (id === "fieldRevealKills") {
+      const enemy = selectedEnemy();
+      els.fieldRevealKills.classList.toggle("invalid", !enemy || !enemy.hidden && !isRevealKillsValid(enemy.revealKills));
+    }
     renderList();
     renderPreview();
   });

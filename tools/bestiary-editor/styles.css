@@ -329,7 +329,8 @@ button:disabled { opacity: 0.5; cursor: default; }
   gap: 8px;
 }
 .drop-override input.invalid,
-.drop-override select.invalid { border-color: var(--danger); }
+.drop-override select.invalid,
+input.invalid { border-color: var(--danger); }
 .drop-hide-zero {
   display: flex;
   flex-direction: row;

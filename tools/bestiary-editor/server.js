@@ -114,6 +114,24 @@ function parseTag(note, tag) {
   return match ? match[1].trim() : "";
 }
 
+function parseRevealKills(note) {
+  const text = parseTag(note, "Bestiary Kills");
+  if (!text) return "";
+  const value = parseInt(text, 10);
+  return Number.isInteger(value) && value >= 1 ? value : "";
+}
+
+function normalizeRevealKills(value) {
+  if (value == null || value === "") {
+    throw new Error("Kills to reveal must be filled in.");
+  }
+  const number = Number(value);
+  if (!Number.isInteger(number) || number < 1) {
+    throw new Error("Kills to reveal must be a whole number of 1 or more.");
+  }
+  return number;
+}
+
 function parseBestiary(note) {
   return {
     hidden: /<Bestiary Hide>/i.test(note || ""),
@@ -122,6 +140,7 @@ function parseBestiary(note) {
     lore: parseTag(note, "Bestiary Lore"),
     revealName: parseTag(note, "Bestiary Name"),
     color: parseTag(note, "Bestiary Color"),
+    revealKills: parseRevealKills(note),
     sideview: parseTag(note, "Sideview Battler"),
     scale: parseTag(note, "Scale Sprite"),
     breathingSpeed: parseTag(note, "Breathing Speed"),
@@ -266,6 +285,7 @@ function stripBestiaryTags(note) {
     .replace(/<Bestiary Lore:\s*[^>]*>/gi, "")
     .replace(/<Bestiary Name:\s*[^>]*>/gi, "")
     .replace(/<Bestiary Color:\s*[^>]*>/gi, "")
+    .replace(/<Bestiary Kills:\s*[^>]*>/gi, "")
     .replace(/\n{3,}/g, "\n\n")
     .replace(/^\s+|\s+$/g, "");
 }
@@ -304,6 +324,9 @@ function writeBestiaryNote(note, entry, orderValue) {
   if (entry.lore) lines.push("<Bestiary Lore: " + entry.lore + ">");
   if (entry.revealName) lines.push("<Bestiary Name: " + entry.revealName + ">");
   if (entry.color) lines.push("<Bestiary Color: " + entry.color + ">");
+  if (!(entry.hidden && (entry.revealKills == null || entry.revealKills === ""))) {
+    lines.push("<Bestiary Kills: " + normalizeRevealKills(entry.revealKills) + ">");
+  }
   return lines.join("\n\n");
 }
 
@@ -567,6 +590,7 @@ function packEnemies() {
         lore: parsed.lore,
         revealName: parsed.revealName,
         color: parsed.color,
+        revealKills: parsed.revealKills,
         sideview: parsed.sideview,
         scale: parsed.scale,
         breathingSpeed: parsed.breathingSpeed,
@@ -594,6 +618,7 @@ function bestiaryWarnings() {
       if (!enemy.location) issues.push("missing location");
       if (!enemy.lore) issues.push("missing lore");
       if (enemy.name === "???" && !enemy.revealName) issues.push("missing reveal name");
+      if (enemy.revealKills === "" || enemy.revealKills == null) issues.push("missing kills to reveal");
       if ((enemy.drops || []).some((drop) => drop.conditional && !isDropOverrideConfigured(drop))) {
         issues.push("unconfigured drops");
       }
@@ -614,6 +639,13 @@ function validatePayload(payload) {
     }
     if (ids.has(id)) throw new Error("Duplicate enemy id " + id + ".");
     ids.add(id);
+    if (!entry.hidden || (entry.revealKills != null && entry.revealKills !== "")) {
+      try {
+        normalizeRevealKills(entry.revealKills);
+      } catch (error) {
+        throw new Error("Enemy " + id + ": " + error.message);
+      }
+    }
   });
 }
 
@@ -647,6 +679,7 @@ const server = http.createServer(async (req, res) => {
           lore: String(entry.lore || "").trim(),
           revealName: String(entry.revealName || "").trim(),
           color: String(entry.color || "").trim(),
+          revealKills: entry.revealKills,
           dropOverrides: entry.dropOverrides,
         }, orderValue);
         enemy.dropItems = [];

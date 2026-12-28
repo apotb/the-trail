@@ -81,6 +81,9 @@
           <label>Lore
             <input id="fieldLore" type="text" maxlength="140" placeholder="One flavor sentence.">
           </label>
+          <label>Kills to Reveal
+            <input id="fieldRevealKills" type="number" min="1" step="1" placeholder="Required">
+          </label>
           <section id="dropOverrides" class="drop-overrides hidden">
             <h3>Conditional Drop Overrides</h3>
             <p class="hint">Choose Live rate, Fixed %, Eval, or ??% for each conditional drop. Not set leaves the drop unconfigured. Live rate and Eval can hide the drop from the bestiary while the rate is 0%. Fixed rates are percentages. ??% shows ??% instead of a rate. Evals must return a 0-1 rate and can use user, enemy, a, s, and v.</p>
