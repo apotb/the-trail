@@ -299,7 +299,7 @@ Bestiary.displayName = function(enemy, defeated) {
         if (Bestiary.isDefeated(other.id) && Bestiary.revealedName(other)) {
             otherName = Bestiary.revealedName(other);
         }
-        return otherName === name || other.name === enemy.name;
+        return otherName === name;
     });
     if (duplicates.length > 1) {
         var location = this.location(enemy);
@@ -646,7 +646,12 @@ Bestiary.enemyImmunities = function(enemyId) {
             String(RegExp.$1).match(/\d+/g).forEach(add);
         }
     }
-    ids.sort(function(a, b) { return a - b; });
+    ids.sort(function(a, b) {
+        var p1 = $dataStates[a] ? $dataStates[a].priority : 0;
+        var p2 = $dataStates[b] ? $dataStates[b].priority : 0;
+        if (p1 !== p2) return p2 - p1;
+        return a - b;
+    });
     var rows = [];
     for (var j = 0; j < ids.length; j++) {
         var data = $dataStates[ids[j]];

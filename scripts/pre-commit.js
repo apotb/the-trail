@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 
 const fs = require('fs')
+const os = require('os')
 const path = require('path')
+const { spawn } = require('child_process')
 
 // CONFIGURATION
 
@@ -98,9 +100,35 @@ function warnBestiaryErrors() {
         warnings.forEach(entry => {
             lines.push('  #' + entry.id + ' ' + entry.name + ': ' + entry.issues.join(', '))
         })
-        console.log('\x1b[31m' + lines.join('\n') + '\x1b[0m')
+        printBestiaryWarning('\x1b[31m' + lines.join('\n') + '\x1b[0m\n')
     } catch (err) {
-        console.log('\x1b[31mWARNING: Could not check bestiary entries: ' + err.message + '\x1b[0m')
+        printBestiaryWarning('\x1b[31mWARNING: Could not check bestiary entries: ' + err.message + '\x1b[0m\n')
+    }
+}
+
+function printBestiaryWarning(text) {
+    if (!process.env.GIT_INDEX_FILE) {
+        process.stdout.write(text)
+        return
+    }
+
+    try {
+        const { findGitPids } = require('./print-after-git.js')
+        const gitPids = findGitPids(process.ppid)
+        const warningFile = path.join(os.tmpdir(), 'trail-bestiary-warning-' + process.pid + '.txt')
+        fs.writeFileSync(warningFile, text)
+        const child = spawn(process.execPath, [path.join(__dirname, 'print-after-git.js'), warningFile].concat(gitPids), {
+            detached: true,
+            stdio: 'inherit',
+            windowsHide: true
+        })
+        child.on('error', function () {
+            try { fs.unlinkSync(warningFile) } catch (err) {}
+            process.stdout.write(text)
+        })
+        child.unref()
+    } catch (err) {
+        process.stdout.write(text)
     }
 }
 
