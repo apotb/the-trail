@@ -5440,24 +5440,7 @@
             "indent": 0,
             "parameters": [
               12,
-              "$gameActors._data[4].bloodlustEquipped()"
-            ]
-          },
-          {
-            "code": 101,
-            "indent": 1,
-            "parameters": [
-              "",
-              0,
-              0,
-              2
-            ]
-          },
-          {
-            "code": 401,
-            "indent": 1,
-            "parameters": [
-              "The bloody blade glows a bright red."
+              "$gameActors.actor(4).bloodlustEquipped()"
             ]
           },
           {
@@ -5501,16 +5484,21 @@
             ]
           },
           {
-            "code": 230,
+            "code": 101,
             "indent": 1,
             "parameters": [
-              60
+              "",
+              0,
+              0,
+              2
             ]
           },
           {
-            "code": 115,
+            "code": 401,
             "indent": 1,
-            "parameters": []
+            "parameters": [
+              "The bloody dagger glows a bright red."
+            ]
           },
           {
             "code": 0,
@@ -14390,6 +14378,478 @@
               0,
               215,
               false
+            ]
+          },
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 130,
+    "members": [
+      {
+        "enemyId": 75,
+        "x": 399,
+        "y": 175,
+        "hidden": false
+      },
+      {
+        "enemyId": 75,
+        "x": 351,
+        "y": 340,
+        "hidden": false
+      },
+      {
+        "enemyId": 75,
+        "x": 231,
+        "y": 166,
+        "hidden": false
+      },
+      {
+        "enemyId": 75,
+        "x": 177,
+        "y": 331,
+        "hidden": false
+      }
+    ],
+    "name": "Catalyst x4",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": true
+        },
+        "list": [
+          {
+            "code": 111,
+            "indent": 0,
+            "parameters": [
+              12,
+              "$gameActors.actor(4).bloodlustEquipped()"
+            ]
+          },
+          {
+            "code": 355,
+            "indent": 1,
+            "parameters": [
+              "$gameParty.members()[0].startAnimation(132, true, 0)"
+            ]
+          },
+          {
+            "code": 313,
+            "indent": 1,
+            "parameters": [
+              0,
+              4,
+              0,
+              60
+            ]
+          },
+          {
+            "code": 311,
+            "indent": 1,
+            "parameters": [
+              0,
+              4,
+              0,
+              0,
+              9999,
+              false
+            ]
+          },
+          {
+            "code": 312,
+            "indent": 1,
+            "parameters": [
+              0,
+              4,
+              0,
+              0,
+              9999
+            ]
+          },
+          {
+            "code": 311,
+            "indent": 1,
+            "parameters": [
+              0,
+              21,
+              0,
+              0,
+              9999,
+              false
+            ]
+          },
+          {
+            "code": 312,
+            "indent": 1,
+            "parameters": [
+              0,
+              21,
+              0,
+              0,
+              9999
+            ]
+          },
+          {
+            "code": 101,
+            "indent": 1,
+            "parameters": [
+              "",
+              0,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 1,
+            "parameters": [
+              "The bloody dagger glows a bright red."
+            ]
+          },
+          {
+            "code": 0,
+            "indent": 1,
+            "parameters": []
+          },
+          {
+            "code": 412,
+            "indent": 0,
+            "parameters": []
+          },
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 131,
+    "members": [
+      {
+        "enemyId": 99,
+        "x": 396,
+        "y": 241,
+        "hidden": false
+      },
+      {
+        "enemyId": 75,
+        "x": 251,
+        "y": 151,
+        "hidden": false
+      },
+      {
+        "enemyId": 75,
+        "x": 242,
+        "y": 337,
+        "hidden": false
+      }
+    ],
+    "name": "Terry, Catalyst x2",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": true
+        },
+        "list": [
+          {
+            "code": 111,
+            "indent": 0,
+            "parameters": [
+              12,
+              "$gameActors.actor(4).bloodlustEquipped()"
+            ]
+          },
+          {
+            "code": 355,
+            "indent": 1,
+            "parameters": [
+              "$gameParty.members()[0].startAnimation(132, true, 0)"
+            ]
+          },
+          {
+            "code": 313,
+            "indent": 1,
+            "parameters": [
+              0,
+              4,
+              0,
+              60
+            ]
+          },
+          {
+            "code": 311,
+            "indent": 1,
+            "parameters": [
+              0,
+              4,
+              0,
+              0,
+              9999,
+              false
+            ]
+          },
+          {
+            "code": 312,
+            "indent": 1,
+            "parameters": [
+              0,
+              4,
+              0,
+              0,
+              9999
+            ]
+          },
+          {
+            "code": 311,
+            "indent": 1,
+            "parameters": [
+              0,
+              21,
+              0,
+              0,
+              9999,
+              false
+            ]
+          },
+          {
+            "code": 312,
+            "indent": 1,
+            "parameters": [
+              0,
+              21,
+              0,
+              0,
+              9999
+            ]
+          },
+          {
+            "code": 101,
+            "indent": 1,
+            "parameters": [
+              "",
+              0,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 1,
+            "parameters": [
+              "The bloody dagger glows a bright red."
+            ]
+          },
+          {
+            "code": 0,
+            "indent": 1,
+            "parameters": []
+          },
+          {
+            "code": 412,
+            "indent": 0,
+            "parameters": []
+          },
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      },
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": true,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 101,
+            "indent": 0,
+            "parameters": [
+              "Evil2",
+              1,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "\\terryWhat is this..."
+            ]
+          },
+          {
+            "code": 101,
+            "indent": 0,
+            "parameters": [
+              "Evil2",
+              1,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "\\terrySo you've grown stronger since our last battle?"
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "And you've still got that bloody dagger..."
+            ]
+          },
+          {
+            "code": 101,
+            "indent": 0,
+            "parameters": [
+              "Evil2",
+              1,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "\\terryI'd love to take it from you, but that's not"
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "what I'm here for. In fact, the two of you"
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "are much too late to do anything."
+            ]
+          },
+          {
+            "code": 101,
+            "indent": 0,
+            "parameters": [
+              "Evil2",
+              1,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "\\terryI've already gotten 10 shipments of repeating firearms."
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "That's more than enough to equip all my Catalysts"
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "for years to come!"
+            ]
+          },
+          {
+            "code": 101,
+            "indent": 0,
+            "parameters": [
+              "Evil2",
+              1,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "\\terryYour resistance is futile. It's been fun,"
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "but I think I'm going to take my leave."
+            ]
+          },
+          {
+            "code": 333,
+            "indent": 0,
+            "parameters": [
+              0,
+              1,
+              23
+            ]
+          },
+          {
+            "code": 339,
+            "indent": 0,
+            "parameters": [
+              0,
+              0,
+              39,
+              0
             ]
           },
           {

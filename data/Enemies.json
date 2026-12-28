@@ -2982,7 +2982,7 @@
     ],
     "gold": 4000,
     "name": "Laeryidyean EX",
-    "note": "<Cannot Select: Item Scroll of Silver Sands>\n\n<Armor Weakness: Bludgeoning>\n<Element: Dark>\n<Passive State: 137, 139, 141>\n<Light Break: 3>\n\n<Sideview Battler: Boss1_6>\n<Weapon Image: 266>\n<Attack Animation: 8>\n<HP Gauge Width: 360>\n<HP Gauge Color 1: 15>\n<HP Gauge Color 2: 14>\n\n<AI Priority>\nState === State 7 +++ User HP% param >= 35%: Bubble\n</AI Priority>\n\n<Enemy Drops>\nBone: 75%\nBone: 75%\nMusic Box: 25%\nPocket Mirror: 25%\nBattle Plan: 25%\nSleepy Hourglass: 25%\nSelfish Candle: 25%\nOrigin Crystal: 1%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\n</Enemy Drops>\n\n<Conditional Laeryidyean's Strength EX Drop>\nEval $gameMap.inRelicWoods(): +100%\n</Conditional Laeryidyean's Strength EX Drop>\n\n<Conditional Ancient Key Drop>\nEval !$gameMap.inRelicWoods(): +100%\n</Conditional Ancient Key Drop>\n<Conditional Semi-Automatic Glizzy Drop>\nEval !$gameMap.inRelicWoods(): +100%\n</Conditional Semi-Automatic Glizzy Drop>\n<Conditional Andrew's Guidance Drop>\nEval !$gameMap.inRelicWoods(): +100%\n</Conditional Andrew's Guidance Drop>\n\n<Bestiary Drop Rate: Laeryidyean's Strength EX: 100%>\n<Bestiary Drop Rate: Ancient Key: ??%>\n<Bestiary Drop Rate: Semi-Automatic Glizzy: ??%>\n<Bestiary Drop Rate: Andrew's Guidance: ??%>\n\n<Bestiary Order: 93>\n\n<Bestiary Location: Relic Woods>\n\n<Bestiary Lore: Back from the dead>\n\n<Bestiary Color: 2>",
+    "note": "<Cannot Select: Item Scroll of Silver Sands>\n\n<Armor Weakness: Bludgeoning>\n<Element: Dark>\n<Passive State: 137, 139, 141>\n<Light Break: 3>\n\n<Sideview Battler: Boss1_6>\n<Weapon Image: 266>\n<Attack Animation: 8>\n<HP Gauge Width: 360>\n<HP Gauge Color 1: 15>\n<HP Gauge Color 2: 14>\n\n<AI Priority>\nState === State 7 +++ User HP% param >= 35%: Bubble\n</AI Priority>\n\n<Enemy Drops>\nBone: 75%\nBone: 75%\nMusic Box: 25%\nPocket Mirror: 25%\nBattle Plan: 25%\nSleepy Hourglass: 25%\nSelfish Candle: 25%\nOrigin Crystal: 1%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\n</Enemy Drops>\n\n<Conditional Laeryidyean's Strength EX Drop>\nEval $gameMap.inRelicWoods(): +100%\n</Conditional Laeryidyean's Strength EX Drop>\n\n<Conditional Ancient Key Drop>\nEval !$gameMap.inRelicWoods(): +100%\n</Conditional Ancient Key Drop>\n<Conditional Semi-Automatic Glizzy Drop>\nEval !$gameMap.inRelicWoods(): +100%\n</Conditional Semi-Automatic Glizzy Drop>\n<Conditional Andrew's Guidance Drop>\nEval !$gameMap.inRelicWoods(): +100%\n</Conditional Andrew's Guidance Drop>\n\n<Bestiary Drop Rate: Laeryidyean's Strength EX: 100%>\n<Bestiary Drop Rate: Ancient Key: ??%>\n<Bestiary Drop Rate: Semi-Automatic Glizzy: ??%>\n<Bestiary Drop Rate: Andrew's Guidance: ??%>\n\n<Bestiary Order: 94>\n\n<Bestiary Location: Relic Woods>\n\n<Bestiary Lore: Back from the dead>\n\n<Bestiary Color: 2>",
     "params": [
       120000,
       9999,
@@ -3590,7 +3590,7 @@
     ],
     "gold": 100,
     "name": "Earth Spirit",
-    "note": "<Element: Earth>\n<Element Absorb: Earth>\n<Passive State: 147>\n\n<Sideview Battler: Spirit_8>\n<Floating>\n<Attack Animation: 86>\n\n<Enemy Drops>\nRock Salt: 75%\nRock Salt: 75%\nBattle Plan: 5%\nStalactite: 5%\nATK Scroll ★: 10%\nDEF Scroll ★: 10%\nEarth Essence: 20%\n</Enemy Drops>\n\n<Bestiary Order: 88>\n\n<Bestiary Location: Greenfield-Solus Passage>\n\n<Bestiary Lore: Harbors a deep hatred for those who disrespect nature>",
+    "note": "<Element: Earth>\n<Element Absorb: Earth>\n<Passive State: 147>\n\n<Sideview Battler: Spirit_8>\n<Floating>\n<Attack Animation: 86>\n\n<Enemy Drops>\nRock Salt: 75%\nRock Salt: 75%\nBattle Plan: 5%\nStalactite: 5%\nATK Scroll ★: 10%\nDEF Scroll ★: 10%\nEarth Essence: 20%\n</Enemy Drops>\n\n<Bestiary Order: 89>\n\n<Bestiary Location: Greenfield-Solus Passage>\n\n<Bestiary Lore: Harbors a deep hatred for those who disrespect nature>",
     "params": [
       3000,
       0,
@@ -5465,7 +5465,7 @@
     "battlerHue": 0,
     "battlerName": "Catalyst",
     "dropItems": [],
-    "exp": 120,
+    "exp": 90,
     "traits": [
       {
         "code": 31,
@@ -5495,12 +5495,12 @@
     ],
     "gold": 72,
     "name": "Catalyst",
-    "note": "<Armor Weakness: Slashing>\n\n<Sideview Battler: Evil2_3>\n<Sideview No Collapse>\n<Weapon Image: 1>\n<Attack Animation: 6>\n\n<Boost Skill 15: Full>\n<AI Priority>\nUser HP% param <= 15%: Backstab, Lowest DEF\nState !== Sharpened Dagger +++ Random 50%: Sharpen Dagger, User\n</AI Priority>\n\n<Enemy Drops>\nBell: 5%\nLarge Potion: 20%\nLarge Elixir: 20%\n</Enemy Drops>\n\n<Bestiary Order: 49>\n\n<Bestiary Location: ???>\n\n<Bestiary Lore: Once you've got on a target on your back, you can't make it go away>",
+    "note": "<Armor Weakness: Slashing>\n\n<Sideview Battler: Evil2_3>\n<Sideview No Collapse>\n<Weapon Image: 1>\n<Attack Animation: 6>\n\n<Boost Skill 15: Full>\n<AI Priority>\nUser HP% param <= 15%: Backstab, Lowest DEF\nState !== Sharpened Dagger +++ Random 50%: Sharpen Dagger, User\nRandom 50%: Attack, Highest HP\n</AI Priority>\n\n<Enemy Drops>\nBell: 5%\nFulfilling Ration: 50%\nFulfilling Ration: 50%\nLarge Potion: 12.5%\nLarge Elixir: 12.5%\nLarge Ether: 7.5%\n</Enemy Drops>\n\n<Bestiary Order: 49>\n\n<Bestiary Location: ???>\n\n<Bestiary Lore: Once you've got on a target on your back, you can't make it go away>",
     "params": [
       1500,
       60,
-      26,
-      26,
+      33,
+      33,
       1,
       60,
       150,
@@ -6298,7 +6298,7 @@
     ],
     "gold": 100,
     "name": "Water Elemental EX",
-    "note": "<Element: Water>\n<Passive State: 136, 146, 202, 203>\n\n<Sideview Battler: Elemental_2>\n<Attack Animation: 82>\n\n<Element Amplify Water: +25%>\n\n<Boost Skill 36: Full>\n<AI Priority>\nUser HP% param > 50% +++ State !== Weak Point: Nasty Glare\nUser HP% param > 50% +++ User HP% param <= 75% +++ Random 50%: Waterfall\nUser HP% param > 50%: Bubble\n\nUser HP% param <= 50% +++ User HP% param <= 25% +++ Random 50%: Staff Impulse\nUser HP% param <= 50% +++ State !== Burning Up!: Fire II\nUser HP% param <= 50%: Fire II\n</AI Priority>\n\n<Enemy Drops>\nWater Jug: 75%\nWater Jug: 75%\nFiery Blood: 75%\nFiery Blood: 75%\nTideflame Headpiece: 5%\nSelfish Candle: 5%\nAqua Gem: 10%\nMAT Scroll ★: 10%\nMDF Scroll ★: 10%\nWater Essence: 20%\nFire Essence: 20%\n</Enemy Drops>\n\n<Bestiary Order: 87>\n\n<Bestiary Location: Greenfield Ruins, Greenfield-Solus Passage>\n\n<Bestiary Lore: The return of a familiar foe>",
+    "note": "<Element: Water>\n<Passive State: 136, 146, 202, 203>\n\n<Sideview Battler: Elemental_2>\n<Attack Animation: 82>\n\n<Element Amplify Water: +25%>\n\n<Boost Skill 36: Full>\n<AI Priority>\nUser HP% param > 50% +++ State !== Weak Point: Nasty Glare\nUser HP% param > 50% +++ User HP% param <= 75% +++ Random 50%: Waterfall\nUser HP% param > 50%: Bubble\n\nUser HP% param <= 50% +++ User HP% param <= 25% +++ Random 50%: Staff Impulse\nUser HP% param <= 50% +++ State !== Burning Up!: Fire II\nUser HP% param <= 50%: Fire II\n</AI Priority>\n\n<Enemy Drops>\nWater Jug: 75%\nWater Jug: 75%\nFiery Blood: 75%\nFiery Blood: 75%\nTideflame Headpiece: 5%\nSelfish Candle: 5%\nAqua Gem: 10%\nMAT Scroll ★: 10%\nMDF Scroll ★: 10%\nWater Essence: 20%\nFire Essence: 20%\n</Enemy Drops>\n\n<Bestiary Order: 88>\n\n<Bestiary Location: Greenfield Ruins, Greenfield-Solus Passage>\n\n<Bestiary Lore: The return of a familiar foe>",
     "params": [
       3000,
       999,
@@ -6597,7 +6597,7 @@
     ],
     "gold": 120,
     "name": "Purple Cultist",
-    "note": "<Armor Weakness: Slashing>\n<Passive State: 150, 208>\n\n<Sideview Battler: Evil1_3>\n<Sideview No Collapse>\n<Weapon Image: 26>\n<Attack Animation: 122>\n\n<AI Priority>\nState === On Fire!: Bubble\n</AI Priority>\n\n<Enemy Drops>\nEsoteric Tome: 10%\nPurple Mage Crystal: 10%\nLarge Elixir: 16.66%\nLarge Elixir: 16.66%\nMAT Scroll ★: 20%\nMRG Scroll: 20%\nMCR Scroll: 20%\n</Enemy Drops>\n\n<Bestiary Order: 89>\n\n<Bestiary Location: Castle Town Sewers>\n\n<Bestiary Lore: Went insane from years of studying forbidden textbooks>",
+    "note": "<Armor Weakness: Slashing>\n<Passive State: 150, 208>\n\n<Sideview Battler: Evil1_3>\n<Sideview No Collapse>\n<Weapon Image: 26>\n<Attack Animation: 122>\n\n<AI Priority>\nState === On Fire!: Bubble\n</AI Priority>\n\n<Enemy Drops>\nEsoteric Tome: 10%\nPurple Mage Crystal: 10%\nLarge Elixir: 16.66%\nLarge Elixir: 16.66%\nMAT Scroll ★: 20%\nMRG Scroll: 20%\nMCR Scroll: 20%\n</Enemy Drops>\n\n<Bestiary Order: 90>\n\n<Bestiary Location: Castle Town Sewers>\n\n<Bestiary Lore: Went insane from years of studying forbidden textbooks>",
     "params": [
       5000,
       0,
@@ -6677,7 +6677,7 @@
     ],
     "gold": 120,
     "name": "Purple Assassin",
-    "note": "<Armor Weakness: Slashing>\n\n<Sideview Battler: Evil2_4>\n<Sideview No Collapse>\n<Weapon Image: 277>\n<Attack Animation: 6>\n\n<Boost Skill 15: Full>\n<AI Priority>\nUser HP% param <= 15%: Backstab, Lowest HP%\nTurn % 4 === 1: Combat Stance\nState !== Sharpened Dagger +++ Random 30%: Sharpen Dagger, User\nState !== Broken Armor +++ Random 30%: Cut Down, Highest DEF\nState === Magical Barrier +++ Random 30%: Shield Break, Highest HP%\n</AI Priority>\n\n<Enemy Drops>\nLast Breath: 10%\nLarge Potion: 16.66%\nLarge Potion: 16.66%\nATK Scroll ★: 20%\nEVA Scroll: 20%\nCRI Scroll: 20%\n</Enemy Drops>\n\n<Bestiary Order: 90>\n\n<Bestiary Location: Castle Town Sewers>\n\n<Bestiary Lore: A master of martial arts, capable of killing with a single blow in 6 different ways>",
+    "note": "<Armor Weakness: Slashing>\n\n<Sideview Battler: Evil2_4>\n<Sideview No Collapse>\n<Weapon Image: 277>\n<Attack Animation: 6>\n\n<Boost Skill 15: Full>\n<AI Priority>\nUser HP% param <= 15%: Backstab, Lowest HP%\nTurn % 4 === 1: Combat Stance\nState !== Sharpened Dagger +++ Random 30%: Sharpen Dagger, User\nState !== Broken Armor +++ Random 30%: Cut Down, Highest DEF\nState === Magical Barrier +++ Random 30%: Shield Break, Highest HP%\n</AI Priority>\n\n<Enemy Drops>\nLast Breath: 10%\nLarge Potion: 16.66%\nLarge Potion: 16.66%\nATK Scroll ★: 20%\nEVA Scroll: 20%\nCRI Scroll: 20%\n</Enemy Drops>\n\n<Bestiary Order: 91>\n\n<Bestiary Location: Castle Town Sewers>\n\n<Bestiary Lore: A master of martial arts, capable of killing with a single blow in 6 different ways>",
     "params": [
       5000,
       0,
@@ -6740,7 +6740,7 @@
     ],
     "gold": 100,
     "name": "Cleftface Zealot",
-    "note": "<Armor Weakness: Slashing>\n<Element: Dark>\n<Passive State: 57, 137>\n\n<Sideview Battler: Horror1_7>\n<Sideview No Collapse>\n<Weapon Image: 281>\n<Attack Animation: 1>\n\n<AI Priority>\nEval user.hasState(143) +++ Random 20%: Sacrifice\nUser HP% param <= 15%: Sacrifice\nState !== Low Blow +++ Random 30%: Low Blow, Highest ATK\nState === Magical Barrier +++ Random 30%: Shield Break, Highest HP%\nState !== Amnesia +++ Random 10%: Amnesia, Highest ATK\nState !== Silenced +++ Random 10%: Silence, Highest MAT\n</AI Priority>\n\n<Night Boost>\nRitual Residue: 10% +10%\nViolet Tendril: 5% +5%\nLarge Ether: 8.33% +8.33%\nLarge Ether: 8.33% +8.33%\nATK Scroll ★: 10% +10%\nMAT Scroll ★: 10% +10%\nDark Essence: 20% +20%\n</Night Boost>\n\n<Bestiary Order: 91>\n\n<Bestiary Location: Castle Town Sewers>\n\n<Bestiary Lore: An empty shell of a human created due to a failed ritual>",
+    "note": "<Armor Weakness: Slashing>\n<Element: Dark>\n<Passive State: 57, 137>\n\n<Sideview Battler: Horror1_7>\n<Sideview No Collapse>\n<Weapon Image: 281>\n<Attack Animation: 1>\n\n<AI Priority>\nEval user.hasState(143) +++ Random 20%: Sacrifice\nUser HP% param <= 15%: Sacrifice\nState !== Low Blow +++ Random 30%: Low Blow, Highest ATK\nState === Magical Barrier +++ Random 30%: Shield Break, Highest HP%\nState !== Amnesia +++ Random 10%: Amnesia, Highest ATK\nState !== Silenced +++ Random 10%: Silence, Highest MAT\n</AI Priority>\n\n<Night Boost>\nRitual Residue: 10% +10%\nViolet Tendril: 5% +5%\nLarge Ether: 8.33% +8.33%\nLarge Ether: 8.33% +8.33%\nATK Scroll ★: 10% +10%\nMAT Scroll ★: 10% +10%\nDark Essence: 20% +20%\n</Night Boost>\n\n<Bestiary Order: 92>\n\n<Bestiary Location: Castle Town Sewers>\n\n<Bestiary Lore: An empty shell of a human created due to a failed ritual>",
     "params": [
       3000,
       0,
@@ -6901,7 +6901,7 @@
     ],
     "gold": 3000,
     "name": "Sentinel",
-    "note": "<Cannot Select: Item Scroll of Silver Sands>\n\n<Element: Earth, Dark>\n<Passive State: 140, 144, 215>\n\n<Sideview Battler: NoMatchingSprite/Sentinel Phase 1>\n<Sideview No Collapse>\n<Sideview Shadow Shift: -6>\n<Sideview Dying Motion: walk>\n<Attack Animation: 143>\n<HP Gauge Width: 288>\n\n<AI Priority>\nEval user.phase() === 2 +++ Turn % 6 === 1: Hex, Highest HP\nEval user.phase() === 2 +++ Turn % 6 === 2: Nasty Glare\nEval user.phase() === 2 +++ Turn % 6 === 3: Boulder Toss\nEval user.phase() === 2 +++ Turn % 6 === 4: Bodyslam\nEval user.phase() === 2 +++ Turn % 6 === 5: Spike Shock\nEval user.phase() === 2 +++ Turn % 6 === 0: Eclipse\n\nEval user.phase() === 3 +++ Turn % 4 === 1: Hex, Highest HP\n\nEval user.phase() === 4 +++ Turn % 3 === 1: Hex, Highest HP\n</AI Priority>\n\n<Enemy Drops>\nChunk of Purple Stone: 100%\nSentinel's Persistence: 100%\nTwilight: 100%\nStoneheart Aegis: 100%\nStone Dragon Horns: 100%\nEarth Essence: 100%\nEarth Essence: 100%\nEarth Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\n</Enemy Drops>\n\n<Bestiary Order: 92>\n\n<Bestiary Location: Castle Town Sewers>\n\n<Bestiary Lore: Reanimated statue, merely a test for what's to come>\n\n<Bestiary Color: 30>",
+    "note": "<Cannot Select: Item Scroll of Silver Sands>\n\n<Element: Earth, Dark>\n<Passive State: 140, 144, 215>\n\n<Sideview Battler: NoMatchingSprite/Sentinel Phase 1>\n<Sideview No Collapse>\n<Sideview Shadow Shift: -6>\n<Sideview Dying Motion: walk>\n<Attack Animation: 143>\n<HP Gauge Width: 288>\n\n<AI Priority>\nEval user.phase() === 2 +++ Turn % 6 === 1: Hex, Highest HP\nEval user.phase() === 2 +++ Turn % 6 === 2: Nasty Glare\nEval user.phase() === 2 +++ Turn % 6 === 3: Boulder Toss\nEval user.phase() === 2 +++ Turn % 6 === 4: Bodyslam\nEval user.phase() === 2 +++ Turn % 6 === 5: Spike Shock\nEval user.phase() === 2 +++ Turn % 6 === 0: Eclipse\n\nEval user.phase() === 3 +++ Turn % 4 === 1: Hex, Highest HP\n\nEval user.phase() === 4 +++ Turn % 3 === 1: Hex, Highest HP\n</AI Priority>\n\n<Enemy Drops>\nChunk of Purple Stone: 100%\nSentinel's Persistence: 100%\nTwilight: 100%\nStoneheart Aegis: 100%\nStone Dragon Horns: 100%\nEarth Essence: 100%\nEarth Essence: 100%\nEarth Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\n</Enemy Drops>\n\n<Bestiary Order: 93>\n\n<Bestiary Location: Castle Town Sewers>\n\n<Bestiary Lore: Reanimated statue, merely a test for what's to come>\n\n<Bestiary Color: 30>",
     "params": [
       80000,
       0,
@@ -7419,7 +7419,7 @@
     ],
     "gold": 225,
     "name": "Sunken Captain",
-    "note": "<Armor Weakness: Bludgeoning>\n<Element: Water, Dark>\n<Passive State: 137, 146>\n\n<Sideview Battler: Boss1_4>\n<Weapon Image: 499>\n<Attack Animation: 151>\n\n<AI Priority>\nTurn === 1: Inspire\nTurn === 2: Nasty Glare\nTroop Alive Members >= 3 +++ State !== Hold the Line I: Hold the Line I\n</AI Priority>\n\n<Enemy Drops>\nBone: 75%\nBone: 75%\nSkeleton Skull: 20%\nMusic Box: 5%\nPressure Charm: 2.5%\nSunken Captain's Patch: 100%\nCaptain's Sabre: 100%\nCaptain's Blunderbuss: 100%\nSunken Captain's Tide: 100%\nWater Essence: 100%\nWater Essence: 100%\nWater Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\n</Enemy Drops>\n\n<Bestiary Order: 16>\n\n<Bestiary Location: Skeleton Cove>\n\n<Bestiary Lore: The captain must go down with his ship>\n\n<Bestiary Color: 4>",
+    "note": "<Armor Weakness: Bludgeoning>\n<Element: Water, Dark>\n<Passive State: 137, 146>\n\n<Sideview Battler: Boss1_4>\n<Weapon Image: 499>\n<Attack Animation: 152>\n\n<AI Priority>\nTurn === 1: Inspire\nTurn === 2: Nasty Glare\nTroop Alive Members >= 3 +++ State !== Hold the Line I: Hold the Line I\n</AI Priority>\n\n<Enemy Drops>\nBone: 75%\nBone: 75%\nSkeleton Skull: 20%\nMusic Box: 5%\nPressure Charm: 2.5%\nSunken Captain's Patch: 100%\nCaptain's Sabre: 100%\nCaptain's Blunderbuss: 100%\nSunken Captain's Tide: 100%\nWater Essence: 100%\nWater Essence: 100%\nWater Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\n</Enemy Drops>\n\n<Bestiary Order: 16>\n\n<Bestiary Location: Skeleton Cove>\n\n<Bestiary Lore: The captain must go down with his ship>\n\n<Bestiary Color: 4>",
     "params": [
       1800,
       10,
@@ -7490,6 +7490,54 @@
       40,
       100,
       15
+    ]
+  },
+  {
+    "id": 99,
+    "actions": [],
+    "battlerHue": 0,
+    "battlerName": "Terry",
+    "dropItems": [],
+    "exp": 0,
+    "traits": [
+      {
+        "code": 31,
+        "dataId": 1,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 15,
+        "value": 1
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 1.3
+      },
+      {
+        "code": 22,
+        "dataId": 2,
+        "value": 0.1
+      },
+      {
+        "code": 14,
+        "dataId": 1,
+        "value": 1
+      }
+    ],
+    "gold": 0,
+    "name": "Terry",
+    "note": "<Cannot Select: Item Scroll of Silver Sands>\n\n<Armor Weakness: Slashing>\n\n<Sideview Battler: Evil2_2>\n<Sideview No Collapse>\n<Weapon Image: 476>\n<Attack Animation: 111>\n\n<Boost Skill 122: Full>\n<AI Priority>\nState !== Focus Up: Focus Up, User\nEval user.isStateAffected(242): Fire (Enemy), Highest HP\nAlways: Load (Enemy), User\n</AI Priority>\n\n<Enemy Drops>\nBell: 5%\n</Enemy Drops>\n\n<Bestiary Order: 87>\n\n<Bestiary Location: Terry's Factory>\n\n<Bestiary Lore: Dreams of world domination>",
+    "params": [
+      10000,
+      400,
+      40,
+      40,
+      1,
+      80,
+      200,
+      67
     ]
   }
 ]
