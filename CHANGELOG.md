@@ -124,6 +124,7 @@ New bosses, the bestiary, psychoactive compounds, balance changes, progression i
 - Fixed monsters not respawning after Laeryidyean's defeat.
 - Fixed boulder sound spamming when it can't move.
 - Fixed being able to see your reflection on hole tiles.
+- Fixed guest party members being able to gain skill mastery levels.
 - Fixed lighting bugs in Relic Woods and Ruined Fort.
 - Fixed Steam Cloud not working on Windows/Linux.
 - Fixed Discord Rich Presence not working.

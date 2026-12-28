@@ -836,6 +836,7 @@ Game_BattlerBase.prototype.skillMasteryLevel = function(skill) {
   this.checkSkillMasteryLevels();
   this._skillMasteryLevels[skillId] = this._skillMasteryLevels[skillId] || 0;
   this._skillMasteryUses[skillId] = this._skillMasteryUses[skillId] || 0;
+  if (this.isActor() && this.hasState(196)) return 0;
   return this._skillMasteryLevels[skillId];
 };
 
@@ -909,6 +910,7 @@ Game_BattlerBase.prototype.setSkillMasteryUses = function(skill, value) {
 };
 
 Game_BattlerBase.prototype.gainSkillMasteryUses = function(skill, value) {
+  if (this.isActor() && this.hasState(196)) return;
   var uses = this.skillMasteryUses(skill) + value;
   this.setSkillMasteryUses(skill, uses);
 };
@@ -955,6 +957,10 @@ Yanfly.SkillMastery.Game_Battler_onAllActionsEnd =
 Game_Battler.prototype.onAllActionsEnd = function() {
   Yanfly.SkillMastery.Game_Battler_onAllActionsEnd.call(this);
   if (this._actionMastery && $gameParty.inBattle() && this.isActor()) {
+    if (this.hasState(196)) {
+      this._actionMastery = [];
+      return;
+    }
     var levelup = false;
     while (this._actionMastery.length > 0) {
       var skillId = this._actionMastery.shift();
