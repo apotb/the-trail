@@ -116,6 +116,7 @@ New bosses, the bestiary, psychoactive compounds, balance changes, progression i
 - Fixed not being able to use Recall Potion after leaving Sand Stomper Sanctum.
 - Fixed getting Frozen Labyrinth party members early when fast traveling to Frozen Labyrinth.
 - Fixed occasional crash when saving for the first time due to leaderboards.
+- Fixed enemies spamming Backstab while fatigued.
 - Fixed seasons not working.
 - Fixed time emoji not rendering on some systems.
 - Fixed unused vehicles appearing in the top-left corner of maps after riding Captain O'Neil's ship.
