@@ -65,6 +65,30 @@ Bestiary.ensureData = function() {
     if (!$gameSystem._bestiaryViewedSeen) {
         $gameSystem._bestiaryViewedSeen = $gameSystem._bestiarySeen.slice();
     }
+    if ($gameSystem._bestiaryLastFocusId == null) {
+        this.migrateFocusFromViewedSeen();
+    }
+    if ($gameSystem._bestiaryFocusPending == null) {
+        $gameSystem._bestiaryFocusPending = false;
+    }
+    if ($gameSystem._bestiaryLastEnemyId == null) {
+        $gameSystem._bestiaryLastEnemyId = 0;
+    }
+};
+
+Bestiary.migrateFocusFromViewedSeen = function() {
+    var viewed = $gameSystem._bestiaryViewedSeen || [];
+    var lastUnseen = 0;
+    for (var s = $gameSystem._bestiarySeen.length - 1; s >= 0; s--) {
+        var id = $gameSystem._bestiarySeen[s];
+        if (!viewed.contains(id)) {
+            lastUnseen = id;
+            break;
+        }
+    }
+    var lastSeen = $gameSystem._bestiarySeen[$gameSystem._bestiarySeen.length - 1] || 0;
+    $gameSystem._bestiaryLastFocusId = lastUnseen || lastSeen;
+    $gameSystem._bestiaryFocusPending = !!lastUnseen;
 };
 
 Bestiary.metaText = function(enemy, key) {
@@ -102,23 +126,44 @@ Bestiary.visibleRoster = function() {
     return furthest < 0 ? [] : roster.slice(0, furthest + 1);
 };
 
+Bestiary.indexOfEnemy = function(enemyId) {
+    if (!enemyId) return -1;
+    var roster = this.visibleRoster();
+    for (var i = 0; i < roster.length; i++) {
+        if (roster[i].id === enemyId) return i;
+    }
+    return -1;
+};
+
+Bestiary.setFocus = function(enemyId) {
+    var enemy = $dataEnemies && $dataEnemies[enemyId];
+    if (!enemy || this.isHidden(enemy)) return;
+    this.ensureData();
+    $gameSystem._bestiaryLastFocusId = enemyId;
+    $gameSystem._bestiaryFocusPending = true;
+};
+
 Bestiary.openIndex = function() {
     this.ensureData();
     var roster = this.visibleRoster();
     if (!roster.length) return -1;
-    var viewed = $gameSystem._bestiaryViewedSeen;
-    var indexById = {};
-    for (var i = 0; i < roster.length; i++) indexById[roster[i].id] = i;
-    for (var s = $gameSystem._bestiarySeen.length - 1; s >= 0; s--) {
-        var id = $gameSystem._bestiarySeen[s];
-        if (!viewed.contains(id) && indexById[id] != null) return indexById[id];
+    if ($gameSystem._bestiaryFocusPending) {
+        var focusIndex = this.indexOfEnemy($gameSystem._bestiaryLastFocusId);
+        if (focusIndex >= 0) return focusIndex;
     }
-    return 0;
+    var lastIndex = this.indexOfEnemy($gameSystem._bestiaryLastEnemyId);
+    return lastIndex >= 0 ? lastIndex : 0;
 };
 
 Bestiary.markViewed = function() {
     this.ensureData();
     $gameSystem._bestiaryViewedSeen = $gameSystem._bestiarySeen.slice();
+    $gameSystem._bestiaryFocusPending = false;
+};
+
+Bestiary.rememberEnemy = function(enemyId) {
+    this.ensureData();
+    $gameSystem._bestiaryLastEnemyId = enemyId || 0;
 };
 
 Bestiary.isSeen = function(enemyId) {
@@ -176,17 +221,22 @@ Bestiary.markSeen = function(enemyId) {
     this.ensureData();
     if (!$gameSystem._bestiarySeen.contains(enemyId)) {
         $gameSystem._bestiarySeen.push(enemyId);
+        this.setFocus(enemyId);
     }
 };
 
 Bestiary.markDefeated = function(enemyId) {
     if (!enemyId || !$dataEnemies[enemyId]) return;
     this.ensureData();
+    var wasRevealed = this.isRevealed(enemyId);
     this.markSeen(enemyId);
     if (!$gameSystem._bestiaryDefeated.contains(enemyId)) {
         $gameSystem._bestiaryDefeated.push(enemyId);
     }
     $gameSystem._bestiaryKills[enemyId] = ($gameSystem._bestiaryKills[enemyId] || 0) + 1;
+    if (!wasRevealed && this.isRevealed(enemyId)) {
+        this.setFocus(enemyId);
+    }
     this.updateSteam();
 };
 
@@ -223,6 +273,7 @@ Bestiary.markAllDefeated = function() {
     if (!$gameSystem) return;
     this.ensureData();
     this.eachEnemy(function(enemy) {
+        var wasRevealed = Bestiary.isRevealed(enemy.id);
         Bestiary.markSeen(enemy.id);
         if (!$gameSystem._bestiaryDefeated.contains(enemy.id)) {
             $gameSystem._bestiaryDefeated.push(enemy.id);
@@ -230,6 +281,9 @@ Bestiary.markAllDefeated = function() {
         var needed = Bestiary.killsNeeded(enemy);
         if (($gameSystem._bestiaryKills[enemy.id] || 0) < needed) {
             $gameSystem._bestiaryKills[enemy.id] = needed;
+        }
+        if (!wasRevealed && Bestiary.isRevealed(enemy.id)) {
+            Bestiary.setFocus(enemy.id);
         }
     });
     this.updateSteam();
@@ -733,6 +787,9 @@ Game_System.prototype.initialize = function() {
     this._bestiaryWeapons = [];
     this._bestiaryArmors = [];
     this._bestiaryViewedSeen = [];
+    this._bestiaryLastFocusId = 0;
+    this._bestiaryFocusPending = false;
+    this._bestiaryLastEnemyId = 0;
 };
 
 Bestiary.DataManager_extractSaveContents = DataManager.extractSaveContents;
@@ -1092,8 +1149,21 @@ Scene_Bestiary.prototype.createWindows = function() {
 
     this._listWindow.activate();
     this._listWindow.select(Bestiary.openIndex());
+    this._listWindow.centerOpenCursor();
     Bestiary.markViewed();
+    this.rememberCurrentEnemy();
     this.refreshDetail();
+};
+
+Scene_Bestiary.prototype.terminate = function() {
+    this.rememberCurrentEnemy();
+    Scene_MenuBase.prototype.terminate.call(this);
+};
+
+Scene_Bestiary.prototype.rememberCurrentEnemy = function() {
+    if (!this._listWindow) return;
+    var enemy = this._listWindow.enemy();
+    Bestiary.rememberEnemy(enemy ? enemy.id : 0);
 };
 
 Scene_Bestiary.prototype.createSprite = function() {
@@ -1109,6 +1179,7 @@ Scene_Bestiary.prototype.createSprite = function() {
 };
 
 Scene_Bestiary.prototype.onListChange = function() {
+    this.rememberCurrentEnemy();
     this.refreshDetail();
 };
 
@@ -1167,6 +1238,12 @@ Window_BestiaryList.prototype.select = function(index) {
     var lastIndex = this.index();
     Window_Selectable.prototype.select.call(this, index);
     if (this.index() !== lastIndex) this.callHandler('change');
+};
+
+Window_BestiaryList.prototype.centerOpenCursor = function() {
+    if (this.index() < 0) return;
+    // Keep the opened entry on the 4th of 8 visible rows when possible.
+    this.setTopRow(this.row() - 3);
 };
 
 Window_BestiaryList.prototype.refresh = function() {
