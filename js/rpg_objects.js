@@ -7325,7 +7325,22 @@ Game_CharacterBase.prototype.realMoveSpeed = function() {
 };
 
 Game_CharacterBase.prototype.distancePerFrame = function() {
-    return Math.pow(2, this.realMoveSpeed()) / 256;
+    var speed = this.realMoveSpeed();
+    var distance = Math.pow(2, speed) / 256;
+    // A fractional speed makes 256 / 2^speed non-integral, so the final frame
+    // of each tile snaps by a short step and screenX()/screenY() alternate
+    // between uneven pixel deltas (including 0 px). Snap fractional speeds to
+    // a whole-pixel step that divides the tile width evenly; every tile then
+    // takes the same whole number of frames. Integer speeds are untouched.
+    if (speed % 1 !== 0) {
+        var tw = $gameMap.tileWidth();
+        var step = Math.max(1, Math.round(distance * tw));
+        while (tw % step !== 0) {
+            step--;
+        }
+        distance = step / tw;
+    }
+    return distance;
 };
 
 Game_CharacterBase.prototype.isDashing = function() {
@@ -7515,6 +7530,14 @@ Game_CharacterBase.prototype.updateMove = function() {
     }
     if (this._y > this._realY) {
         this._realY = Math.min(this._realY + this.distancePerFrame(), this._y);
+    }
+    // Floating-point accumulation can stop a hair short of the tile target
+    // (e.g. 12 * (4 / 48) = 0.9999999999999999), causing an extra 0 px frame.
+    if (Math.abs(this._x - this._realX) < 1e-9) {
+        this._realX = this._x;
+    }
+    if (Math.abs(this._y - this._realY) < 1e-9) {
+        this._realY = this._y;
     }
     if (!this.isMoving()) {
         this.refreshBushDepth();
