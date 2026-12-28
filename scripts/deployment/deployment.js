@@ -219,7 +219,9 @@ async function deployment(directory, platform) {
     }
 
     await deployment(path.join(scriptsPath, "deployment"), platform);
-    require(path.join(scriptsPath, "pre-commit.js"));
+    await execPromise(`"${process.execPath}" pre-commit.js`, {
+        cwd: scriptsPath,
+    });
 
     fs.rmSync(scriptsPath, { recursive: true, force: true });
     if (config.nwBinary) fs.rmSync(path.join(nwjsPath, config.nwBinary), { force: true });
