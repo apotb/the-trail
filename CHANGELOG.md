@@ -7,7 +7,7 @@ The Dandy Toads are back! Talk to the general in Telluria Castle once you've rea
 
 Firearms are also being introduced with this update. Fire away at your enemies with new weapons such as the Captain's Blunderbuss or Tellurium Rifle! They inflict huge damage, at the cost of requiring a turn to reload. Sabres are also joining the lineup; usable by your knight, they deal slightly less damage, but greatly increase your critical rate.
 
-New bosses, the bestiary, psychoactive compounds, balance changes, progression improvements, and more await you in Alpha 19. Unfortunately, old saves will NOT work with this update... the Overworld is more immersive than ever, so if you've been waiting to replay the game, I think now's a better time than ever!
+A bestiary, new bosses, alance changes, progression improvements, and more await you in Alpha 19. Unfortunately, old saves will NOT work with this update... the Overworld is more immersive than ever, so if you've been waiting to replay the game, I think now's a better time than ever!
 
 ### Additions
 - Added several new areas:
@@ -59,15 +59,6 @@ New bosses, the bestiary, psychoactive compounds, balance changes, progression i
   - Terry's Plans
   - Illegally Manufactured Parts
   - Inscribed Mechanical Plating
-- Added 8 psychoactive compounds:
-  - Darts
-  - Icy Hot
-  - Blizzy
-  - Pow-Powder
-  - Magic Mushroom
-  - Holy Blotter
-  - GetUp™
-  - HurtLess®
 - Added 4 enemies:
   - Sea Serpent
   - Sunken Sailor
