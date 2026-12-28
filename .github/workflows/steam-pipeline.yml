@@ -56,7 +56,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .nwcache
-          key: nwjs-${{ matrix.platform }}-v0.94.0
+          key: nwjs-${{ matrix.platform }}-v0.94.0-v2
 
       - name: Build ${{ matrix.platform }}
         run: npm run ${{ matrix.platform }}
