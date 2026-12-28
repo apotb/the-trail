@@ -795,7 +795,7 @@
     ],
     "gold": 20,
     "name": "Skeleton Mage",
-    "note": "<Armor Weakness: Bludgeoning>\n<Element: Dark>\n<Passive State: 57, 137, 245>\n\n<Sideview Battler: Monster2_2>\n<Weapon Image: 6>\n<Attack Animation: 122>\n\n<Boost Skill 11: Full>\n<AI Priority>\nHP% param <= 30% +++ Random 60%: Cure I, Lowest HP%\n</AI Priority>\n\n<Enemy Drops>\nMusic Box: 5%\n</Enemy Drops>\n\n<Night Boost>\nBone: 75% +25%\nBone: 75% +25%\nSkeleton Skull: 20% +30%\nSmall Elixir: 20% +20%\nElixir: 10% +10%\nMAT Scroll: 10% +10%\nMDF Scroll: 10% +10%\nRuby Ring: 5% +5%\nDark Essence: 20% +20%\n</Night Boost>\n\n<Bestiary Order: 18>\n\n<Bestiary Location: Laeryidyean's Forest>\n\n<Bestiary Lore: Conjures healing spells to aid its allies>\n\n<Bestiary Kills: 10>",
+    "note": "<Armor Weakness: Bludgeoning>\n<Element: Dark>\n<Passive State: 57, 137, 245>\n\n<Sideview Battler: Monster2_2>\n<Weapon Image: 6>\n<Attack Animation: 122>\n\n<Boost Skill 11: Full>\n<AI Priority>\nHP% param <= 30% +++ Random 60%: Cure I, Lowest HP%\nState === Weak Point +++ Random 50%: Fire I\n</AI Priority>\n\n<Enemy Drops>\nMusic Box: 5%\n</Enemy Drops>\n\n<Night Boost>\nBone: 75% +25%\nBone: 75% +25%\nSkeleton Skull: 20% +30%\nSmall Elixir: 20% +20%\nElixir: 10% +10%\nMAT Scroll: 10% +10%\nMDF Scroll: 10% +10%\nRuby Ring: 5% +5%\nDark Essence: 20% +20%\n</Night Boost>\n\n<Bestiary Order: 18>\n\n<Bestiary Location: Laeryidyean's Forest>\n\n<Bestiary Lore: Conjures healing spells to aid its allies>\n\n<Bestiary Kills: 10>",
     "params": [
       300,
       30,
@@ -856,7 +856,7 @@
     ],
     "gold": 20,
     "name": "Skeleton Warrior",
-    "note": "<Armor Weakness: Bludgeoning>\n<Element: Dark>\n<Passive State: 57, 137, 245>\n\n<Sideview Battler: Monster2_3>\n<Weapon Image: 2>\n<Attack Animation: 6>\n\n<AI Priority>\nTroop Alive Members > 3 +++ State !== Hold the Line I +++ Random 20%: Hold the Line I\nTroop Alive Members > 1 +++ State !== Weak Point +++ Random 20%: Weak Point\n</AI Priority>\n\n<Enemy Drops>\nMusic Box: 5%\n</Enemy Drops>\n\n<Night Boost>\nBone: 75% +25%\nBone: 75% +25%\nSkeleton Skull: 20% +30%\nSmall Potion: 20% +20%\nPotion: 10% +10%\nATK Scroll: 10% +10%\nDEF Scroll: 10% +10%\nEmerald Ring: 5% +5%\nDark Essence: 20% +20%\n</Night Boost>\n\n<Bestiary Order: 17>\n\n<Bestiary Location: Laeryidyean's Forest>\n\n<Bestiary Lore: Was a powerful swordsman in life>\n\n<Bestiary Kills: 10>",
+    "note": "<Armor Weakness: Bludgeoning>\n<Element: Dark>\n<Passive State: 57, 137, 245>\n\n<Sideview Battler: Monster2_3>\n<Weapon Image: 2>\n<Attack Animation: 6>\n\n<AI Priority>\nTroop Alive Members > 3 +++ State !== Hold the Line I +++ Random 20%: Hold the Line I\nTroop Alive Members > 1 +++ State !== Weak Point +++ Random 20%: Weak Point\nState === Weak Point +++ Random 50%: Attack\n</AI Priority>\n\n<Enemy Drops>\nMusic Box: 5%\n</Enemy Drops>\n\n<Night Boost>\nBone: 75% +25%\nBone: 75% +25%\nSkeleton Skull: 20% +30%\nSmall Potion: 20% +20%\nPotion: 10% +10%\nATK Scroll: 10% +10%\nDEF Scroll: 10% +10%\nEmerald Ring: 5% +5%\nDark Essence: 20% +20%\n</Night Boost>\n\n<Bestiary Order: 17>\n\n<Bestiary Location: Laeryidyean's Forest>\n\n<Bestiary Lore: Was a powerful swordsman in life>\n\n<Bestiary Kills: 10>",
     "params": [
       450,
       10,
@@ -1231,7 +1231,7 @@
     ],
     "gold": 25,
     "name": "Goblin",
-    "note": "<Armor Weakness: Slashing>\n\n<Sideview Battler: Goblin_1>\n<Weapon Image: 15>\n<Attack Animation: 122>\n\n<AI Priority>\nState === Weak Point +++ Random 75%: Attack, Highest HP\n</AI Priority>\n\n<Enemy Drops>\nHorn: 5%\nWorn Cloth: 75%\nLeather: 75%\nLoaf of Bread: 10%\nLeather Charm: 5%\nGoblin Fang: 5%\n</Enemy Drops>\n\n<Bestiary Order: 24>\n\n<Bestiary Location: Goblin Grotto>\n\n<Bestiary Lore: Simple minded creatures>\n\n<Bestiary Kills: 10>",
+    "note": "<Armor Weakness: Slashing>\n\n<Sideview Battler: Goblin_1>\n<Weapon Image: 15>\n<Attack Animation: 122>\n\n<AI Priority>\nState === Weak Point +++ Random 50%: Attack\n</AI Priority>\n\n<Enemy Drops>\nHorn: 5%\nWorn Cloth: 75%\nLeather: 75%\nLoaf of Bread: 10%\nLeather Charm: 5%\nGoblin Fang: 5%\n</Enemy Drops>\n\n<Bestiary Order: 24>\n\n<Bestiary Location: Goblin Grotto>\n\n<Bestiary Lore: Simple minded creatures>\n\n<Bestiary Kills: 10>",
     "params": [
       300,
       30,
@@ -1287,7 +1287,7 @@
     ],
     "gold": 35,
     "name": "Goblin Captain",
-    "note": "<Armor Weakness: Slashing>\n\n<Sideview Battler: Goblin_2>\n<Weapon Image: 15>\n<Attack Animation: 122>\n\n<AI Priority>\nTroop Alive Members > 1 +++ State !== Weak Point +++ Random 20%: Weak Point, Lowest DEF\nTroop Alive Members > 1 +++ State !== Inspired +++ Random 80%: Inspire, First\n</AI Priority>\n\n<Enemy Drops>\nHorn: 5%\nWorn Cloth: 75%\nWorn Cloth: 75%\nLeather: 75%\nLeather: 75%\nLoaf of Bread: 20%\nLeather Charm: 5%\nGoblin Fang: 5%\n</Enemy Drops>\n\n<Bestiary Order: 25>\n\n<Bestiary Location: Goblin Grotto>\n\n<Bestiary Lore: Its mohawk is a status symbol>\n\n<Bestiary Kills: 3>",
+    "note": "<Armor Weakness: Slashing>\n\n<Sideview Battler: Goblin_2>\n<Weapon Image: 15>\n<Attack Animation: 122>\n\n<AI Priority>\nTroop Alive Members > 1 +++ State !== Weak Point +++ Random 20%: Weak Point, Lowest DEF\nTroop Alive Members > 1 +++ State !== Inspired +++ Random 80%: Inspire, First\nState === Weak Point +++ Random 50%: Attack\n</AI Priority>\n\n<Enemy Drops>\nHorn: 5%\nWorn Cloth: 75%\nWorn Cloth: 75%\nLeather: 75%\nLeather: 75%\nLoaf of Bread: 20%\nLeather Charm: 5%\nGoblin Fang: 5%\n</Enemy Drops>\n\n<Bestiary Order: 25>\n\n<Bestiary Location: Goblin Grotto>\n\n<Bestiary Lore: Its mohawk is a status symbol>\n\n<Bestiary Kills: 3>",
     "params": [
       450,
       30,
@@ -1439,7 +1439,7 @@
     ],
     "gold": 40,
     "name": "Dandy Toad",
-    "note": "<Armor Weakness: Slashing>\n\n<Sideview Battler: DandyToad_1>\n<Sideview No Collapse>\n<Weapon Image: 1>\n<Attack Animation: 6>\n\n<Boost Skill 15: Full>\n<AI Priority>\nUser HP% param <= 15% +++ Eval !user.isStateAffected(25): Backstab, Lowest DEF\nState !== Sharpened Dagger: Sharpen Dagger, User\n</AI Priority>\n\n<Enemy Drops>\nBell: 5%\nLoaf of Bread: 50%\nBlack Gloves: 12.5%\nPotion: 10%\nPotion: 10%\n</Enemy Drops>\n\n<Bestiary Order: 27>\n\n<Bestiary Location: Adon, Telluria>\n\n<Bestiary Lore: Wields daggers akin to a rapier>\n\n<Bestiary Kills: 5>",
+    "note": "<Armor Weakness: Slashing>\n\n<Sideview Battler: DandyToad_1>\n<Sideview No Collapse>\n<Weapon Image: 1>\n<Attack Animation: 6>\n\n<Boost Skill 15: Full>\n<AI Priority>\nUser HP% param <= 15% +++ Eval !user.isStateAffected(25): Backstab, Lowest DEF\nState !== Sharpened Dagger: Sharpen Dagger, User\nState === Weak Point +++ Random 50%: Attack\n</AI Priority>\n\n<Enemy Drops>\nBell: 5%\nLoaf of Bread: 50%\nBlack Gloves: 12.5%\nPotion: 10%\nPotion: 10%\n</Enemy Drops>\n\n<Bestiary Order: 27>\n\n<Bestiary Location: Adon, Telluria>\n\n<Bestiary Lore: Wields daggers akin to a rapier>\n\n<Bestiary Kills: 5>",
     "params": [
       600,
       40,
@@ -1572,7 +1572,7 @@
     ],
     "gold": 60,
     "name": "Dandy Toad Captain",
-    "note": "<Armor Weakness: Slashing>\n\n<Sideview Battler: DandyToad_4>\n<Sideview No Collapse>\n<Weapon Image: 1>\n<Attack Animation: 6>\n\n<Boost Skill 15: Full>\n<AI Priority>\nUser HP% param <= 15% +++ Eval !user.isStateAffected(25): Backstab, Lowest DEF\nTroop Alive Members > 1 +++ State !== Weak Point +++ Random 20%: Weak Point, Lowest DEF\nTroop Alive Members > 1 +++ State !== Inspired +++ Random 80%: Inspire\nState !== Sharpened Dagger: Sharpen Dagger, User\n</AI Priority>\n\n<Enemy Drops>\nBell: 5%\nLoaf of Bread: 50%\nLoaf of Bread: 50%\nBlack Gloves: 20%\nPotion: 20%\nPotion: 20%\n</Enemy Drops>\n\n<Bestiary Order: 28>\n\n<Bestiary Location: Adon, Telluria>\n\n<Bestiary Lore: Master swashbuckler>\n\n<Bestiary Kills: 3>",
+    "note": "<Armor Weakness: Slashing>\n\n<Sideview Battler: DandyToad_4>\n<Sideview No Collapse>\n<Weapon Image: 1>\n<Attack Animation: 6>\n\n<Boost Skill 15: Full>\n<AI Priority>\nUser HP% param <= 15% +++ Eval !user.isStateAffected(25): Backstab, Lowest DEF\nTroop Alive Members > 1 +++ State !== Weak Point +++ Random 20%: Weak Point, Lowest DEF\nTroop Alive Members > 1 +++ State !== Inspired +++ Random 80%: Inspire\nState !== Sharpened Dagger: Sharpen Dagger, User\nState === Weak Point +++ Random 50%: Attack\n</AI Priority>\n\n<Enemy Drops>\nBell: 5%\nLoaf of Bread: 50%\nLoaf of Bread: 50%\nBlack Gloves: 20%\nPotion: 20%\nPotion: 20%\n</Enemy Drops>\n\n<Bestiary Order: 28>\n\n<Bestiary Location: Adon, Telluria>\n\n<Bestiary Lore: Master swashbuckler>\n\n<Bestiary Kills: 3>",
     "params": [
       1200,
       60,

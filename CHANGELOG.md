@@ -87,6 +87,7 @@ A bestiary, new bosses, balance changes, progression improvements, and more awai
   - Werewolf: MHP 2500 → 2000
   - Chilling Apparition: MHP 2000 → 1600, MDF 75 → 60
 - Cleric AI is more aggressive when it comes to healing.
+- Enemies will prefer to target party members afflicted by Weak Point.
 - Swapped Scaly Gloves and Henry's Gloves in progression (again).
 - Increased rarity of Condensed Gel and rare enemy accessories.
 - Enabled real scaling by default. You can disable it by pressing F3.
