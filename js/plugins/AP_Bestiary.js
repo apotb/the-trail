@@ -153,9 +153,9 @@ Bestiary.isRevealed = function(enemyId) {
 };
 
 Bestiary.revealHint = function(enemy) {
-    if (!enemy) return 'Requires 1 more kills to fill entry.';
-    var remaining = Math.max(0, this.killsNeeded(enemy) - this.kills(enemy.id));
-    return 'Requires ' + remaining + ' more kills to fill entry.';
+    var remaining = enemy ? Math.max(0, this.killsNeeded(enemy) - this.kills(enemy.id)) : 1;
+    var noun = remaining === 1 ? 'kill' : 'kills';
+    return 'Requires ' + remaining + ' more ' + noun + ' to fill entry.';
 };
 
 Bestiary.defeatedCount = function() {
