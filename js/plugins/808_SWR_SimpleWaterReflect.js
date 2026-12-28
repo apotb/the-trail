@@ -195,6 +195,32 @@
  *    use comments on its relevant pages. Should both Note tags be present in
  *    the same event's note field and the <reflect_off> tag will take precedence.
  *
+ * - To adjust an event's reflection, use these tags in the Note field or in a
+ *   Comment on the active page. Comment tags override Note tags.
+ *
+ *   <reflect offset y: -48>
+ *   - Moves the reflection vertically, in pixels. Negative values move it up.
+ *     When omitted, the event uses the plugin's Reflection Offset.
+ *
+ *   <reflect offset x: 8>
+ *   - Moves the reflection horizontally, in pixels. Positive values move it
+ *     right.
+ *
+ *   <reflect offset: 8, -48>
+ *   - Sets both the X and Y offsets on one line.
+ *
+ *   <reflect opacity: 120>
+ *   - Sets this event's reflection opacity (0-255).
+ *
+ *   <reflect scale x: 1.0>
+ *   <reflect scale y: 0.5>
+ *   - Sets this event's reflection scale. Scale Y is the vertical size of the
+ *     flipped reflection.
+ *
+ *   Example for a tall waterfall whose art sits above empty frame space:
+ *   <reflect_on>
+ *   <reflect offset y: -70>
+ *
  *
  *------------------------------------------------------------------------------
  * PLUGIN COMMANDS
@@ -492,7 +518,7 @@
             // Update existing reflections with the new offset
             if (SceneManager._scene && SceneManager._scene._spriteset) {
                 SceneManager._scene._spriteset._reflectionSprites.forEach(function(sprite) {
-                    sprite._yOffset = reflectionOffset; // Adjust the Y offset of the reflection
+                    applyReflectionSettings(sprite);
                     sprite.y = sprite._character.screenY() + (sprite._character.jumpHeight() || 0) + sprite._yOffset;
                 });
             }
@@ -511,7 +537,7 @@
             // Update existing reflections with the new opacity
             if (SceneManager._scene && SceneManager._scene._spriteset) {
                 SceneManager._scene._spriteset._reflectionSprites.forEach(function(sprite) {
-                    sprite.opacity = reflectOpacity; // Adjust the opacity of the reflection
+                    applyReflectionSettings(sprite);
                 });
             }
         } else if (command === 'SetWaveEffect') {
@@ -589,11 +615,24 @@ function createCharacterReflection(character) {
     sprite._rippleOffset = Math.random() * Math.PI * 2;
     sprite._originalScaleY = sprite.scale.y; // Store the original Y scale for further adjustments
 
+    applyReflectionSettings(sprite);
+
     // Set the initial position of the reflection sprite based on the character's position
     sprite.x = character.screenX() + sprite._xOffset;
     sprite.y = character.screenY() + (character.jumpHeight() || 0) + sprite._yOffset;
 
     return sprite;
+}
+
+function applyReflectionSettings(sprite) {
+    const settings = getReflectSettings(sprite._character);
+    sprite._reflectSettings = settings;
+    sprite.opacity = settings.opacity;
+    sprite.scale.x = settings.scaleX;
+    sprite._originalScaleY = -reflectScale * settings.scaleY;
+    sprite.scale.y = sprite._originalScaleY;
+    sprite._xOffset = settings.offsetX;
+    sprite._yOffset = settings.offsetY;
 }
 
 // Prevent reflection sprites from hijacking animations or balloon icons.
@@ -624,6 +663,7 @@ Sprite_Character.prototype.updateBalloon = function() {
 // Function to update the reflection's direction and orientation based on the character's direction
 function updateReflectionDirection(sprite) {
     const character = sprite._character; // Reference to the character associated with the reflection
+    applyReflectionSettings(sprite);
 
     if (directionalReflection) { // Check if directional reflection is enabled
         const direction = character.direction(); // Get the character's current direction
@@ -684,8 +724,6 @@ function updateReflectionDirection(sprite) {
         if (sprite.bitmap && sprite.bitmap.isReady()) { // Ensure the sprite's bitmap is ready
             sprite.rotation = reflectionAngle * Math.PI / 180; // Apply a fixed reflection angle
         }
-        sprite._xOffset = 0; // Reset X offset
-        sprite._yOffset = reflectionOffset; // Apply parameter Y offset
     }
 
     // Update the sprite's position based on the character's current position and offsets
@@ -698,56 +736,85 @@ function updateReflectionDirection(sprite) {
 // Event's Reflection Conditions
 //==============================================================================
 
-function shouldReflectEvent(event) {
-    let reflectOn = false; // Initialize reflectOn flag
-    let reflectOff = false; // Initialize reflectOff flag
+function defaultReflectSettings() {
+    return {
+        enabled: null,
+        offsetX: 0,
+        offsetY: reflectionOffset,
+        opacity: reflectOpacity,
+        scaleX: reflectHorizontalScale,
+        scaleY: reflectVerticalScale
+    };
+}
 
-    // Check the note field of the event for reflection tags
-    const note = event.event()?.note;
-    if (/<reflect_on>/i.test(note)) {
-        reflectOn = true; // Enable reflection if <reflect_on> tag is found
+function parseReflectNumber(text, pattern) {
+    const match = text.match(pattern);
+    return match ? Number(match[1]) : null;
+}
+
+function applyReflectTags(text, settings, fromComment) {
+    if (!text) return;
+
+    if (/<reflect_on>/i.test(text)) {
+        settings.enabled = true;
     }
-    if (/<reflect_off>/i.test(note)) {
-        reflectOff = true; // Disable reflection if <reflect_off> tag is found
-    }
-   
-    // If both tags are present, <reflect_off> takes precedence
-    if (reflectOn && reflectOff) {
-        reflectOn = false;
-        console.log("Note tag <reflect_on> & <reflect_off> can't be put together");
+    if (/<reflect_off>/i.test(text)) {
+        settings.enabled = false;
+        if (!fromComment && /<reflect_on>/i.test(text)) {
+            console.log("Note tag <reflect_on> & <reflect_off> can't be put together");
+        }
     }
 
-    // Get the active page of the event
-    const page = event.page();
-    if (!page) {
-        return reflectEvents; // If no active page
+    const offsetPair = text.match(/<reflect offset:\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)\s*>/i);
+    if (offsetPair) {
+        settings.offsetX = Number(offsetPair[1]);
+        settings.offsetY = Number(offsetPair[2]);
     }
 
-    // Check comments on the active page for reflection tags
-    for (let i = 0; i < page.list.length; i++) {
-        const command = page.list[i];
-        if (command.code === 108 || command.code === 408) { // 108 & 408 = Comment codes
-            const comment = command.parameters[0];
-            if (/^<reflect_on>$/i.test(comment)) {
-                reflectOn = true; // Enable reflection if <reflect_on> tag is found
-                reflectOff = false; // Override any previous reflectOff in Note
-            }
-            if (/^<reflect_off>$/i.test(comment)) {
-                reflectOff = true; // Disable reflection if <reflect_off> tag is found
-                reflectOn = false; // Override any previous reflectOn
+    const offsetX = parseReflectNumber(text, /<reflect offset x:\s*([+-]?\d+(?:\.\d+)?)\s*>/i);
+    if (offsetX !== null) settings.offsetX = offsetX;
+
+    const offsetY = parseReflectNumber(text, /<reflect offset y:\s*([+-]?\d+(?:\.\d+)?)\s*>/i);
+    if (offsetY !== null) settings.offsetY = offsetY;
+
+    const opacity = parseReflectNumber(text, /<reflect opacity:\s*([+-]?\d+(?:\.\d+)?)\s*>/i);
+    if (opacity !== null) settings.opacity = opacity.clamp(0, 255);
+
+    const scaleX = parseReflectNumber(text, /<reflect scale x:\s*([+-]?\d+(?:\.\d+)?)\s*>/i);
+    if (scaleX !== null) settings.scaleX = scaleX;
+
+    const scaleY = parseReflectNumber(text, /<reflect scale y:\s*([+-]?\d+(?:\.\d+)?)\s*>/i);
+    if (scaleY !== null) settings.scaleY = scaleY;
+}
+
+function getReflectSettings(character) {
+    const settings = defaultReflectSettings();
+    if (!character || typeof character.event !== 'function') {
+        return settings;
+    }
+
+    const note = character.event()?.note || '';
+    applyReflectTags(note, settings, false);
+
+    const page = character.page();
+    if (page && page.list) {
+        for (let i = 0; i < page.list.length; i++) {
+            const command = page.list[i];
+            if (command.code === 108 || command.code === 408) {
+                applyReflectTags(command.parameters[0], settings, true);
             }
         }
     }
 
-    // Determine reflection status based on comments and notes
-    if (reflectOn) {
-        return true;
-    }
-    if (reflectOff) {
-        return false;
-    }
+    return settings;
+}
 
-    return reflectEvents; // Default to plugin parameters settings if no specific tag found
+function shouldReflectEvent(event) {
+    const settings = getReflectSettings(event);
+    if (settings.enabled === true) return true;
+    if (settings.enabled === false) return false;
+    if (!event.page()) return reflectEvents;
+    return reflectEvents;
 }
 
 //==============================================================================
@@ -821,16 +888,13 @@ Spriteset_Map.prototype.createCharacters = function() {
         }, this);
     }
 
-    // If the events should have reflections...
-    if (reflectEvents) {
-        $gameMap.events().forEach(function(event) { // For each event...
-            if (shouldReflectEvent(event) && isInReflectRegion(event)) { // If the event should have a reflection and is in a region that allows reflections...
-                const eventSprite = createCharacterReflection(event); // Create a reflection sprite for the event.
-                this._reflectionLayer.addChild(eventSprite); // Add the event's reflection sprite to the reflection layer.
-                this._reflectionSprites.push(eventSprite); // Add the event's reflection sprite to the array of reflection sprites.
-            }
-        }, this);
-    }
+    $gameMap.events().forEach(function(event) { // For each event...
+        if (shouldReflectEvent(event) && isInReflectRegion(event)) { // If the event should have a reflection and is in a region that allows reflections...
+            const eventSprite = createCharacterReflection(event); // Create a reflection sprite for the event.
+            this._reflectionLayer.addChild(eventSprite); // Add the event's reflection sprite to the reflection layer.
+            this._reflectionSprites.push(eventSprite); // Add the event's reflection sprite to the array of reflection sprites.
+        }
+    }, this);
 };
 
 //==============================================================================
@@ -969,7 +1033,7 @@ Spriteset_Map.prototype.update = function() {
                 updateReflectionDirection(sprite);
 
                 // Ensure opacity is set
-                sprite.opacity = reflectOpacity;
+                sprite.opacity = sprite._reflectSettings ? sprite._reflectSettings.opacity : reflectOpacity;
 
                 // Apply wave effect
                 const waveScaleFactor = 1 + Math.sin(time * sprite._waveFrequency + sprite._waveOffset) * sprite._waveAmplitude * 0.01;
