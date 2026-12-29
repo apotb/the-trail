@@ -248,6 +248,7 @@ async function sendChat(message) {
     const chat = {
         type: "chat",
         channel,
+        id: API_STEAM.userId(),
         name: API_STEAM.username(),
         message,
         time: getDate()
@@ -278,6 +279,9 @@ function addChat(chat) {
     if (chat.text) {
         console.log(`💬 ${chat.text}`);
         $gameTemp._chat.push(chat);
+        if (chat.type === "chat" && typeof showPlayerOverheadChat === "function") {
+            showPlayerOverheadChat(chat);
+        }
     }
 }
 

@@ -1682,5 +1682,154 @@ Scene_Map.prototype.update = function() {
 };
 
 //=============================================================================
+// Overhead player chat
+//=============================================================================
+
+const OVERHEAD_CHAT_FONT_SIZE = 18;
+const OVERHEAD_CHAT_MAX_WIDTH = 280;
+
+function findChatCharacter(chat) {
+    if (!chat) return null;
+    const selfId = typeof API_STEAM !== 'undefined' && API_STEAM.userId ? String(API_STEAM.userId()) : '';
+    const id = chat.id != null && chat.id !== '' ? String(chat.id) : '';
+    if (id && id === selfId) return $gamePlayer;
+    const players = ($gameTemp && $gameTemp._players) || {};
+    if (id && players[id]) return players[id];
+    if (id && players[chat.id]) return players[chat.id];
+    if (!id && chat.name && typeof API_STEAM !== 'undefined' && chat.name === API_STEAM.username()) return $gamePlayer;
+    if (chat.name) {
+        for (const playerId in players) {
+            if (players[playerId] && players[playerId]._onlineName === chat.name) return players[playerId];
+        }
+    }
+    return null;
+}
+
+function showPlayerOverheadChat(chat) {
+    if (!chat || chat.type !== 'chat' || !chat.message) return;
+    const character = findChatCharacter(chat);
+    if (!character) return;
+    const time = chat.time || (typeof getDate === 'function' ? getDate() : Date.now());
+    if (character._overheadChatTime && time < character._overheadChatTime) return;
+    character._overheadChat = String(chat.message);
+    character._overheadChatTime = time;
+}
+
+function overheadChatText(character) {
+    if (!character || !character._overheadChat) return '';
+    const now = typeof getDate === 'function' ? getDate() : Date.now();
+    const duration = typeof CHAT_TIME === 'number' ? CHAT_TIME : 15000;
+    if (now - character._overheadChatTime >= duration) {
+        character._overheadChat = '';
+        return '';
+    }
+    return character._overheadChat;
+}
+
+function Window_PlayerOverheadChat() {
+    this.initialize.apply(this, arguments);
+}
+
+Window_PlayerOverheadChat.prototype = Object.create(Window_Base.prototype);
+Window_PlayerOverheadChat.prototype.constructor = Window_PlayerOverheadChat;
+
+Window_PlayerOverheadChat.prototype.initialize = function() {
+    Window_Base.prototype.initialize.call(this, 0, 0, 80, 36);
+    this.opacity = 0;
+    this.contentsOpacity = 255;
+    this._text = '';
+    this.visible = false;
+};
+
+Window_PlayerOverheadChat.prototype.standardFontSize = function() {
+    return OVERHEAD_CHAT_FONT_SIZE;
+};
+
+Window_PlayerOverheadChat.prototype.lineHeight = function() {
+    return this.standardFontSize() + 8;
+};
+
+Window_PlayerOverheadChat.prototype.standardPadding = function() {
+    return 4;
+};
+
+Window_PlayerOverheadChat.prototype.setText = function(text) {
+    text = String(text || '');
+    if (this._text === text) return;
+    this._text = text;
+    this.refresh();
+};
+
+Window_PlayerOverheadChat.prototype.refresh = function() {
+    this.contents.clear();
+    if (!this._text) {
+        this.visible = false;
+        return;
+    }
+    this.resetFontSettings();
+    this.changeTextColor('#ffffff');
+    const textWidth = Math.min(this.textWidth(this._text), OVERHEAD_CHAT_MAX_WIDTH);
+    this.width = textWidth + this.standardPadding() * 2 + this.textPadding() * 2;
+    this.height = this.fittingHeight(1);
+    this.createContents();
+    this.resetFontSettings();
+    this.changeTextColor('#ffffff');
+    this.drawText(this._text, this.textPadding(), 0, this.contents.width - this.textPadding() * 2, 'center');
+    this.visible = true;
+};
+
+Sprite_Character.prototype.removeOverheadChat = function() {
+    if (!this._overheadChat) return;
+    if (this._overheadChat.parent) this._overheadChat.parent.removeChild(this._overheadChat);
+    this._overheadChat = null;
+};
+
+Sprite_Character.prototype.updateOverheadChat = function() {
+    if (this._isReflectionSprite) {
+        this.removeOverheadChat();
+        return;
+    }
+    const character = this._character;
+    if (!character || character._erased) {
+        this.removeOverheadChat();
+        return;
+    }
+    const message = overheadChatText(character);
+    if (!message) {
+        this.removeOverheadChat();
+        return;
+    }
+    const spriteset = SceneManager._scene && SceneManager._scene._spriteset;
+    if (!spriteset) return;
+    if (!this._overheadChat) {
+        this._overheadChat = new Window_PlayerOverheadChat();
+        spriteset.addChild(this._overheadChat);
+    }
+    this._overheadChat.setText(message);
+    this._overheadChat.scale.x = 1 / spriteset.scale.x;
+    this._overheadChat.scale.y = 1 / spriteset.scale.y;
+    const win = this._overheadChat;
+    const chatWidth = win.width * win.scale.x;
+    const chatHeight = win.height * win.scale.y;
+    const nameWin = this._miniLabel;
+    const nameShown = !!(nameWin && nameWin.visible && nameWin._text);
+    const spriteHeight = this.height || (this.patternHeight ? this.patternHeight() : 48);
+    win.x = this.x - chatWidth / 2;
+    if (nameShown) {
+        const nameScaleY = nameWin.scale.y || 1;
+        const namePad = ((nameWin.standardPadding && nameWin.standardPadding()) || 18) * nameScaleY;
+        win.y = nameWin.y + namePad - chatHeight + 8;
+    } else {
+        win.y = this.y - spriteHeight - chatHeight - 4;
+    }
+};
+
+const _Online_Sprite_Character_update_overheadChat = Sprite_Character.prototype.update;
+Sprite_Character.prototype.update = function() {
+    _Online_Sprite_Character_update_overheadChat.call(this);
+    this.updateOverheadChat();
+};
+
+//=============================================================================
 // End
 //=============================================================================
