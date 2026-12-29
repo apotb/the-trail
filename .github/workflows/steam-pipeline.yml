@@ -165,7 +165,15 @@ jobs:
           New-Item -ItemType Directory -Force -Path $steamDir | Out-Null
           Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile $steamZip
           Expand-Archive -Force -Path $steamZip -DestinationPath $steamDir
-          "STEAMCMD=$(Join-Path $steamDir 'steamcmd.exe')" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          $steamcmd = Join-Path $steamDir "steamcmd.exe"
+          # A fresh SteamCMD exits with code 7 after its first self-update.
+          & $steamcmd +quit
+          Write-Host "SteamCMD bootstrap exited with code $LASTEXITCODE"
+          if (-not (Test-Path (Join-Path $steamDir "steam.dll"))) {
+            throw "SteamCMD did not finish updating"
+          }
+          "STEAMCMD=$steamcmd" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          exit 0
 
       - name: Upload depots and set live
         shell: bash
