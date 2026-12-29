@@ -149,6 +149,10 @@ Scene_Menu.prototype.commandOnline = function() {
 };
 
 Scene_Menu.prototype.commandLobby = function() {
+    if (!isMultiplayerConnected()) {
+        this._commandWindow.activate();
+        return;
+    }
     requestLobbyMenu();
     this.popScene();
 };
@@ -279,6 +283,10 @@ Scene_Online.prototype.connectCommand = function() {
 };
 
 Scene_Online.prototype.lobbyCommand = function() {
+    if (!isMultiplayerConnected()) {
+        this._commandWindow.activate();
+        return;
+    }
     requestLobbyMenu();
     SceneManager.goto(Scene_Map);
 };
@@ -405,11 +413,16 @@ SceneManager.goto = function(sceneClass) {
     ___SceneManager__goto___.call(this, sceneClass);
 };
 
+function isMultiplayerConnected() {
+    return !!(typeof socket !== 'undefined' && socket && socket.readyState === WebSocket.OPEN);
+}
+
 function isLobbyMenuOpen() {
     return !!_lobbyMenu;
 }
 
 function requestLobbyMenu() {
+    if (!isMultiplayerConnected()) return;
     $gameTemp._openLobbyMenu = true;
     if (SceneManager._scene instanceof Scene_Map) {
         $gameTemp._openLobbyMenu = false;
@@ -419,6 +432,7 @@ function requestLobbyMenu() {
 
 function openLobbyMenu() {
     if (_lobbyMenu || !(SceneManager._scene instanceof Scene_Map)) return;
+    if (!isMultiplayerConnected()) return;
     if (typeof RaidBattle !== 'undefined' && RaidBattle.isActive()) return;
     _lobbyCancelLock = 20;
     Input.clear();
