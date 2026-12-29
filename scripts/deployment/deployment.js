@@ -121,6 +121,34 @@ function dlNwjs(platform, directory, extract=".", extension="zip") {
     });
 }
 
+async function copyServerHostFiles(rootPath, wwwPath, nwjsPath, platform) {
+    const srcDir = path.join(rootPath, 'server');
+    const hostingDoc = path.join(srcDir, 'server-hosting.md');
+
+    if (platform === 'mac') {
+        await copy(hostingDoc, nwjsPath);
+        const commandDest = path.join(nwjsPath, 'start-server.command');
+        await copy(path.join(srcDir, 'start-server.command'), commandDest);
+        if (fs.existsSync(commandDest)) await fsp.chmod(commandDest, 0o755);
+        return;
+    }
+
+    if (platform === 'linux') {
+        await copy(hostingDoc, nwjsPath);
+        for (const name of ['start-server.sh', 'start-server.desktop']) {
+            const dest = path.join(nwjsPath, name);
+            await copy(path.join(srcDir, name), dest);
+            if (fs.existsSync(dest)) await fsp.chmod(dest, 0o755);
+        }
+        return;
+    }
+
+    const destDir = path.join(wwwPath, 'server');
+    await fsp.mkdir(destDir, { recursive: true });
+    await copy(hostingDoc, destDir);
+    await copy(path.join(srcDir, 'start-server.bat'), destDir);
+}
+
 async function copy(src, dest) {
     if (!fs.existsSync(src)) {
         console.warn(`Warning: source path does not exist: ${src}`);
@@ -271,6 +299,8 @@ async function deployment(directory, platform) {
     for (const src of nwjsSrc) {
         await copy(path.join(rootPath, src), nwjsPath);
     }
+
+    await copyServerHostFiles(rootPath, wwwPath, nwjsPath, platform);
 
     if (config.execFile) await copy(path.join(__dirname, config.execFile), nwjsPath);
 

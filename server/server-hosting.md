@@ -10,19 +10,11 @@ Install [Node.js](https://nodejs.org/) version 18 or newer on the computer that 
 
 ## Starting the server
 
-**Windows:** Open the game folder and double-click `www/js/start-server.bat`.
+**Windows:** Open the game folder and double-click `www/server/start-server.bat`.
 
-**Linux:** Open a terminal in the game folder and run:
+**Linux:** Open the game folder and double-click `start-server.desktop`. If the file manager asks, choose Run or Trust and Launch. You can also run `./start-server.sh` in a terminal.
 
-```
-node www/js/server.js
-```
-
-**Mac:** Right-click `The Trail.app` and choose Show Package Contents. The server is inside `Contents/Resources/app.nw`. Open a terminal there and run:
-
-```
-node js/server.js
-```
+**Mac:** Double-click `start-server.command` next to `The Trail.app`. If macOS blocks it, right-click the file and choose Open.
 
 Type `help` in the server window to see the available commands, and `stop` to shut the server down.
 
@@ -34,4 +26,8 @@ Everyone must be on the same version of the game.
 
 ## Settings
 
-The first time the server starts, it creates `server/server.properties` next to the `js` folder. Edit that file and restart the server to change the port, player limit, or Steam verification. Guilds, leaderboards, and bans are saved in `server/data`, and daily backups are kept in `server/backup`.
+The first time the server starts, it creates `server.properties`. Edit that file and restart the server to change the port, player limit, or Steam verification. Guilds, leaderboards, and bans are saved in `server/data`, and daily backups are kept in `server/backup`.
+
+**Windows and Linux:** These files are in `www/server`.
+
+**Mac:** Right-click `The Trail.app` and choose Show Package Contents. The files are in `Contents/Resources/app.nw/server`.
