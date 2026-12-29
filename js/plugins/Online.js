@@ -1039,9 +1039,14 @@ const CHAT_MAX_LENGTH = 200;
 var _chatInputOpen = false;
 var _chatInputElement = null;
 var _chatInputWaitRelease = false;
+var _chatHistorySnapHideUntil = 0;
 
 function isChatInputOpen() {
     return _chatInputOpen;
+}
+
+function chatHistorySnapHide() {
+    return Date.now() < _chatHistorySnapHideUntil;
 }
 
 function getChatInputLine() {
@@ -1073,6 +1078,7 @@ function closeChatInput(send) {
 
     _chatInputOpen = false;
     _chatInputWaitRelease = false;
+    _chatHistorySnapHideUntil = Date.now() + 150;
     document.removeEventListener('keyup', onChatOpenKeyUp, true);
     Input.clear();
 

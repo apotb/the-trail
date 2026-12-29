@@ -2190,6 +2190,7 @@ Sprite_HUDObject.prototype.updateCondition = function() {
 			this.opacity = this._isVisible ? 255 : 0;
 		} else if(isChatHistory) {
 			if(this._isVisible) this.opacity = 255;
+			else if(typeof chatHistorySnapHide === 'function' && chatHistorySnapHide()) this.opacity = 0;
 			else if(this.opacity > 0) this.opacity -= 10;
 		} else {
 			var fadingIn = this._isVisible && this.opacity < 255;

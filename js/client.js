@@ -174,7 +174,6 @@ function syncTimeWithServer() {
 }
 
 async function sendChat(message) {
-    await syncTimeWithServer();
     const chat = {
         type: "chat",
         name: API_STEAM.username(),
@@ -182,7 +181,10 @@ async function sendChat(message) {
         time: getDate()
     }
     addChat(chat);
-    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(chat));
+    if (!(socket && socket.readyState === WebSocket.OPEN)) return;
+    await syncTimeWithServer();
+    chat.time = getDate();
+    socket.send(JSON.stringify(chat));
 }
 
 async function sendMessage(message) {
@@ -209,7 +211,10 @@ function addChat(chat) {
 
 function getChat() {
     const limit = $gameParty.inBattle() ? BATTLE_CHAT_LIMIT : MAP_CHAT_LIMIT;
-    const lines = $gameTemp._chat.filter(chat => getDate() - chat.time < CHAT_TIME).slice(-limit).reverse().map(chat => chat.text);
+    const chat = ($gameTemp && $gameTemp._chat) || [];
+    const showAll = typeof isChatInputOpen === 'function' && isChatInputOpen();
+    const visible = showAll ? chat : chat.filter(entry => getDate() - entry.time < CHAT_TIME);
+    const lines = visible.slice(-limit).reverse().map(entry => entry.text);
     while (lines.length < limit) lines.push('');
     return lines;
 }
