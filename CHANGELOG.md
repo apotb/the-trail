@@ -1,7 +1,11 @@
-ONLINE:
-- Online features
-- Baron Smirnoff EX raid
-- Smirnoff's Lightning Lance EX
+# Alpha 19.1: Better with Friends (??/??/????)
+INTRO
+
+### Online
+- Added online functionality.
+  - Play on the official server, or host your own if you just want to play with friends.
+  - Join together to take down powerful raid bosses in the game's first-ever multiplayer battles!
+- Added Baron Smirnoff EX, a raid-exclusive encounter fought at the Northern Desert Garrison.
 
 # Alpha 19: Laeryidyean's Forest 3.0 (12/28/2026)
 Merry Trailmas and happy holidays, everyone! It's been a while since the last major update, but The Trail is back and better than ever!

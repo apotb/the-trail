@@ -44,6 +44,54 @@ function sendTo(ws, data) {
     if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(data));
 }
 
+const PARTY_TEXT_MAX = 32;
+
+function cleanPartyText(value) {
+    return String(value || "").trim().slice(0, PARTY_TEXT_MAX);
+}
+
+function censorText(text) {
+    const value = String(text || "");
+    if (!matcher.hasMatch(value)) return value;
+    return matcher.getAllMatches(value).reduce((result, match) => {
+        return result.slice(0, match.startIndex) + "*".repeat(match.endIndex - match.startIndex) + result.slice(match.endIndex);
+    }, value);
+}
+
+function censorPartyName(name) {
+    return censorText(name);
+}
+
+function publicParty(party) {
+    return {
+        id: party.id,
+        name: party.name,
+        members: party.members,
+        lobbyId: party.lobbyId,
+        createdAt: party.createdAt,
+        inRaid: !!party.inRaid,
+        locked: !!party.password,
+        customName: !!party.customName
+    };
+}
+
+function publicLobby(lobby) {
+    if (!lobby) return lobby;
+    return {
+        name: lobby.name,
+        level: lobby.level,
+        troop: lobby.troop,
+        parties: (lobby.parties || []).map(publicParty)
+    };
+}
+
+function leaderParty(player) {
+    if (!player || !player.partyId) return null;
+    const party = findPartyById(player.partyId);
+    if (!party || party.id !== player.id || party.inRaid) return null;
+    return party;
+}
+
 function partyChat(ws, message) {
     sendTo(ws, { type: "message", message: `[PARTY] ${message}`, time: Date.now() });
 }
@@ -83,7 +131,7 @@ function removePlayerFromParty(ws, player, party) {
     if (party.id !== player.id) return;
     const leader = clients.get(party.members[0]);
     party.id = leader.id;
-    party.name = `${leader.name}'s Party`;
+    if (!party.customName) party.name = censorPartyName(`${leader.name}'s Party`);
     for (const memberWS of party.members) {
         const memberPlayer = clients.get(memberWS);
         if (memberPlayer) memberPlayer.partyId = party.id;
@@ -523,15 +571,7 @@ wss.on('connection', (ws) => {
                 return;
             }
             if (data.type === "chat") {
-                // Check and censor profanity
-                if (matcher.hasMatch(data.message)) {
-                    data.message = matcher.getAllMatches(data.message)
-                        .reduce((text, match) => {
-                            return text.slice(0, match.startIndex) + 
-                                   '*'.repeat(match.endIndex - match.startIndex) + 
-                                   text.slice(match.endIndex);
-                        }, data.message);
-                }
+                data.message = censorText(data.message);
                 log(`${data.name}: ${data.message}`);
             } else if (data.type === "message") {
                 log(data.message);
@@ -591,7 +631,7 @@ wss.on('connection', (ws) => {
             else if (data.type === "lobby") {
                 ws.send(JSON.stringify({
                     type: "lobby",
-                    lobby: lobbies[data.lobbyId]
+                    lobby: publicLobby(lobbies[data.lobbyId])
                 }, (key, value) => {
                     // Replace WebSocket with player data
                     if (value instanceof WebSocket) return clients.get(value) || null;
@@ -612,10 +652,12 @@ wss.on('connection', (ws) => {
 
                     const party = {
                         id: player.id, // Party ID is just party leader's Steam ID
-                        name: `${player.name}'s Party`,
+                        name: censorPartyName(`${player.name}'s Party`),
                         members: [],
                         lobbyId: data.lobbyId,
-                        createdAt: Date.now()
+                        createdAt: Date.now(),
+                        password: "",
+                        customName: false
                     };
 
                     parties.push(party);
@@ -650,6 +692,14 @@ wss.on('connection', (ws) => {
                     }
 
                     const party = findPartyById(data.partyId);
+                    if (party && party.password && cleanPartyText(data.password) !== party.password) {
+                        ws.send(JSON.stringify({
+                            type: "party-join",
+                            success: false,
+                            message: "Incorrect password."
+                        }));
+                        return;
+                    }
                     if (party && party.lobbyId === data.lobbyId && addPlayerToParty(ws, player, party)) {
                         ws.send(JSON.stringify({
                             type: "party-join",
@@ -675,6 +725,43 @@ wss.on('connection', (ws) => {
                         }));
                     }
                 }
+            } else if (data.type === "party-rename") {
+                const party = leaderParty(player);
+                const name = censorPartyName(cleanPartyText(data.name));
+                if (!party || !name) {
+                    ws.send(JSON.stringify({
+                        type: "party-rename",
+                        success: false,
+                        message: party ? "Party name cannot be empty." : "Only the party leader can rename the party."
+                    }));
+                    return;
+                }
+                party.name = name;
+                party.customName = true;
+                sendPartyUpdate(party);
+                for (const memberWS of party.members) {
+                    partyChat(memberWS, `Party renamed to ${party.name}.`);
+                }
+                ws.send(JSON.stringify({ type: "party-rename", success: true, name: party.name }));
+                log(`! ${player.name} renamed party to "${party.name}"`);
+            } else if (data.type === "party-password") {
+                const party = leaderParty(player);
+                if (!party) {
+                    ws.send(JSON.stringify({
+                        type: "party-password",
+                        success: false,
+                        message: "Only the party leader can set the password."
+                    }));
+                    return;
+                }
+                party.password = cleanPartyText(data.password);
+                sendPartyUpdate(party);
+                const locked = !!party.password;
+                for (const memberWS of party.members) {
+                    partyChat(memberWS, locked ? "Party password updated." : "Party password cleared.");
+                }
+                ws.send(JSON.stringify({ type: "party-password", success: true, locked }));
+                log(`! ${player.name} ${locked ? "set" : "cleared"} the password for "${party.name}"`);
             } else if (data.type === "party-leave") {
                 try {
                     if (!player || !player.partyId) {

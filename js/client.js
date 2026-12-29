@@ -368,7 +368,7 @@ function createParty(lobbyId) {
     });
 }
 
-function joinParty(lobbyId, partyId) {
+function joinParty(lobbyId, partyId, password="") {
     return new Promise((resolve) => {
         if (!socket || socket.readyState !== WebSocket.OPEN) {
             resolve({ success: false });
@@ -386,9 +386,37 @@ function joinParty(lobbyId, partyId) {
         socket.addEventListener("message", listener);
         socket.send(JSON.stringify({
             type: "party-join",
-            lobbyId, partyId
+            lobbyId, partyId, password
         }));
     });
+}
+
+function partyRequest(type, payload={}) {
+    return new Promise((resolve) => {
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
+            resolve({ success: false });
+            return;
+        }
+
+        const listener = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.type === type) {
+                socket.removeEventListener("message", listener);
+                resolve(data);
+            }
+        };
+
+        socket.addEventListener("message", listener);
+        socket.send(JSON.stringify({ type, ...payload }));
+    });
+}
+
+function renameParty(name) {
+    return partyRequest("party-rename", { name });
+}
+
+function setPartyPassword(password) {
+    return partyRequest("party-password", { password });
 }
 
 function leaveParty() {

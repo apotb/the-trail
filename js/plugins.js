@@ -183,7 +183,7 @@ var $plugins =
 {"name":"GALV_StationaryTurn","status":true,"description":"(v.1.3) Change movement so the player turns on the spot if direction is tapped.","parameters":{"Delay":"5"}},
 {"name":"GALV_BasicEventShadows","status":true,"description":"(v.1.2) Display shadows under the player or events on the map.","parameters":{"Shadow Image":"Shadow1","Shadow Offset":"5"}},
 {"name":"GALV_MapTravel","status":true,"description":"(v.1.2) A new scene allowing you to fast travel by selecting locations on a map","parameters":{"Transfer Map Variable":"78","Transfer X Variable":"79","Transfer Y Variable":"80","Confirm Text":"Travel","Cancel Text":"Cancel","Confirm Window Width":"180","Default Location Frames":"3","Frame Speed":"10"}},
-{"name":"GALV_MenuFade","status":true,"description":"Adds a fade in and fade out to the main menu only.","parameters":{"Fade Speed":"10","Dont Fade Scenes":"Scene_Title,Scene_Load,Scene_Name"}},
+{"name":"GALV_MenuFade","status":true,"description":"Adds a fade in and fade out to the main menu only.","parameters":{"Fade Speed":"10","Dont Fade Scenes":"Scene_Title,Scene_Load,Scene_Name,Scene_PartyText"}},
 {"name":"Galv_RandEncounterConditions","status":true,"description":"(v.1.2) Have random encounter troops only appear in certain conditions","parameters":{}},
 {"name":"--------------------","status":false,"description":"------------------------------------------------------------","parameters":{}},
 {"name":"--------------------","status":false,"description":"------------------------------------------------------------","parameters":{}},

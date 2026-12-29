@@ -502,6 +502,8 @@ LobbyMenuOverlay.prototype.createCommandWindow = function() {
     this._commandWindow.setHandler('ready', this.readyCommand.bind(this));
     this._commandWindow.setHandler('unready', this.unreadyCommand.bind(this));
     this._commandWindow.setHandler('start', this.startCommand.bind(this));
+    this._commandWindow.setHandler('name', this.nameCommand.bind(this));
+    this._commandWindow.setHandler('password', this.passwordCommand.bind(this));
     this._commandWindow.setHandler('cancel', this.cancelCommand.bind(this));
     this.addWindow(this._commandWindow);
 };
@@ -681,6 +683,42 @@ LobbyMenuOverlay.prototype.updateMemberReady = function(data) {
     this._commandWindow.refresh();
 };
 
+LobbyMenuOverlay.prototype.currentParty = function() {
+    var parties = this._partyListWindow ? this._partyListWindow._parties : [];
+    return parties.find(p => p.id === $gameTemp._partyId) || null;
+};
+
+LobbyMenuOverlay.prototype.isLeader = function() {
+    return !!($gameTemp._inParty && $gameTemp._partyId && $gameTemp._partyId === API_STEAM.userId());
+};
+
+LobbyMenuOverlay.prototype.nameCommand = function() {
+    if (!this.isLeader()) {
+        SoundManager.playBuzzer();
+        this.activateCommandWindow();
+        return;
+    }
+    var party = this.currentParty();
+    openPartyTextScene({
+        mode: 'name',
+        current: party && party.name ? party.name : '',
+        lobbyId: this._lobbyId
+    });
+};
+
+LobbyMenuOverlay.prototype.passwordCommand = function() {
+    if (!this.isLeader()) {
+        SoundManager.playBuzzer();
+        this.activateCommandWindow();
+        return;
+    }
+    openPartyTextScene({
+        mode: 'password',
+        current: '',
+        lobbyId: this._lobbyId
+    });
+};
+
 LobbyMenuOverlay.prototype.startCommand = async function() {
     const result = await partyStart();
     if (result && result.success) {
@@ -719,16 +757,32 @@ LobbyMenuOverlay.prototype.onPartyJoin = async function() {
     
     var party = this._partyListWindow.currentParty();
     if (party) {
-        const result = await joinParty(this._lobbyId, party.id);
-        if (result && result.success) {
-            $gameTemp._inParty = true;
-            $gameTemp._partyId = result.partyId; // Store party ID
-            if (this.leftLobbyMap()) return;
-            sendPlayer(); // Update server with current player data
-            await this.refreshLobbyMenu();
-        } else {
-            if (this._partyListWindow) this._partyListWindow.activate();
+        if (party.locked) {
+            openPartyTextScene({
+                mode: 'join',
+                current: '',
+                partyId: party.id,
+                lobbyId: this._lobbyId
+            });
+            return;
         }
+        await this.finishJoin(party.id);
+    }
+};
+
+LobbyMenuOverlay.prototype.finishJoin = async function(partyId, password) {
+    const result = await joinParty(this._lobbyId, partyId, password || '');
+    if (result && result.success) {
+        $gameTemp._inParty = true;
+        $gameTemp._partyId = result.partyId; // Store party ID
+        if (this.leftLobbyMap()) return;
+        sendPlayer(); // Update server with current player data
+        await this.refreshLobbyMenu();
+    } else {
+        if (result && result.message) {
+            addChat({ type: "message", message: `[PARTY] ${result.message}`, time: getDate() });
+        }
+        if (this._partyListWindow) this._partyListWindow.activate();
     }
 };
 
@@ -808,7 +862,7 @@ Window_OnlinePartyCommand.prototype.initialize = function() {
 };
 
 Window_OnlinePartyCommand.prototype.windowWidth = function() {
-    return 676;
+    return 880;
 };
 
 Window_OnlinePartyCommand.prototype.standardPadding = function() {
@@ -820,7 +874,7 @@ Window_OnlinePartyCommand.prototype.lineHeight = function() {
 };
 
 Window_OnlinePartyCommand.prototype.maxCols = function() {
-    return 3;
+    return 4;
 };
 
 Window_OnlinePartyCommand.prototype.itemTextAlign = function() {
@@ -835,26 +889,23 @@ Window_OnlinePartyCommand.prototype.makeCommandList = function() {
     var hasParties = this._partyListWindow && this._partyListWindow.maxItems() > 0;
     var inParty = $gameTemp._inParty || false;
     var isReady = $gameTemp._isReady || false;
+    var isLeader = inParty && $gameTemp._partyId === API_STEAM.userId();
     
     // Check if player is the party leader, has enough members, and all are ready
     var canStart = false;
     if (inParty && $gameTemp._partyId && this._partyListWindow) {
         var currentParty = this._partyListWindow._parties.find(p => p.id === $gameTemp._partyId);
         if (currentParty && currentParty.members) {
-            // Check if current player is the party leader (party ID matches player's ID)
-            var isLeader = currentParty.id === API_STEAM.userId();
             var hasEnoughMembers = currentParty.members.length >= 2;
             var allReady = currentParty.members.every(m => m && m.ready);
             canStart = isLeader && hasEnoughMembers && allReady;
         }
     }
     
-    // Row 1
     this.addCommand('Browse Parties', 'browse', hasParties);
     this.addCommand('Create Party', 'create', !inParty);
     this.addCommand('Leave Party', 'leave', inParty);
-    
-    // Row 2
+    this.addCommand('Name Party', 'name', isLeader);
     if (isReady) {
         this.addCommand('Unready', 'unready', inParty);
     } else {
@@ -862,6 +913,7 @@ Window_OnlinePartyCommand.prototype.makeCommandList = function() {
     }
     this.addCommand('Start', 'start', canStart);
     this.addCommand('Refresh', 'refresh');
+    this.addCommand('Set Password', 'password', isLeader);
 };
 
 //=============================================================================
@@ -886,7 +938,7 @@ Window_PartyList.prototype.standardPadding = function() {
 };
 
 Window_PartyList.prototype.lineHeight = function() {
-    return 28;
+    return 32;
 };
 
 Window_PartyList.prototype.setParties = function(parties, skipSelect) {
@@ -902,7 +954,7 @@ Window_PartyList.prototype.maxItems = function() {
 };
 
 Window_PartyList.prototype.itemHeight = function() {
-    return 28;
+    return 32;
 };
 
 Window_PartyList.prototype.drawItem = function(index) {
@@ -912,10 +964,19 @@ Window_PartyList.prototype.drawItem = function(index) {
     var rect = this.itemRectForText(index);
     var partyName = party.name || 'Unknown Party';
     var memberCount = party.members ? party.members.length : 0;
-    var text = partyName + ' (' + memberCount + '/4)' + (party.inRaid ? ' - In Raid' : '');
+    var text = partyName + ' (' + memberCount + '/4)';
+    var x = rect.x;
     
     this.resetTextColor();
-    this.drawText(text, rect.x, rect.y, rect.width);
+    this.drawText(text, x, rect.y, rect.width);
+    x += this.textWidth(text);
+    if (party.locked) {
+        this.drawIcon(1370, x + 2, rect.y);
+        x += Window_Base._iconWidth + 4;
+    }
+    if (party.inRaid) {
+        this.drawText(' - In Raid', x, rect.y, rect.x + rect.width - x);
+    }
 };
 
 Window_PartyList.prototype.currentParty = function() {
@@ -987,6 +1048,8 @@ Window_PartyDetail.prototype.drawPartyDetails = function(party) {
     
     this.resetTextColor();
     this.drawText('Name: ' + (party.name || 'Unknown'), 20, y, this.contentsWidth());
+    y += lineHeight;
+    this.drawText('Password: ' + (party.locked ? 'Required' : 'None'), 20, y, this.contentsWidth());
     y += lineHeight;
     
     if (party.createdAt) {
@@ -1233,6 +1296,265 @@ if (typeof Scene_Battle !== 'undefined' && Scene_Battle.prototype.createHud) {
         _Online_Scene_Battle_createHud.call(this);
     };
 }
+
+//=============================================================================
+// Party name / password input
+//=============================================================================
+
+const PARTY_TEXT_MAX = 32;
+
+function openPartyTextScene(config) {
+    $gameTemp._partyText = config;
+    $gameTemp._openLobbyMenu = true;
+    closeLobbyMenu();
+    SceneManager.push(Scene_PartyText);
+    SceneManager.prepareNextScene(config);
+}
+
+function Scene_PartyText() {
+    this.initialize.apply(this, arguments);
+}
+
+window.Scene_PartyText = Scene_PartyText;
+Scene_PartyText.prototype = Object.create(Scene_Name.prototype);
+Scene_PartyText.prototype.constructor = Scene_PartyText;
+
+Scene_PartyText.prototype.initialize = function() {
+    Scene_Name.prototype.initialize.call(this);
+    this._busy = false;
+};
+
+Scene_PartyText.prototype.prepare = function(config) {
+    this._config = config || $gameTemp._partyText || { mode: 'name', current: '' };
+    this._maxLength = PARTY_TEXT_MAX;
+};
+
+Scene_PartyText.prototype.create = function() {
+    Scene_MenuBase.prototype.create.call(this);
+    this.createEditWindow();
+    this.createInputWindow();
+};
+
+Scene_PartyText.prototype.createEditWindow = function() {
+    this._editWindow = new Window_PartyNameEdit(this._config, this._maxLength);
+    this.addWindow(this._editWindow);
+};
+
+Scene_PartyText.prototype.createInputWindow = function() {
+    this._inputWindow = new Window_PartyNameInput(this._editWindow, this._config.mode);
+    this._inputWindow.setHandler('ok', this.onInputOk.bind(this));
+    this._inputWindow.setHandler('cancel', this.onInputCancel.bind(this));
+    this.addWindow(this._inputWindow);
+};
+
+Scene_PartyText.prototype.onInputOk = async function() {
+    if (this._busy) return;
+    this._busy = true;
+    this._inputWindow.deactivate();
+    Input.clear();
+    const value = this._editWindow.name().trim();
+    const config = this._config;
+    if (config.mode === 'name') {
+        const result = await renameParty(value);
+        if (!result || !result.success) {
+            SoundManager.playBuzzer();
+            if (result && result.message) addChat({ type: 'message', message: '[PARTY] ' + result.message, time: getDate() });
+            this._busy = false;
+            this._inputWindow.activate();
+            return;
+        }
+    } else if (config.mode === 'password') {
+        const result = await setPartyPassword(value);
+        if (!result || !result.success) {
+            SoundManager.playBuzzer();
+            if (result && result.message) addChat({ type: 'message', message: '[PARTY] ' + result.message, time: getDate() });
+            this._busy = false;
+            this._inputWindow.activate();
+            return;
+        }
+    } else if (config.mode === 'join') {
+        $gameTemp._pendingPartyJoin = { lobbyId: config.lobbyId, partyId: config.partyId, password: value };
+    }
+    this.popScene();
+};
+
+Scene_PartyText.prototype.onInputCancel = function() {
+    if (this._busy) return;
+    this._busy = true;
+    Input.clear();
+    this.popScene();
+};
+
+function Window_PartyNameEdit() {
+    this.initialize.apply(this, arguments);
+}
+
+Window_PartyNameEdit.prototype = Object.create(Window_Base.prototype);
+Window_PartyNameEdit.prototype.constructor = Window_PartyNameEdit;
+
+Window_PartyNameEdit.prototype.initialize = function(config, maxLength) {
+    var width = this.windowWidth();
+    var height = this.windowHeight();
+    var x = (Graphics.boxWidth - width) / 2;
+    var y = (Graphics.boxHeight - (height + this.fittingHeight(9) + 8)) / 2;
+    Window_Base.prototype.initialize.call(this, x, y, width, height);
+    this._config = config || {};
+    this._name = String(this._config.current || '').slice(0, maxLength);
+    this._index = this._name.length;
+    this._maxLength = maxLength;
+    this._defaultName = this._name;
+    this.deactivate();
+    this.refresh();
+};
+
+Window_PartyNameEdit.prototype.windowWidth = function() {
+    return PARTY_TEXT_MAX * 22.5;
+};
+
+Window_PartyNameEdit.prototype.windowHeight = function() {
+    return this.fittingHeight(4);
+};
+
+Window_PartyNameEdit.prototype.name = function() {
+    return this._name;
+};
+
+Window_PartyNameEdit.prototype.restoreDefault = function() {
+    this._name = this._defaultName;
+    this._index = this._name.length;
+    this.refresh();
+    return this._name.length > 0;
+};
+
+Window_PartyNameEdit.prototype.add = function(ch) {
+    if (this._index < this._maxLength) {
+        this._name += ch;
+        this._index++;
+        this.refresh();
+        return true;
+    }
+    return false;
+};
+
+Window_PartyNameEdit.prototype.back = function() {
+    if (this._index > 0) {
+        this._index--;
+        this._name = this._name.slice(0, this._index);
+        this.refresh();
+        return true;
+    }
+    return false;
+};
+
+Window_PartyNameEdit.prototype.charWidth = function() {
+    var text = $gameSystem.isJapanese() ? '\uff21' : 'A';
+    return this.textWidth(text);
+};
+
+Window_PartyNameEdit.prototype.left = function() {
+    var nameWidth = (this._maxLength + 1) * this.charWidth();
+    return Math.min((this.contentsWidth() - nameWidth) / 2, this.contentsWidth() - nameWidth);
+};
+
+Window_PartyNameEdit.prototype.itemRect = function(index) {
+    return {
+        x: this.left() + index * this.charWidth(),
+        y: this.lineHeight() * 2.5,
+        width: this.charWidth(),
+        height: this.lineHeight()
+    };
+};
+
+Window_PartyNameEdit.prototype.underlineRect = function(index) {
+    var rect = this.itemRect(index);
+    rect.x++;
+    rect.y += rect.height - 4;
+    rect.width -= 2;
+    rect.height = 2;
+    return rect;
+};
+
+Window_PartyNameEdit.prototype.drawUnderline = function(index) {
+    var rect = this.underlineRect(index);
+    this.contents.paintOpacity = 48;
+    this.contents.fillRect(rect.x, rect.y, rect.width, rect.height, this.normalColor());
+    this.contents.paintOpacity = 255;
+};
+
+Window_PartyNameEdit.prototype.drawChar = function(index) {
+    var rect = this.itemRect(index);
+    this.resetTextColor();
+    this.drawText(this._name[index] || '', rect.x, rect.y, rect.width, 'center');
+};
+
+Window_PartyNameEdit.prototype.headerText = function() {
+    if (this._config.mode === 'password') return 'Set Party Password';
+    if (this._config.mode === 'join') return 'Enter Party Password';
+    return this._config.current || 'Party Name';
+};
+
+Window_PartyNameEdit.prototype.helpText = function() {
+    if (this._config.mode === 'password') return 'Leave blank to clear the password.';
+    if (this._config.mode === 'join') return '...is required to join...';
+    return '...will be renamed to...';
+};
+
+Window_PartyNameEdit.prototype.refresh = function() {
+    this.contents.clear();
+    var lh = this.lineHeight();
+    this.drawText(this.headerText(), 0, lh * 0.5, this.contents.width, 'center');
+    this.drawText(this.helpText(), 0, lh * 1.5, this.contents.width, 'center');
+    for (var i = 0; i < this._maxLength; i++) this.drawUnderline(i);
+    for (var j = 0; j < this._name.length; j++) this.drawChar(j);
+    var rect = this.itemRect(this._index);
+    this.setCursorRect(rect.x, rect.y, rect.width, rect.height);
+};
+
+function Window_PartyNameInput() {
+    this.initialize.apply(this, arguments);
+}
+
+Window_PartyNameInput.prototype = Object.create(Window_NameInput.prototype);
+Window_PartyNameInput.prototype.constructor = Window_PartyNameInput;
+
+Window_PartyNameInput.prototype.initialize = function(editWindow, mode) {
+    this._modeName = mode;
+    Window_NameInput.prototype.initialize.call(this, editWindow);
+};
+
+Window_PartyNameInput.prototype.onNameOk = function() {
+    Input.clear();
+    if (this._editWindow.name() === '') {
+        if (this._modeName === 'password') {
+            SoundManager.playOk();
+            this.deactivate();
+            this.callOkHandler();
+        } else if (this._modeName === 'join') {
+            SoundManager.playCancel();
+            this.deactivate();
+            this.callCancelHandler();
+        } else if (this._editWindow.restoreDefault()) {
+            SoundManager.playOk();
+        } else {
+            SoundManager.playBuzzer();
+        }
+    } else {
+        this._editWindow._name = this._editWindow._name.trim();
+        SoundManager.playOk();
+        this.deactivate();
+        this.callOkHandler();
+    }
+};
+
+___Scene_Map__prototype__update_partyJoin___ = Scene_Map.prototype.update;
+Scene_Map.prototype.update = function() {
+    ___Scene_Map__prototype__update_partyJoin___.call(this);
+    if ($gameTemp._pendingPartyJoin && _lobbyMenu && !SceneManager.isSceneChanging() && this.isActive()) {
+        const pending = $gameTemp._pendingPartyJoin;
+        $gameTemp._pendingPartyJoin = null;
+        _lobbyMenu.finishJoin(pending.partyId, pending.password);
+    }
+};
 
 //=============================================================================
 // End
