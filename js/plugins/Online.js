@@ -494,6 +494,7 @@ LobbyMenuOverlay.prototype.open = function() {
     this.createCommandWindow();
     this.createPartyListWindow();
     this.createPartyDetailWindow();
+    this.layoutPartyWindows();
     this._commandWindow.setPartyListWindow(this._partyListWindow);
     this._commandWindow.activate();
     this.loadLobbyData(this._lobbyId);
@@ -537,25 +538,16 @@ LobbyMenuOverlay.prototype.createCommandWindow = function() {
     this.addWindow(this._commandWindow);
 };
 
-LobbyMenuOverlay.prototype.centerGapWidth = function() {
-    var topWindowBottom = this._commandWindow.y + this._commandWindow.height;
-    var playerY = $gamePlayer ? $gamePlayer.screenY() : Math.floor(Graphics.boxHeight / 2);
-    var gap = Math.round(playerY - topWindowBottom);
-    var maxGap = Graphics.boxWidth - 300 - 360 - 48;
-    return Math.max(48, Math.min(gap, maxGap));
-};
-
-LobbyMenuOverlay.prototype.centerGapX = function() {
-    var playerX = $gamePlayer ? $gamePlayer.screenX() : Math.floor(Graphics.boxWidth / 2);
-    var gapX = Math.round(playerX - this.centerGapWidth() / 2);
-    var minX = 300 + 24;
-    var maxX = Graphics.boxWidth - 360 - 24 - this.centerGapWidth();
-    return Math.max(minX, Math.min(gapX, maxX));
+LobbyMenuOverlay.prototype.layoutPartyWindows = function() {
+    if (!this._commandWindow || !this._partyListWindow || !this._partyDetailWindow) return;
+    var commandRight = this._commandWindow.x + this._commandWindow.width;
+    this._partyListWindow.x = this._commandWindow.x;
+    this._partyDetailWindow.x = commandRight - this._partyDetailWindow.width;
 };
 
 LobbyMenuOverlay.prototype.createPartyListWindow = function() {
     var wy = this._commandWindow.y + this._commandWindow.height + 16;
-    this._partyListWindow = new Window_PartyList(this.centerGapX() - 300, wy, 300, 248);
+    this._partyListWindow = new Window_PartyList(0, wy, 360, 248);
     this._partyListWindow.setHandler('ok', this.onPartyJoin.bind(this));
     this._partyListWindow.setHandler('cancel', this.onPartyListCancel.bind(this));
     this.addWindow(this._partyListWindow);
@@ -563,14 +555,14 @@ LobbyMenuOverlay.prototype.createPartyListWindow = function() {
 
 LobbyMenuOverlay.prototype.createPartyDetailWindow = function() {
     var wy = this._commandWindow.y + this._commandWindow.height + 16;
-    var wx = this.centerGapX() + this.centerGapWidth();
-    this._partyDetailWindow = new Window_PartyDetail(wx, wy, 360, 248);
+    this._partyDetailWindow = new Window_PartyDetail(0, wy, 360, 248);
     this._partyDetailWindow.setPartyListWindow(this._partyListWindow);
     this.addWindow(this._partyDetailWindow);
 };
 
 LobbyMenuOverlay.prototype.update = function() {
     if (_lobbyCancelLock > 0) _lobbyCancelLock--;
+    this.layoutPartyWindows();
     if (this._partyDetailWindow) {
         this._partyDetailWindow.refresh();
     }
