@@ -72,7 +72,7 @@ def get_build_description():
             version_data = json.load(f)
             version_id = version_data.get("id", "Unnamed Build")
     except Exception as e:
-        print(f"⚠ Failed to read Version.json: {e}")
+        print(f"Warning: Failed to read Version.json: {e}")
         version_id = "Unnamed Build"
 
     git_info = get_git_info()
@@ -133,12 +133,12 @@ def write_files(env):
         path = os.path.join(OUT_DIR, f'depot_build_{depot["id"]}.vdf')
         with open(path, "w", encoding="utf-8") as f:
             f.write(generate_depot_vdf(depot))
-        print(f"✔ Wrote {path}")
+        print(f"Wrote {path}")
 
     app_path = os.path.join(OUT_DIR, f'app_build_{APP_ID}.vdf')
     with open(app_path, "w", encoding="utf-8") as f:
         f.write(generate_app_build_vdf(platform_keys))
-    print(f"✔ Wrote {app_path}")
+    print(f"Wrote {app_path}")
     return app_path
 
 
@@ -214,7 +214,7 @@ if __name__ == "__main__":
         if result.returncode != 0:
             sys.exit(result.returncode)
     else:
-        print("\n➡ Run this command to upload build:\n")
+        print("\nRun this command to upload build:\n")
         steam_home = os.path.join(OUT_DIR, ".steam")
         printable = " ".join([cmd[0], *redact_login_args(cmd[1:-3]), *cmd[-3:]])
         if platform.system() == "Windows":
