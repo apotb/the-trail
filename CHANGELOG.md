@@ -5,6 +5,8 @@ INTRO
 - Added online functionality.
   - Play on the official server, or host your own if you just want to play with friends.
   - Create guilds and work together to achieve the highest Renown in the land.
+    - Use /guild or the Guilds button in the Online menu to create, join, or manage a guild.
+    - Compare your guild against others on the guild leaderboard.
   - Join together to take down powerful raid bosses in the game's first-ever multiplayer battles!
   - Chat with other players, and switch to a private party or guild chat if you'd like.
 - Added Baron Smirnoff EX, a raid-exclusive encounter fought at the Northern Desert Garrison.

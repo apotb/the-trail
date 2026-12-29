@@ -7,14 +7,20 @@ const BATTLE_CHAT_LIMIT = 5;
 const CHAT_TIME = 15 * 1000;
 const CHAT_COMMANDS = [
     { command: "/help", description: "Display all usable commands" },
-    { command: "/gc", description: "Switch to global chat" },
-    { command: "/pc", description: "Switch to party chat" }
+    { command: "/guild", description: "Open guild menu" },
+    { command: "/gc", description: "Toggle guild chat" },
+    { command: "/pc", description: "Toggle party chat" }
 ];
 const GLOBAL_CHAT_COLOR = "#c8c8c8";
 const PARTY_CHAT_COLOR = "#6eb6ff";
+const GUILD_CHAT_COLOR = "#6bcf7a";
 const SYSTEM_CHAT_COLOR = "#ffffff";
 
 let chatChannel = "global";
+let guildState = { guild: null, invites: [] };
+let guildTags = {};
+let guildRequestId = 0;
+const guildRequests = new Map();
 
 function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com", port="8080") {
     if (socket && socket.readyState === WebSocket.OPEN) return; // prevent duplicates
@@ -41,6 +47,11 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
                 return;
             }
 
+            if (typeof data.type === "string" && data.type.startsWith("guild-")) {
+                handleGuildMessage(data);
+                return;
+            }
+
             // Player data
 
             if (data.type === "player") {
@@ -63,6 +74,7 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
                     if (player.hasStepAnime() !== data.stepAnime) player.setStepAnime(data.stepAnime);
                     player._shadow = data.shadow;
                     player.refresh();
+                    player._guildTag = data.guildTag || null;
                     setOtherPlayerName(player, data.name);
                     $gameTemp._players[data.id] = player;
                 }
@@ -139,6 +151,7 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
         console.warn("🔌 Disconnected.");
         if (typeof RaidBattle !== "undefined") RaidBattle.onDisconnected();
         chatChannel = "global";
+        resetGuildState();
         addChat({
             text: "Disconnected",
             time: getDate()
@@ -160,7 +173,8 @@ function setOtherPlayerName(player, name) {
     if (!spriteset || !spriteset._characterSprites) return;
     for (const sprite of spriteset._characterSprites) {
         if (sprite && !sprite._isReflectionSprite && sprite._character === player && sprite._miniLabel) {
-            sprite._miniLabel.setText(name);
+            if (sprite._miniLabel._text === name) sprite._miniLabel.refresh();
+            else sprite._miniLabel.setText(name);
         }
     }
 }
@@ -199,9 +213,24 @@ function isInParty() {
     return !!($gameTemp && $gameTemp._inParty && $gameTemp._partyId);
 }
 
+function isInGuild() {
+    return !!guildState.guild;
+}
+
 function getChatChannel() {
     if (chatChannel === "party" && !isInParty()) chatChannel = "global";
+    if (chatChannel === "guild" && !isInGuild()) chatChannel = "global";
     return chatChannel;
+}
+
+function toggleChatChannel(channel, allowed) {
+    if (!allowed) {
+        getChatChannel();
+        addSystemChat(`You must be in a ${channel} to use ${channel} chat.`);
+        return;
+    }
+    chatChannel = getChatChannel() === channel ? "global" : channel;
+    addSystemChat(`Switched to ${chatChannel} chat.`, chatChannel);
 }
 
 function handleChatCommand(message) {
@@ -215,18 +244,18 @@ function handleChatCommand(message) {
         }
         return true;
     }
+    if (command === "/guild") {
+        if (typeof openGuildMenu !== "function" || !openGuildMenu()) {
+            addSystemChat("You cannot open the guild menu right now.");
+        }
+        return true;
+    }
     if (command === "/gc") {
-        chatChannel = "global";
-        addSystemChat("Switched to global chat.", "global");
+        toggleChatChannel("guild", isInGuild());
         return true;
     }
     if (command === "/pc") {
-        if (!isInParty()) {
-            addSystemChat("You must be in a party to use party chat.");
-            return true;
-        }
-        chatChannel = "party";
-        addSystemChat("Switched to party chat.", "party");
+        toggleChatChannel("party", isInParty());
         return true;
     }
 
@@ -243,6 +272,12 @@ async function sendChat(message) {
         return;
     }
 
+    if (chatChannel === "guild" && !isInGuild()) {
+        chatChannel = "global";
+        addSystemChat("You must be in a guild to use guild chat.");
+        return;
+    }
+
     const channel = getChatChannel();
 
     const chat = {
@@ -253,6 +288,8 @@ async function sendChat(message) {
         message,
         time: getDate()
     }
+    const ownTag = guildState.guild && guildState.guild.tag;
+    if (ownTag && !guildState.guild.members.some(m => m.id === String(chat.id) && m.hideTag)) chat.guildTag = ownTag;
     addChat(chat);
     if (!(socket && socket.readyState === WebSocket.OPEN)) return;
     await syncTimeWithServer();
@@ -271,8 +308,16 @@ async function sendMessage(message) {
     if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(chat));
 }
 
+function formatGuildTag(tag, text) {
+    const brackets = tag && typeof tag.brackets === "string" && tag.brackets.length === 2 ? tag.brackets : "[]";
+    return `${brackets[0]}${text != null ? text : tag.text}${brackets[1]}`;
+}
+
 function addChat(chat) {
-    if (chat.type === "chat") chat.text = `${chat.name}: ${chat.message}`;
+    if (chat.type === "chat") {
+        const tag = chat.guildTag && chat.guildTag.text ? ` ${formatGuildTag(chat.guildTag)}` : "";
+        chat.text = `${chat.name}${tag}: ${chat.message}`;
+    }
 
     if (chat.type === "message") chat.text = `${chat.message}`
 
@@ -307,8 +352,60 @@ function getChatLineColor(index) {
     const entry = getVisibleChat()[index];
     if (!entry) return null;
     if (entry.channel === "party") return PARTY_CHAT_COLOR;
+    if (entry.channel === "guild") return GUILD_CHAT_COLOR;
     if (entry.channel === "global" || entry.type === "chat") return GLOBAL_CHAT_COLOR;
     return SYSTEM_CHAT_COLOR;
+}
+
+function getChatLineSegments(index) {
+    const entry = getVisibleChat()[index];
+    if (!entry || entry.type !== "chat" || !entry.guildTag || !entry.guildTag.text) return null;
+    const color = getChatLineColor(index);
+    return [
+        { text: `${entry.name} `, color },
+        { text: formatGuildTag(entry.guildTag), color: entry.guildTag.color || GLOBAL_CHAT_COLOR },
+        { text: `: ${entry.message}`, color }
+    ];
+}
+
+function drawTextSegments(bitmap, segments, x, y, maxWidth, lineHeight, align) {
+    const context = bitmap._context;
+    const alpha = context.globalAlpha;
+    const originalColor = bitmap.textColor;
+    const originalOutline = bitmap.outlineColor;
+    maxWidth = maxWidth || 0xffffffff;
+    const ty = y + lineHeight - (lineHeight - bitmap.fontSize * 0.7) / 2;
+    context.save();
+    context.font = bitmap._makeFontNameText();
+    context.textAlign = "left";
+    context.textBaseline = "alphabetic";
+    const widths = segments.map(s => context.measureText(s.text).width);
+    const total = widths.reduce((a, b) => a + b, 0);
+    const scale = total > maxWidth ? maxWidth / total : 1;
+    const drawn = total * scale;
+    let start = x;
+    if (align === "center") start += (maxWidth - drawn) / 2;
+    if (align === "right") start += maxWidth - drawn;
+    context.translate(Math.floor(start), 0);
+    context.scale(scale, 1);
+    let offset = 0;
+    context.globalAlpha = 1;
+    segments.forEach((s, i) => {
+        bitmap.outlineColor = s.color === "#000000" ? "rgba(255, 255, 255, 0.6)" : originalOutline;
+        bitmap._drawTextOutline(s.text, Math.floor(offset), ty);
+        offset += widths[i];
+    });
+    offset = 0;
+    context.globalAlpha = alpha;
+    segments.forEach((s, i) => {
+        bitmap.textColor = s.color;
+        bitmap._drawTextBody(s.text, Math.floor(offset), ty);
+        offset += widths[i];
+    });
+    context.restore();
+    bitmap.textColor = originalColor;
+    bitmap.outlineColor = originalOutline;
+    bitmap._setDirty();
 }
 
 function getChatInputColor() {
@@ -616,6 +713,108 @@ function partyStart() {
             type: "party-start",
         }));
     });
+}
+
+// Guilds
+
+function handleGuildMessage(data) {
+    if (data.type === "guild-overhead") {
+        const player = $gameTemp._players && $gameTemp._players[data.id];
+        if (player) {
+            player._guildTag = data.tag || null;
+            setOtherPlayerName(player, player._onlineName);
+        }
+        return;
+    }
+    if (data.type === "guild-update") {
+        guildState = { guild: data.guild || null, invites: data.invites || [] };
+        getChatChannel();
+        if (typeof onGuildStateChanged === "function") onGuildStateChanged();
+        return;
+    }
+    const finish = guildRequests.get(data.requestId);
+    if (finish) finish(data);
+}
+
+function resetGuildState() {
+    guildState = { guild: null, invites: [] };
+    for (const finish of Array.from(guildRequests.values())) {
+        finish({ success: false, message: "Disconnected from the server." });
+    }
+    if (typeof onGuildStateChanged === "function") onGuildStateChanged();
+}
+
+function guildRequest(type, payload={}) {
+    return new Promise((resolve) => {
+        if (!socket || socket.readyState !== WebSocket.OPEN) {
+            resolve({ success: false, message: "You are not connected to a server." });
+            return;
+        }
+        const requestId = ++guildRequestId;
+        const timeout = setTimeout(() => finish({ success: false, message: "The server did not respond." }), 5000);
+        const finish = (data) => {
+            clearTimeout(timeout);
+            guildRequests.delete(requestId);
+            resolve(data);
+        };
+        guildRequests.set(requestId, finish);
+        socket.send(JSON.stringify({ ...payload, type, requestId }));
+    });
+}
+
+function sendGuildRenown(amount) {
+    if (!(amount > 0) || !isInGuild()) return;
+    if (!socket || socket.readyState !== WebSocket.OPEN) return;
+    socket.send(JSON.stringify({ type: "guild-renown", amount }));
+}
+
+async function fetchGuildTags(ids) {
+    ids = Array.from(new Set((ids || []).filter(id => id != null).map(String)));
+    if (ids.length === 0) return guildTags;
+    let result = null;
+    if (socket && socket.readyState === WebSocket.OPEN) {
+        result = await guildRequest("guild-tags", { ids });
+    } else {
+        // A lookup-only connection that never registers a player.
+        result = await new Promise((resolve) => {
+            let lookup = null;
+            let done = false;
+            const finish = (data) => {
+                if (done) return;
+                done = true;
+                clearTimeout(timeout);
+                try { if (lookup) lookup.close(); } catch (e) {}
+                resolve(data);
+            };
+            const timeout = setTimeout(() => finish(null), 5000);
+            try {
+                lookup = new WebSocket("ws://the-trail.apotb.com:8080");
+            } catch (e) {
+                finish(null);
+                return;
+            }
+            lookup.onopen = () => lookup.send(JSON.stringify({ type: "guild-tags", ids }));
+            lookup.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.type === "guild-tags") finish(data);
+                } catch (e) {
+                    finish(null);
+                }
+            };
+            lookup.onerror = () => finish(null);
+            lookup.onclose = () => finish(null);
+        });
+    }
+    if (result && result.success) {
+        for (const id of ids) delete guildTags[id];
+        Object.assign(guildTags, result.tags || {});
+    }
+    return guildTags;
+}
+
+function guildTagFor(id) {
+    return id == null ? null : guildTags[String(id)] || null;
 }
 
 // Raids

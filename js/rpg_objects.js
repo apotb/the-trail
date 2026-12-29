@@ -5911,6 +5911,7 @@ Game_Party.prototype.partyStat = function(abilityId, actorId) {
         if ($gameParty.hasItem($dataItems[330])) stat += 0.01; // Mafia Ties
         if ($gameParty.hasItem($dataItems[331])) stat += 0.01; // Institutionalized
         if ($gameParty.hasItem($dataItems[332])) stat += 0.01; // Potato Lord
+        if (typeof guildState !== 'undefined' && guildState.guild) stat += (guildState.guild.bitRate || 0) / 100; // Guild Renown
     }
     this.battleMembers().filter(a => a.actorId() != actorId).forEach(a => stat *= a.partyStat(abilityId));
     return stat;

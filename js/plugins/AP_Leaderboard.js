@@ -198,6 +198,20 @@ Scene_Leaderboard.prototype.create = function() {
     Scene_MenuBase.prototype.create.call(this);
     this.createWindows();
     if (!$gameTemp._inGame) this.startFadeIn(this.fadeSpeed(), false);
+    this.loadGuildTags();
+};
+
+Scene_Leaderboard.prototype.loadGuildTags = async function() {
+    if (typeof fetchGuildTags !== "function") return;
+    var lbWindow = this._leaderboardWindow;
+    var ids = [];
+    lbWindow.leaderboards().forEach(function(lb) {
+        API_LEADERBOARD.getLeaderboard(lb[0]).slice(0, Math.ceil(lbWindow.maxRows())).forEach(function(entry) {
+            if (entry) ids.push(entry[0]);
+        });
+    });
+    await fetchGuildTags(ids);
+    if (SceneManager._scene === this) lbWindow.refresh();
 };
 
 Scene_Leaderboard.prototype.createWindows = function() {
@@ -227,6 +241,7 @@ Scene_Leaderboard.prototype.refreshCommand = async function() {
         "pan": 0
     });
     this._leaderboardWindow.refresh();
+    this.loadGuildTags();
     this._loginWindow.activate();
 };
 
@@ -347,7 +362,21 @@ Window_Leaderboard.prototype.drawItem = function(index) {
     }
     this.changePaintOpacity(this.isCommandEnabled(index));
     var entry = this._list[index].ext;
-    if (API_STEAM.loggedIn() && entry && entry[0] == API_STEAM.userId()) {
+    var guildTag = entry && typeof guildTagFor === "function" ? guildTagFor(entry[0]) : null;
+    if (guildTag && guildTag.text) {
+        var tagPrefix = "#" + (index % this.maxRows()) + " ";
+        var tagName = String(entry[1]);
+        var tagSuffix = this.commandName(index).slice(tagPrefix.length + tagName.length);
+        var baseColor = this.contents.textColor;
+        var isSelf = API_STEAM.loggedIn() && entry[0] == API_STEAM.userId();
+        drawTextSegments(this.contents, [
+            { text: tagPrefix, color: baseColor },
+            { text: tagName, color: isSelf ? this.textColor(1) : baseColor },
+            { text: " ", color: baseColor },
+            { text: formatGuildTag(guildTag), color: guildTag.color },
+            { text: tagSuffix, color: baseColor }
+        ], rect.x, rect.y, rect.width, this.lineHeight(), align);
+    } else if (API_STEAM.loggedIn() && entry && entry[0] == API_STEAM.userId()) {
         var text = this.commandName(index);
         var prefix = "#" + (index % this.maxRows()) + " ";
         var name = entry[1];
