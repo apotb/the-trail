@@ -41,8 +41,8 @@ API_STEAM.userId = function() {
 
 API_LEADERBOARD = new Object();
 
-API_LEADERBOARD._url = `https://script.google.com/macros/s/AKfycbxYCy8EA_cRaI62Ijd2-RIWLsGzhrvsOpc_zwJG2YMW2haf7OPfk8mnunYK2d7IZqk/exec`;
 API_LEADERBOARD._dataVariable = 83;
+API_LEADERBOARD._interval = 5 * 60 * 1000;
 
 API_LEADERBOARD.leaderboards = function() {
     return [
@@ -55,44 +55,19 @@ API_LEADERBOARD.leaderboards = function() {
     ];
 };
 
-API_LEADERBOARD.fetchLeaderboard = async function(leaderboard) {
-    const url = this._url + "?leaderboard=" + leaderboard;
-    return fetch(url, {
-        method: 'GET'
-    })
-    .then(response => response.json())
-    .then(data => {
-        this.setLeaderboard(leaderboard, data);
-    })
-    .catch(error => {
-        if ($gameTemp.isPlaytest()) alert("Error fetching data: " + error);
-        throw error;
-    });
-};
-
-API_LEADERBOARD.addToLeaderboard = async function(leaderboard, value) {
-    return fetch(this._url, {
-        method: "POST",
-        body: JSON.stringify([leaderboard, API_STEAM.userId(), API_STEAM.username(), value])
-    })
-    .catch(error => {
-        if ($gameTemp.isPlaytest()) alert("Error adding data: " + error);
-        throw error;
-    });
-};
-
 API_LEADERBOARD.getLeaderboard = function(leaderboard) {
-    return this.getData()[leaderboard] ? this.getData()[leaderboard].sort((a, b) => b[2] - a[2]) : [];
+    const entries = this.getData()[leaderboard];
+    return Array.isArray(entries) ? entries.sort((a, b) => b[2] - a[2]) : [];
 };
 
 API_LEADERBOARD.setLeaderboard = function(leaderboard, data) {
-    tempData = this.getData();
-    tempData[leaderboard] = data;
-    this.setData(tempData);
+    var stored = this.getData();
+    stored[leaderboard] = data;
+    this.setData(stored);
 };
 
 API_LEADERBOARD.getData = function() {
-    data = $gameVariables.value(this._dataVariable);
+    var data = $gameVariables.value(this._dataVariable);
     return data != 0 ? data : {};
 };
 
@@ -100,29 +75,50 @@ API_LEADERBOARD.setData = function(data) {
     $gameVariables.setValue(this._dataVariable, data);
 };
 
-API_LEADERBOARD.push = function() {
-    const promises = this.leaderboards().map(l => this.addToLeaderboard(l[0], l[1]));
-    return Promise.all(promises);
+API_LEADERBOARD.canSubmit = function() {
+    return $gameTemp._inGame && isOnline() && (API_STEAM.loggedIn() || online.dev) && !skipsOnlineRecords();
 };
 
-API_LEADERBOARD.pull = function() {
-    const promises = this.leaderboards().map(l => this.fetchLeaderboard(l[0]));
-    return Promise.all(promises);
-};
-
-API_LEADERBOARD.refresh = function() {
-    return new Promise(async (resolve, reject) => {
-        try {
-            if (API_STEAM.loggedIn() && $gameTemp._inGame) {
-                await API_LEADERBOARD.push();
-            }
-            await API_LEADERBOARD.pull();
-            resolve();
-        } catch (error) {
-            reject(error);
+API_LEADERBOARD.push = async function() {
+    if (!this.canSubmit()) return false;
+    const scores = {};
+    for (const [name, value] of this.leaderboards()) {
+        if (typeof value === "number" && Number.isFinite(value) && value >= 0) scores[name] = value;
+    }
+    const stored = this.getData();
+    for (const name of Object.keys(scores)) {
+        if (!Array.isArray(stored[name])) continue;
+        for (const entry of stored[name]) {
+            if (entry[0] == onlineId() && scores[name] > entry[2]) entry[2] = scores[name];
         }
-    });
+    }
+    this.setData(stored);
+    const result = await serverRequest("leaderboard-submit", { scores });
+    return !!result.success;
 };
+
+API_LEADERBOARD.pull = async function() {
+    const game = $gameVariables;
+    const result = isOnline() ? await serverRequest("leaderboard-get") : await lookupRequest("leaderboard-get");
+    if (!result.success || !result.boards || typeof result.boards !== "object") throw new Error(result.message || "Could not load leaderboards.");
+    if (game !== $gameVariables) return;
+    const stored = {};
+    for (const [name] of this.leaderboards()) {
+        const entries = Array.isArray(result.boards[name]) ? result.boards[name] : [];
+        stored[name] = entries.filter(e => Array.isArray(e) && Number.isFinite(e[2])).map(e => [String(e[0]), cleanName(e[1]) || "Player", e[2]]);
+    }
+    this.setData(stored);
+    setGuildTags(result.tags);
+};
+
+API_LEADERBOARD.refresh = async function() {
+    await this.push();
+    await this.pull();
+};
+
+setInterval(function() {
+    if (typeof $gameTemp !== "undefined" && $gameTemp && API_LEADERBOARD.canSubmit()) API_LEADERBOARD.push();
+}, API_LEADERBOARD._interval);
 
 //=============================================================================
 // Scene_Title
@@ -132,7 +128,9 @@ Scene_Title_prototype_start = Scene_Title.prototype.start;
 Scene_Title.prototype.start = function() {
     Scene_Title_prototype_start.call(this);
     if (!AP.Leaderboard.InitialAPIPull) {
-        API_LEADERBOARD.pull();
+        API_LEADERBOARD.pull().catch(function() {
+            AP.Leaderboard.InitialAPIPull = false;
+        });
         AP.Leaderboard.InitialAPIPull = true;
     }
 };
@@ -156,19 +154,7 @@ Scene_Title.prototype.commandLeaderboard = function() {
 Scene_File_prototype_onSaveSuccess = Scene_File.prototype.onSaveSuccess;
 Scene_File.prototype.onSaveSuccess = function() {
     Scene_File_prototype_onSaveSuccess.call(this);
-    if (API_STEAM.loggedIn()) {
-        API_LEADERBOARD.push();
-        // Update local leaderboard
-        lbData = API_LEADERBOARD.getData();
-        API_LEADERBOARD.leaderboards().forEach(lb => {
-            const name = lb[0];
-            const value = lb[1];
-            lbData[name]?.forEach(entry => {
-                if (entry[0] == API_STEAM.userId() && value > entry[2]) entry[2] = value;
-            });
-        });
-        API_LEADERBOARD.setData(lbData);
-    }
+    API_LEADERBOARD.push();
 };
 
 //=============================================================================
@@ -198,20 +184,9 @@ Scene_Leaderboard.prototype.create = function() {
     Scene_MenuBase.prototype.create.call(this);
     this.createWindows();
     if (!$gameTemp._inGame) this.startFadeIn(this.fadeSpeed(), false);
-    this.loadGuildTags();
-};
-
-Scene_Leaderboard.prototype.loadGuildTags = async function() {
-    if (typeof fetchGuildTags !== "function") return;
-    var lbWindow = this._leaderboardWindow;
-    var ids = [];
-    lbWindow.leaderboards().forEach(function(lb) {
-        API_LEADERBOARD.getLeaderboard(lb[0]).slice(0, Math.ceil(lbWindow.maxRows())).forEach(function(entry) {
-            if (entry) ids.push(entry[0]);
-        });
-    });
-    await fetchGuildTags(ids);
-    if (SceneManager._scene === this) lbWindow.refresh();
+    API_LEADERBOARD.refresh().then(() => {
+        if (SceneManager._scene === this) this._leaderboardWindow.refresh();
+    }, () => {});
 };
 
 Scene_Leaderboard.prototype.createWindows = function() {
@@ -233,15 +208,18 @@ Scene_Leaderboard.prototype.createLoginWindow = function() {
 };
 
 Scene_Leaderboard.prototype.refreshCommand = async function() {
-    await API_LEADERBOARD.refresh();
-    AudioManager.playSe({
-        "name": "Absorb1",
-        "volume": 100,
-        "pitch": 100,
-        "pan": 0
-    });
-    this._leaderboardWindow.refresh();
-    this.loadGuildTags();
+    try {
+        await API_LEADERBOARD.refresh();
+        AudioManager.playSe({
+            "name": "Absorb1",
+            "volume": 100,
+            "pitch": 100,
+            "pan": 0
+        });
+        this._leaderboardWindow.refresh();
+    } catch (error) {
+        SoundManager.playBuzzer();
+    }
     this._loginWindow.activate();
 };
 

@@ -71,11 +71,14 @@ Game_Player.prototype.jump = function(xPlus, yPlus) {
 
 ___Game_Player__prototype__updateVehicleGetOn___ = Game_Player.prototype.updateVehicleGetOn;
 Game_Player.prototype.updateVehicleGetOn = function() {
+    const gettingOn = this._vehicleGettingOn;
     ___Game_Player__prototype__updateVehicleGetOn___.call(this);
-    sendPlayer({
-        shadow: false,
-        stepAnime: true
-    });
+    if (gettingOn && !this._vehicleGettingOn) {
+        sendPlayer({
+            shadow: false,
+            stepAnime: true
+        });
+    }
 };
 
 ___Game_Player__prototype__getOffVehicle___ = Game_Player.prototype.getOffVehicle;
@@ -166,11 +169,10 @@ Scene_Map.prototype.onMapLoaded = function() {
     ___Scene_Map__prototype__onMapLoaded___.call(this);
     closeChatInput();
     closeLobbyMenu();
-    if (!(socket && socket.readyState === WebSocket.OPEN) && !$gameTemp._forceDisconnect) startMultiplayerConnection(API_STEAM.username());
-    if (socket && socket.readyState === WebSocket.OPEN) {
-        clearPlayers();
-        sendPlayer();
-    }
+    if (!$gameTemp._forceDisconnect) startMultiplayerConnection();
+    // Drop other players left over from a save; the server resends any who are still here.
+    clearPlayers();
+    if (isOnline()) sendPlayer();
 };
 
 ___Scene_Map__prototype__update___ = Scene_Map.prototype.update;
@@ -271,18 +273,24 @@ Scene_Online.prototype.actorCommand = function() {
 
 Scene_Online.prototype.mainServerCommand = function() {
     $gameTemp._inParty = false;
+    $gameTemp._forceDisconnect = false;
     SceneManager.push(Scene_Map);
-    startMultiplayerConnection(API_STEAM.username());
+    startMultiplayerConnection();
     this._commandWindow.activate();
 };
 
 Scene_Online.prototype.connectCommand = function() {
-    const input = window.prompt('Enter the IP you wish to connect to:');
-    if (input) {
-        const params = input.split(':');
-        SceneManager.push(Scene_Map);
-        if (input[1]) startMultiplayerConnection(API_STEAM.username(), params[0], params[1]);
-        else startMultiplayerConnection(API_STEAM.username(), params[0]);
+    const input = window.prompt('Enter the server address (host, host:port, or wss://host):');
+    if (input && input.trim()) {
+        if (parseServerAddress(input)) {
+            $gameTemp._inParty = false;
+            $gameTemp._forceDisconnect = false;
+            SceneManager.push(Scene_Map);
+            startMultiplayerConnection(input);
+        } else {
+            SoundManager.playBuzzer();
+            window.alert('That is not a valid server address.');
+        }
     }
     this._commandWindow.activate();
 };
@@ -366,11 +374,12 @@ Window_OnlineCommand.prototype.itemTextAlign = function() {
 };
 
 Window_OnlineCommand.prototype.makeCommandList = function() {
-    this.addCommand("Guilds", 'guilds', !!(socket && socket.readyState === WebSocket.OPEN));
+    const active = !!socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING);
+    this.addCommand("Guilds", 'guilds', isOnline());
     this.addCommand("Change representative", 'actor');
-    this.addCommand("Connect to main server", 'main', !(socket && socket.readyState === WebSocket.OPEN))
-    this.addCommand("Connect to IP", 'connect', !(socket && socket.readyState === WebSocket.OPEN));
-    this.addCommand("Disconnect", 'disconnect', socket && socket.readyState === WebSocket.OPEN);
+    this.addCommand("Connect to main server", 'main', !active);
+    this.addCommand("Connect to IP", 'connect', !active);
+    this.addCommand("Disconnect", 'disconnect', active);
 };
 
 Window_OnlineCommand.prototype.drawItem = function(index) {
@@ -420,7 +429,7 @@ SceneManager.goto = function(sceneClass) {
 };
 
 function isMultiplayerConnected() {
-    return !!(typeof socket !== 'undefined' && socket && socket.readyState === WebSocket.OPEN);
+    return typeof isOnline === 'function' && isOnline();
 }
 
 function isLobbyMenuOpen() {
@@ -1730,8 +1739,7 @@ function findChatCharacter(chat) {
     const id = chat.id != null && chat.id !== '' ? String(chat.id) : '';
     if (id && id === selfId) return $gamePlayer;
     const players = ($gameTemp && $gameTemp._players) || {};
-    if (id && players[id]) return players[id];
-    if (id && players[chat.id]) return players[chat.id];
+    if (id) return otherPlayer(id);
     if (!id && chat.name && typeof API_STEAM !== 'undefined' && chat.name === API_STEAM.username()) return $gamePlayer;
     if (chat.name) {
         for (const playerId in players) {
@@ -1903,31 +1911,33 @@ BattleManager.gainExp = function() {
     const members = $gameParty.allMembers().filter(Boolean);
     const exp = this._rewards ? this._rewards.exp : 0;
     const rate = members.length ? Math.max(...members.map(actor => actor.exr)) : 0;
+    const enemies = exp > 0 ? $gameTroop.deadMembers().map(enemy => enemy.enemyId()) : [];
     ___BattleManager__gainExp___.apply(this, arguments);
-    sendGuildRenown(Math.round(exp * rate));
+    if (Math.round(exp * rate) > 0) sendGuildRenown($gameTroop._troopId, enemies, rate);
 };
 
 ___Window_EventMiniLabel__prototype__refresh___ = Window_EventMiniLabel.prototype.refresh;
 Window_EventMiniLabel.prototype.refresh = function() {
     const character = this._character;
-    const tag = character && character._guildTag;
-    if (!tag || !tag.text || !character._onlineName || this._text !== character._onlineName) {
-        return ___Window_EventMiniLabel__prototype__refresh___.apply(this, arguments);
-    }
-    if (Imported.YEP_SelfSwVar) $gameTemp.setSelfSwVarEvent(character._mapId, character._eventId);
+    const other = character && (character._onlineName || (character.isOtherPlayer && character.isOtherPlayer()));
+    if (!other) return ___Window_EventMiniLabel__prototype__refresh___.apply(this, arguments);
+    // Other players' names are drawn as plain text so escape codes never run.
+    const tag = character._guildTag;
+    const name = String(character._onlineName || '');
     this.contents.clear();
-    const nameWidth = this.textWidthEx(this._text + ' ');
     this.resetFontSettings();
-    const label = formatGuildTag(tag);
-    const tagWidth = this.textWidth(label);
-    const width = nameWidth + tagWidth + this.textPadding() * 2;
+    const segments = [{ text: name, color: this.contents.textColor }];
+    if (name && tag && tag.text) {
+        segments.push({ text: ' ', color: this.contents.textColor });
+        segments.push({ text: formatGuildTag(tag), color: tag.color });
+    }
+    const textWidth = Math.ceil(segments.reduce((sum, s) => sum + this.textWidth(s.text), 0)) + 2;
+    const width = textWidth + this.textPadding() * 2;
     this.width = Math.max(width, Yanfly.Param.EMWMinWidth) + this.standardPadding() * 2;
     this.height = this.windowHeight();
     this.createContents();
-    const x = (this.contents.width - width) / 2 + this.textPadding();
-    this.drawTextEx(this._text, x, 0);
-    drawTextSegments(this.contents, [{ text: label, color: tag.color }], x + nameWidth, 0, Math.ceil(tagWidth) + 2, this.lineHeight(), 'left');
-    if (Imported.YEP_SelfSwVar) $gameTemp.clearSelfSwVarEvent();
+    this.resetFontSettings();
+    if (name) drawTextSegments(this.contents, segments, 0, 0, this.contents.width, this.lineHeight(), 'center');
 };
 
 function guildPrivacyIcon(guild) {

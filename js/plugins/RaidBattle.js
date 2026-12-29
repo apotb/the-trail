@@ -31,6 +31,8 @@ const SYNC_VARIABLES = [6, 53];
 const OWNER_SWITCHES = [61];
 const OWNER_VARIABLES = [52];
 const TP_SKILLS = { 1: 22, 2: 23, 3: 24, 4: 25 };
+const MAX_QUEUED_PACKETS = 64;
+const BATTLE_PHASES = ['start', 'turn', 'turnEnd'];
 
 RaidBattle.session = null;
 
@@ -48,7 +50,8 @@ function call(original, self, args) {
 }
 
 function me() {
-    return API_STEAM.userId();
+    const s = RaidBattle.session;
+    return s && s.meId ? s.meId : onlineId();
 }
 
 function S() {
@@ -78,32 +81,113 @@ function playerById(id) {
 // Packets
 //=============================================================================
 
+function own(object, key) {
+    return !!object && typeof object === 'object' && Object.prototype.hasOwnProperty.call(object, key);
+}
+
+function isNum(value) {
+    return typeof value === 'number' && Number.isFinite(value);
+}
+
+function dbEntry(db, id) {
+    return Number.isInteger(id) && id > 0 && db[id] ? db[id] : null;
+}
+
+function intIn(value, min, max, fallback = 0) {
+    return Number.isInteger(value) && value >= min && value <= max ? value : fallback;
+}
+
+function index8(value) {
+    const index = typeof value === 'string' && value !== '' ? Number(value) : value;
+    return Number.isInteger(index) && index >= 0 && index <= 7 ? index : -1;
+}
+
+function cleanPreview(preview) {
+    if (!preview || typeof preview !== 'object') return null;
+    const actorId = intIn(preview.actorId, 1, 4);
+    const actor = dbEntry($dataActors, actorId);
+    if (!actor) return null;
+    let character = preview.character;
+    let index = index8(preview.index);
+    if (!isImageName('characters', character) || index < 0) {
+        character = actor.characterName;
+        index = actor.characterIndex;
+    }
+    return {
+        actorId,
+        name: cleanName(preview.name) || actor.name,
+        level: intIn(preview.level, 1, actor.maxLevel, actor.initialLevel),
+        battler: isImageName('sv_actors', preview.battler) ? preview.battler : actor.battlerName,
+        character,
+        index
+    };
+}
+
+function cleanSelectPlayers(players) {
+    if (!Array.isArray(players)) return [];
+    return players.slice(0, 4).filter(p => p && isPlayerId(p.id)).map(p => ({
+        id: p.id,
+        name: cleanName(p.name) || 'Player',
+        count: intIn(p.count, 0, 4),
+        connected: p.connected !== false,
+        picks: Array.isArray(p.picks) ? p.picks.slice(0, 4).map(cleanPreview).filter(Boolean) : [],
+        preview: cleanPreview(p.preview)
+    }));
+}
+
+function isQueued(data) {
+    return Number.isInteger(data.epoch) && Number.isInteger(data.seq) && data.seq >= 0;
+}
+
 RaidBattle.handleMessage = function(data) {
     const s = S();
     switch (data.type) {
-        case "raid-select-start":
-            RaidBattle.beginSelect(data);
+        case "raid-select-start": {
+            const config = typeof data.lobbyId === 'string' && own(RAIDS, data.lobbyId) ? RAIDS[data.lobbyId] : null;
+            const players = cleanSelectPlayers(data.players);
+            if (!config || !players.some(p => p.id === onlineId()) || !players.some(p => p.id === data.hostId)) return;
+            RaidBattle.beginSelect(Object.assign({}, data, {
+                name: cleanName(data.name, 48),
+                troop: config.troop,
+                deadline: isNum(data.deadline) ? data.deadline : getDate() + 60000,
+                players
+            }));
             break;
+        }
         case "raid-select-update":
-            if (s && s.phase === 'select') RaidBattle.updateSelect(data.players);
+            if (s && s.phase === 'select') RaidBattle.updateSelect(cleanSelectPlayers(data.players));
             break;
         case "raid-select-timeout":
             if (s && s.phase === 'select') RaidBattle.autoPick();
             break;
-        case "raid-battle-start":
-            if (s && s.phase === 'select') RaidBattle.queueBattle(data);
+        case "raid-battle-start": {
+            if (!s || s.phase !== 'select' || !Array.isArray(data.lineup) || !Array.isArray(data.players) || !playerById(data.hostId)) return;
+            const seen = new Set();
+            const lineup = [];
+            for (const entry of data.lineup.slice(0, 4)) {
+                if (!entry || !playerById(entry.ownerId) || !entry.snapshot) return;
+                const actorId = intIn(entry.actorId, 1, 4);
+                const preview = cleanPreview(entry.snapshot.preview);
+                if (!actorId || !preview || seen.has(entry.ownerId + ':' + actorId)) return;
+                seen.add(entry.ownerId + ':' + actorId);
+                if (entry.ownerId === me() && !$gameActors._data[actorId]) return;
+                lineup.push({ ownerId: entry.ownerId, actorId, snapshot: Object.assign({}, entry.snapshot, { preview }) });
+            }
+            if (!lineup.length) return;
+            RaidBattle.queueBattle(Object.assign({}, data, { lineup, seed: intIn(data.seed, 1, 0x7fffffff, 1) }));
             break;
+        }
         case "raid-player-left":
-            if (s) RaidBattle.playerLeft(data.id, data.hostId);
+            if (s && playerById(data.id) && playerById(data.hostId)) RaidBattle.playerLeft(data.id, data.hostId);
             break;
         case "raid-action":
-            if (s) RaidBattle.receiveAction(data);
+            if (s && isQueued(data) && data.from !== me() && playerById(data.from)) RaidBattle.receiveAction(data);
             break;
         case "raid-state":
-            if (s) RaidBattle.receiveState(data);
+            if (s && isQueued(data) && (data.kind === 'check' || data.kind === 'commit')) RaidBattle.receiveState(data);
             break;
         case "raid-event-ack":
-            if (s) RaidBattle.receiveAck(data);
+            if (s && isQueued(data) && playerById(data.from)) RaidBattle.receiveAck(data);
             break;
         case "raid-ended":
             RaidBattle.serverEnded(data);
@@ -114,6 +198,7 @@ RaidBattle.handleMessage = function(data) {
 RaidBattle.beginSelect = function(data) {
     if (S() && S().inBattle) return;
     const session = {
+        meId: onlineId(),
         raidId: data.raidId,
         lobbyId: data.lobbyId,
         name: data.name,
@@ -731,62 +816,292 @@ function bagKey(item) {
     return classOf(item) + ':' + baseId(item);
 }
 
+function isBaseEntry(db, id) {
+    const entry = dbEntry(db, id);
+    if (!entry || entry.baseItemId) return null;
+    return db === $dataSkills || id <= Yanfly.Param.ItemStartingId ? entry : null;
+}
+
+function baseEntries(db) {
+    const out = [];
+    const end = db === $dataSkills ? db.length : Math.min(db.length, Yanfly.Param.ItemStartingId + 1);
+    for (let id = 1; id < end; id++) {
+        if (db[id] && !db[id].baseItemId) out.push(db[id]);
+    }
+    return out;
+}
+
 RaidBattle.serializeActor = function(actor) {
     const equips = {};
-    for (const key of Object.keys(actor)) {
-        collectIndependent(actor[key], equips, 0);
+    for (const slot of actor._equips || []) {
+        const item = slot && slot.object();
+        if (!item || !item.baseItemId || !slot.isEquipItem()) continue;
+        const upgrades = (item.slotsApplied || []).map(entry => {
+            if (!Array.isArray(entry) || !entry[1]) return 0;
+            return entry[1].baseItemId || entry[1].id || 0;
+        });
+        equips[slot._dataClass + ':' + item.id] = {
+            base: item.baseItemId,
+            params: item.params.slice(),
+            traits: item.traits.map(t => ({ code: t.code, dataId: t.dataId, value: t.value })),
+            amplify: Object.assign({}, item.elementAmplify),
+            upgrades,
+            weight: item._weight || 0,
+            name: item.priorityName || '',
+            prefix: (item.namePrefix || '').trim(),
+            icon: item.iconIndex,
+            boost: item.boostCount || 0
+        };
     }
     return {
         preview: RaidBattle.previewOf(actor),
-        actor: JsonEx.stringify(actor),
+        actor: serializeActorData(actor),
         equips
     };
 };
 
-function collectIndependent(value, out, depth) {
-    if (!value || typeof value !== 'object' || depth > 3) return;
-    if (value instanceof Game_Item) {
-        const item = value.object();
-        if (item && item.baseItemId && value._dataClass !== 'skill') {
-            out[value._dataClass + ':' + item.id] = JSON.stringify(item);
-        }
-        return;
+function serializeActorData(actor) {
+    const shell = Object.assign(Object.create(Game_Actor.prototype), actor);
+    for (const key of Object.keys(shell)) {
+        if (CACHE_FIELDS.has(key) || /cache|gauge|sprite|refresh|Texture|Opacity/i.test(key)) delete shell[key];
     }
-    if (Array.isArray(value)) {
-        for (const entry of value) collectIndependent(entry, out, depth + 1);
-    } else if (Object.getPrototypeOf(value) === Object.prototype) {
-        for (const key of Object.keys(value)) collectIndependent(value[key], out, depth + 1);
-    }
+    shell._actions = [];
+    shell._result = new Game_ActionResult();
+    shell._damagePopup = [];
+    shell._animations = [];
+    return JsonEx.stringify(shell);
 }
 
-function addTempItem(dataClass, json) {
-    const s = S();
-    const db = dbFor(dataClass);
-    const item = JSON.parse(json);
-    const base = db[item.baseItemId];
-    if (base) {
-        for (const key of Object.keys(base)) {
-            if (typeof base[key] === 'function') item[key] = base[key];
+let upgradeCatalog = null;
+
+function upgradeTraitKey(line) {
+    const trait = /code:\s*(\d+),\s*dataId:\s*(\d+),\s*value:\s*(-?[\d.]+)/.exec(line);
+    return trait ? [Number(trait[1]), Number(trait[2]), Number(trait[3])].join(':') : null;
+}
+
+function traitKey(trait) {
+    return [trait.code, trait.dataId, trait.value].join(':');
+}
+
+function getUpgradeCatalog() {
+    if (upgradeCatalog) return upgradeCatalog;
+    const catalog = { prefixes: new Set(), icons: new Set() };
+    for (const item of baseEntries($dataItems)) {
+        for (const line of item.upgradeEffect || []) {
+            const prefix = /PREFIX:[ ](.*)/i.exec(line);
+            if (prefix) catalog.prefixes.add(prefix[1].trim());
+            const icon = /ICON:[ ](\d+)/i.exec(line);
+            if (icon) catalog.icons.add(Number(icon[1]));
         }
     }
+    upgradeCatalog = catalog;
+    return catalog;
+}
+
+function addTempItem(dataClass, data) {
+    const s = S();
+    const db = dataClass === 'weapon' || dataClass === 'armor' ? dbFor(dataClass) : null;
+    const base = db && data && typeof data === 'object' ? isBaseEntry(db, data.base) : null;
+    if (!base || !DataManager.isIndependent(base)) return 0;
+    const catalog = getUpgradeCatalog();
+    const item = JsonEx.makeDeepCopy(base);
     item.id = db.length;
+    ItemManager.setNewIndependentItem(base, item);
+    ItemManager.onCreationEval(base, item);
+    if (DataManager.initRarity) DataManager.initRarity(item);
+
+    item.slotsApplied = [];
+    let cost = 0;
+    const granted = new Map();
+    for (const id of Array.isArray(data.upgrades) ? data.upgrades.slice(0, 64) : []) {
+        if (id === 0) {
+            item.slotsApplied.push('---');
+            continue;
+        }
+        const effect = isBaseEntry($dataItems, id);
+        if (!effect || !effect.upgradeEffect || !effect.upgradeEffect.length) continue;
+        ItemManager.addIUSLine(item, effect);
+        cost += effect.upgradeSlotCost || 0;
+        for (const line of effect.upgradeEffect) {
+            const key = upgradeTraitKey(line);
+            if (key) granted.set(key, (granted.get(key) || 0) + 1);
+        }
+    }
+    item.upgradeSlots = Math.max(0, (base.upgradeSlots || 0) - cost);
+
+    if (Array.isArray(data.params) && data.params.length === 8) {
+        item.params = data.params.map((p, i) => isNum(p) ? Math.max(-9999, Math.min(99999, p)) : base.params[i]);
+    }
+    if (Array.isArray(data.traits)) {
+        const remaining = item.traits.map(traitKey);
+        for (const trait of data.traits.slice(0, 80)) {
+            if (!trait || !isNum(trait.code) || !isNum(trait.dataId) || !isNum(trait.value)) continue;
+            const key = traitKey(trait);
+            const index = remaining.indexOf(key);
+            if (index >= 0) {
+                remaining.splice(index, 1);
+                continue;
+            }
+            if (!(granted.get(key) > 0)) continue;
+            granted.set(key, granted.get(key) - 1);
+            item.traits.push({ code: trait.code, dataId: trait.dataId, value: trait.value });
+        }
+    }
+    if (data.amplify && typeof data.amplify === 'object') {
+        const amplify = Object.assign({}, item.elementAmplify);
+        for (const key of Object.keys(data.amplify)) {
+            const element = intIn(Number(key), 1, $dataSystem.elements.length - 1);
+            const rate = data.amplify[key];
+            if (element && isNum(rate)) amplify[element] = Math.max(-10, Math.min(10, rate));
+        }
+        item.elementAmplify = amplify;
+    }
+    if (isNum(data.weight) && data.weight) item._weight = Math.max(-10000, Math.min(10000, data.weight));
+    item.boostCount = intIn(data.boost, 0, 1000);
+    const name = cleanName(data.name, Yanfly.Param.ItemRenameMaxLength || 32);
+    if (name && !base.setPriorityName) ItemManager.setPriorityName(item, name);
+    const prefix = typeof data.prefix === 'string' ? data.prefix.trim() : '';
+    if (catalog.prefixes.has(prefix)) ItemManager.setNamePrefix(item, prefix);
+    if (catalog.icons.has(data.icon)) item.iconIndex = data.icon;
+    else if (/item\.iconIndex/.test(String(base.onCreationEval || '')) && intIn(data.icon, 0, 4095, -1) >= 0) item.iconIndex = data.icon;
+    ItemManager.updateItemName(item);
+
     db.push(item);
     s.tempItems.push({ dataClass, id: item.id, item });
     return item.id;
 }
 
-function remapIndependent(value, mapping, depth) {
-    if (!value || typeof value !== 'object' || depth > 3) return;
-    if (value instanceof Game_Item) {
-        const key = value._dataClass + ':' + value._itemId;
-        if (mapping[key]) value._itemId = mapping[key];
-        return;
+const ACTOR_CLASSES = { Game_Actor, Game_Item, Game_Action, Game_ActionResult };
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+// Decodes JsonEx output while only creating the classes an actor is made of.
+function decodeActor(json) {
+    if (typeof json !== 'string' || json.length > 512 * 1024) return null;
+    let raw;
+    try {
+        raw = JSON.parse(json);
+    } catch (e) {
+        return null;
     }
-    if (Array.isArray(value)) {
-        for (const entry of value) remapIndependent(entry, mapping, depth + 1);
-    } else if (Object.getPrototypeOf(value) === Object.prototype) {
-        for (const key of Object.keys(value)) remapIndependent(value[key], mapping, depth + 1);
+    if (!raw || typeof raw !== 'object' || raw['@'] !== 'Game_Actor') return null;
+    let budget = 20000;
+    const decode = (value, depth) => {
+        if (value === null || typeof value !== 'object') return value;
+        if (depth > 10 || --budget < 0) throw new Error('Actor data is too large');
+        if (own(value, '@r')) return null;
+        const body = Array.isArray(value) ? value : value['@a'];
+        if (Array.isArray(body)) {
+            if (body.length > 3000) throw new Error('Actor data is too large');
+            return body.map(entry => decode(entry, depth + 1));
+        }
+        const cls = value['@'];
+        if (cls !== undefined && (typeof cls !== 'string' || !own(ACTOR_CLASSES, cls))) return null;
+        const out = cls ? Object.create(ACTOR_CLASSES[cls].prototype) : {};
+        for (const key of Object.keys(value)) {
+            if (key[0] === '@' || UNSAFE_KEYS.has(key)) continue;
+            out[key] = decode(value[key], depth + 1);
+        }
+        return out;
+    };
+    try {
+        return decode(raw, 0);
+    } catch (e) {
+        console.warn('Rejected raid actor:', e.message);
+        return null;
     }
+}
+
+function isPlainObject(value) {
+    return !!value && typeof value === 'object' && Object.getPrototypeOf(value) === Object.prototype;
+}
+
+function keyId(key) {
+    const id = Number(key);
+    return Number.isInteger(id) && id >= 0 && String(id) === key ? id : -1;
+}
+
+function numMap(value, accept, max = 1e9) {
+    if (!isPlainObject(value)) return undefined;
+    const out = {};
+    for (const key of Object.keys(value)) {
+        const id = keyId(key);
+        const n = value[key];
+        if (id >= 0 && accept(id) && isNum(n)) out[id] = Math.max(-max, Math.min(max, n));
+    }
+    return out;
+}
+
+function createActorShell(entry) {
+    const actor = Object.create(Game_Actor.prototype);
+    actor.initEquips = function() {
+        this._equips = this.currentClass().equipSlots.map(() => new Game_Item());
+    };
+    actor.initIndependentEquips = function() {};
+    actor._raidId = entry.raidId;
+    actor._raidOwner = entry.ownerId;
+    actor._raidLocal = false;
+    Game_Actor.prototype.initialize.call(actor, entry.actorId);
+    delete actor.initEquips;
+    delete actor.initIndependentEquips;
+    return actor;
+}
+
+function buildRemoteActor(entry, raidId) {
+    const data = $dataActors[entry.actorId];
+    const actor = createActorShell({ actorId: entry.actorId, ownerId: entry.ownerId, raidId });
+    const source = decodeActor(entry.snapshot.actor);
+    if (!source || source._actorId !== entry.actorId) return actor;
+
+    actor._name = cleanName(source._name) || data.name;
+    actor._level = intIn(source._level, 1, data.maxLevel, data.initialLevel);
+    const exp = isPlainObject(source._exp) ? source._exp[actor._classId] : undefined;
+    const minExp = actor.expForLevel(actor._level);
+    const maxExp = Math.max(minExp, actor.expForLevel(actor._level + 1) - 1);
+    actor._exp = { [actor._classId]: isNum(exp) ? Math.max(minExp, Math.min(maxExp, exp)) : minExp };
+    const character = index8(source._characterIndex);
+    if (isImageName('characters', source._characterName) && character >= 0) actor.setCharacterImage(source._characterName, character);
+    const face = index8(source._faceIndex);
+    if (isImageName('faces', source._faceName) && face >= 0) actor.setFaceImage(source._faceName, face);
+    if (isImageName('sv_actors', source._battlerName)) actor.setBattlerImage(source._battlerName);
+    if (Array.isArray(source._skills)) actor._skills = idList(source._skills, $dataSkills) || [];
+    const skillKey = id => !!dbEntry($dataSkills, id);
+    actor._skillMasteryLevels = {};
+    const levels = numMap(source._skillMasteryLevels, skillKey) || {};
+    for (const id of Object.keys(levels)) {
+        actor._skillMasteryLevels[id] = Math.max(0, Math.min($dataSkills[id].masteryMaxLevel || 0, Math.floor(levels[id])));
+    }
+    actor._skillMasteryUsageMax = numMap(source._skillMasteryUsageMax, skillKey) || {};
+    actor._skillMasteryUses = numMap(source._skillMasteryUses, skillKey) || {};
+
+    for (const key of Object.keys(source)) {
+        if (key === '_battlerName' || !own(BATTLER_FIELDS, key)) continue;
+        const value = cleanBattlerField(actor, key, source[key]);
+        if (value !== undefined) actor[key] = value;
+    }
+    actor._hidden = false;
+
+    const remoteEquips = entry.snapshot.equips && typeof entry.snapshot.equips === 'object' ? entry.snapshot.equips : {};
+    const mapping = Object.create(null);
+    const slots = Array.isArray(source._equips) ? source._equips : [];
+    actor._equips = actor.currentClass().equipSlots.map((_, i) => {
+        const slot = new Game_Item();
+        const remote = slots[i];
+        if (!(remote instanceof Game_Item) || (remote._dataClass !== 'weapon' && remote._dataClass !== 'armor')) return slot;
+        const db = dbFor(remote._dataClass);
+        if (!Number.isInteger(remote._itemId) || remote._itemId <= 0) return slot;
+        if (remote._itemId <= Yanfly.Param.ItemStartingId) {
+            if (isBaseEntry(db, remote._itemId)) slot.setObject(db[remote._itemId]);
+            return slot;
+        }
+        const key = remote._dataClass + ':' + remote._itemId;
+        if (mapping[key] === undefined) mapping[key] = own(remoteEquips, key) ? addTempItem(remote._dataClass, remoteEquips[key]) : 0;
+        if (mapping[key]) {
+            slot.setObject(db[mapping[key]]);
+            mapping[key] = 0;
+        }
+        return slot;
+    });
+    return actor;
 }
 
 function removeTempItems() {
@@ -827,6 +1142,57 @@ RaidBattle.localProfile = function() {
     };
 };
 
+function cleanBag(bag) {
+    const out = {};
+    if (!bag || typeof bag !== 'object') return out;
+    for (const key of Object.keys(bag)) {
+        const match = /^(item|weapon|armor):(\d{1,4})$/.exec(key);
+        if (!match) continue;
+        const id = Number(match[2]);
+        const amount = intIn(bag[key], 1, 99999);
+        if (amount && isBaseEntry(dbFor(match[1]), id)) out[match[1] + ':' + id] = amount;
+    }
+    return out;
+}
+
+function cleanVariable(value) {
+    if (typeof value === 'string') {
+        return value.slice(0, 80).replace(/[\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g, '').slice(0, 40);
+    }
+    return isNum(value) && value >= -1e9 && value <= 1e12 ? value : undefined;
+}
+
+function cleanProfile(profile) {
+    profile = profile && typeof profile === 'object' ? profile : {};
+    const vars = {};
+    const sws = {};
+    for (const id of OWNER_VARIABLES) {
+        if (!own(profile.vars, id)) continue;
+        const value = cleanVariable(profile.vars[id]);
+        if (value !== undefined) vars[id] = value;
+    }
+    for (const id of OWNER_SWITCHES) if (own(profile.sws, id)) sws[id] = profile.sws[id] === true;
+    const statues = [];
+    if (Array.isArray(profile.statues)) {
+        profile.statues.slice(0, $dataMapInfos.length).forEach((value, i) => { if (value) statues[i] = true; });
+    }
+    return {
+        items: cleanBag(profile.items),
+        vars,
+        sws,
+        statues,
+        night: profile.night === true,
+        pet: cleanName(profile.pet)
+    };
+}
+
+function applyBags(bags) {
+    if (!bags || typeof bags !== 'object') return;
+    for (const p of S().players) {
+        if (p.id !== me() && p.profile && own(bags, p.id)) p.profile.items = cleanBag(bags[p.id]);
+    }
+}
+
 function remoteBag(actor) {
     const p = playerById(actor._raidOwner);
     return p && p.profile ? p.profile.items : {};
@@ -853,9 +1219,8 @@ RaidBattle.launchBattle = function() {
     s.seed = data.seed || 1;
     s.config = RAIDS[s.lobbyId] || { troop: s.troop };
     for (const update of data.players) {
-        const p = playerById(update.id);
-        if (!p) continue;
-        p.profile = update.bag && update.bag.items ? update.bag : { items: {}, vars: {}, sws: {}, statues: [] };
+        const p = update && playerById(update.id);
+        if (p) p.profile = cleanProfile(update.bag);
     }
     const host = playerById(s.hostId);
     s.hostProfile = host && host.profile ? host.profile : RaidBattle.localProfile();
@@ -867,6 +1232,7 @@ RaidBattle.launchBattle = function() {
     window.$droppeditems = [];
     $gameTemp._trBatDropLock = false;
     BattleManager.setup(s.troop || s.config.troop, false, true);
+    s.enemyIds = $gameTroop.members().map(enemy => enemy.enemyId());
     BattleManager._forceAdvantage = 'NEUTRAL';
     BattleManager._canEscape = false;
     BattleManager._canLose = true;
@@ -916,17 +1282,7 @@ RaidBattle.buildParty = function(lineup) {
     lineup.forEach((entry, i) => {
         const id = CLONE_BASE + i;
         const local = entry.ownerId === me();
-        let clone;
-        if (local) {
-            clone = JsonEx.makeDeepCopy($gameActors._data[entry.actorId]);
-        } else {
-            clone = JsonEx.parse(entry.snapshot.actor);
-            const mapping = {};
-            for (const key of Object.keys(entry.snapshot.equips || {})) {
-                mapping[key] = addTempItem(key.split(':')[0], entry.snapshot.equips[key]);
-            }
-            for (const key of Object.keys(clone)) remapIndependent(clone[key], mapping, 0);
-        }
+        const clone = local ? JsonEx.makeDeepCopy($gameActors._data[entry.actorId]) : buildRemoteActor(entry, id);
         clone._raidId = id;
         clone._raidSlot = i;
         clone._raidOwner = entry.ownerId;
@@ -1284,6 +1640,8 @@ function withRealParty(fn) {
 RaidBattle.receiveState = function(data) {
     const s = S();
     if (data.epoch !== s.epoch || RaidBattle.isHost() || s.ended) return;
+    if (data.seq < s.seq || (data.kind === 'check' && data.seq === s.seq)) return;
+    if (s.inbox.length >= MAX_QUEUED_PACKETS || s.inbox.some(d => d.kind === data.kind && d.seq === data.seq)) return;
     s.inbox.push(data);
 };
 
@@ -1305,15 +1663,18 @@ function sendState(data) {
 
 RaidBattle.receiveAck = function(data) {
     const s = S();
-    if (data.epoch !== s.epoch) return;
-    s.acks[data.from] = Math.max(s.acks[data.from] || 0, data.seq);
+    if (data.epoch !== s.epoch || !RaidBattle.isHost()) return;
+    s.acks[data.from] = Math.max(s.acks[data.from] || 0, Math.min(data.seq, s.seq + 1));
 };
 
 RaidBattle.receiveAction = function(data) {
     const s = S();
-    if (data.epoch !== s.epoch) return;
+    if (data.epoch !== s.epoch || !RaidBattle.isHost() || data.seq < s.seq) return;
     const p = playerById(data.from);
-    if (p && p.profile && data.bag) p.profile.items = data.bag;
+    if (!p) return;
+    if (p.profile && data.bag) p.profile.items = cleanBag(data.bag);
+    s.actions = s.actions.filter(a => a.seq >= s.seq);
+    if (s.actions.length >= MAX_QUEUED_PACKETS || s.actions.some(a => a.from === data.from && a.seq === data.seq)) return;
     s.actions.push(data);
 };
 
@@ -1383,65 +1744,173 @@ function battlerKey(b) {
 }
 
 function battlerOf(key) {
-    if (!key) return null;
-    const i = Number(key.slice(1));
-    return key[0] === 'a' ? S().clones[i] : $gameTroop.members()[i];
+    if (typeof key !== 'string' || !/^[ae]\d$/.test(key)) return null;
+    const list = key[0] === 'a' ? S().clones || [] : $gameTroop.members();
+    return list[Number(key[1])] || null;
 }
 
-const SKIP_FIELDS = new Set([
-    '_actions', '_result', '_actionState', '_animations', '_damagePopup', '_effectType', '_motionType',
-    '_weaponImageId', '_motionRefresh', '_selected', '_equips', '_skills', '_exp', '_skillMasteryUses',
-    '_skillMasteryLevels', '_skillMasteryUsageMax', '_lastBattleSkill', '_lastMenuSkill', '_raidId',
-    '_raidSlot', '_raidOwner', '_raidLocal', '_raidWritten', '_treasure', '_passiveStatesRaw',
-    '_checkPassiveStateCondition', '_checkAuraStateCondition', '_screenX', '_screenY', '_lastAnimationId',
-    '_actionInputIndex', '_actorId', '_classId', '_level', '_name', '_nickname', '_profile',
-    '_characterName', '_characterIndex', '_faceName', '_faceIndex'
-]);
+function keyList(keys) {
+    return Array.isArray(keys) ? keys.slice(0, 128).filter(key => battlerOf(key)) : [];
+}
 
-function isPlainData(value, depth) {
-    if (value === null) return true;
-    const type = typeof value;
-    if (type === 'number' || type === 'string' || type === 'boolean') return true;
-    if (type !== 'object' || depth > 4) return false;
-    if (Array.isArray(value)) return value.every(v => v === undefined || isPlainData(v, depth + 1));
-    if (Object.getPrototypeOf(value) !== Object.prototype) return false;
-    for (const k in value) {
-        const v = value[k];
-        if (v !== undefined && !isPlainData(v, depth + 1)) return false;
+const FIELD_LIMIT = 1e9;
+
+function numField(value) {
+    return isNum(value) ? Math.max(-FIELD_LIMIT, Math.min(FIELD_LIMIT, value)) : undefined;
+}
+
+function boolField(value) {
+    return typeof value === 'boolean' ? value : undefined;
+}
+
+function numList(length) {
+    return value => Array.isArray(value) && value.length === length && Array.from(value).every(isNum) ? Array.from(value, numField) : undefined;
+}
+
+function idList(value, db) {
+    if (!Array.isArray(value)) return undefined;
+    return Array.from(new Set(value.filter(id => dbEntry(db, id))));
+}
+
+function oneOf(options) {
+    return value => options.includes(value) ? value : undefined;
+}
+
+function motionField(value) {
+    return typeof value === 'string' && own(Sprite_Actor.MOTIONS, value) ? value : undefined;
+}
+
+function animationField(value) {
+    return value === 0 || dbEntry($dataAnimations, value) ? value : undefined;
+}
+
+const stateKey = id => !!dbEntry($dataStates, id);
+const anyKey = id => id <= 1e6;
+
+function stateOrigins(value, b, initial) {
+    if (!isPlainObject(value)) return undefined;
+    const out = {};
+    for (const key of Object.keys(value)) {
+        const id = keyId(key);
+        const origin = value[key];
+        if (id < 0 || !stateKey(id) || !Array.isArray(origin) || origin.length !== 2) continue;
+        const [side, ref] = origin;
+        if (!Number.isInteger(ref)) continue;
+        if (side === 0) {
+            if (initial || !$gameActors._data[ref]) continue;
+            if (ref < CLONE_BASE && (ref < 1 || ref > 4)) continue;
+        } else if (side === 1) {
+            if (initial || ref < 0 || ref >= $gameTroop.members().length) continue;
+        } else continue;
+        out[id] = [side, ref];
     }
-    return true;
+    return out;
 }
 
-function syncable(key, value) {
-    if (SKIP_FIELDS.has(key) || CACHE_FIELDS.has(key) || /cache|popup|gauge|sprite|refresh|Texture|Opacity/i.test(key)) return false;
-    return isPlainData(value, 0);
+const BATTLER_FIELDS = {};
+const ENEMY_FIELDS = new Set();
+const CORE_FIELDS = new Set(['_hp', '_mp', '_tp', '_hidden', '_states', '_stateTurns', '_buffs', '_buffTurns', '_paramPlus', '_speed', '_lastTargetIndex']);
+
+function addFields(names, check, enemyOnly) {
+    for (const name of names.split(' ')) {
+        BATTLER_FIELDS[name] = check;
+        if (enemyOnly) ENEMY_FIELDS.add(name);
+    }
+}
+
+addFields('_hp _mp _tp _speed _lastTargetIndex _selfTurnCount _storedBP _useBP _turnUsedBP _otbTimesActedThisTurn _currentBreakShield _permBarrier _trueDarkness _preMP _confirmHp ' +
+    '_assistCount _battleCount _deathCount _killCount _totalDamageDealt _totalDamageTaken _totalHealingDealt _totalHealingTaken _totalMpUsed ' +
+    '_moveSpeedTerrainTag _flashbangUses _flashbang _offensiveStance _watchfulGaze _intBooks _kinetic _storms _toxicCounter _adrenaline _bide', numField);
+addFields('_hidden _immortalState _barrierAltered _counterAttack _flinched _analyzed _cometCharm', boolField);
+BATTLER_FIELDS._title = value => Number.isInteger(value) && value >= 0 && value <= 11 ? value : undefined;
+addFields('_buffs _buffTurns _paramPlus _paramLimitMax _paramLimitMin', numList(8));
+addFields('_xparamPlus _sparamPlus', numList(10));
+addFields('_stateTurns _stateCounter _stateSteps', value => numMap(value, stateKey));
+addFields('_states _freeStateTurn', value => idList(value, $dataStates));
+addFields('_rodEquipped _baitEquipped', value => value === null || isBaseEntry($dataItems, value) ? value : undefined);
+addFields('_svBattlerName', value => isImageName('sv_actors', value) ? value : undefined);
+BATTLER_FIELDS._actionMastery = value => Array.isArray(value) && value.length <= 256 ? value.filter(id => dbEntry($dataSkills, id)) : undefined;
+BATTLER_FIELDS._stateOrigin = stateOrigins;
+BATTLER_FIELDS._turnBarrier = value => Array.isArray(value) && value.length <= 256 ? Array.from(value, v => isNum(v) ? Math.max(0, numField(v)) : 0) : undefined;
+BATTLER_FIELDS._lastActionHitType = oneOf(['physical', 'magical', 'certain', 'none']);
+BATTLER_FIELDS._battlerDirection = oneOf(['down', 'left', 'right', 'up']);
+BATTLER_FIELDS._motionOverride = motionField;
+BATTLER_FIELDS._overrideAttackAnimationId = animationField;
+BATTLER_FIELDS.overrideArmorWeaknesses = value => Array.isArray(value) && value.length <= 16 && value.every(v => typeof v === 'string' && /^[A-Za-z ]{1,24}$/.test(v)) ? value.slice() : undefined;
+BATTLER_FIELDS._destroyWeapon = value => value === null || value === false ? value : undefined;
+BATTLER_FIELDS._battlerName = (value, b) => {
+    if (b.isActor()) return isImageName('sv_actors', value) ? value : undefined;
+    const name = b.enemy().battlerName;
+    if (value === name) return value;
+    return typeof value === 'string' && value.length <= 100 && value.endsWith(name) && /^(?:Heated )+$/.test(value.slice(0, -name.length || value.length)) ? value : undefined;
+};
+
+addFields('_lightBreak _phase _deathTurn _showWeaknessDisplay', numField, true);
+addFields('_noHpGauge _plural _alteredScreenX _alteredScreenY _lastStruckSkill _uncloaked _forceFloating _forceCollapse _crystal _noCollapse _spriteCanMove _hideHpGauge', boolField, true);
+addFields('_struckElements _struckItems _struckSType _struckSkills _struckStates', value => numMap(value, anyKey), true);
+BATTLER_FIELDS._letter = value => value === '' || $gameTroop.letterTable().includes(value) ? value : undefined;
+BATTLER_FIELDS._lastStruckActor = value => value === null || (Number.isInteger(value) && ((value >= 1 && value <= 4) || (value >= CLONE_BASE && $gameActors._data[value]))) ? value : undefined;
+BATTLER_FIELDS._lastStruckId = (value, b, initial, data) => {
+    if (value === 0) return 0;
+    const skill = data._lastStruckSkill === true;
+    return isBaseEntry(skill ? $dataSkills : $dataItems, value) ? value : undefined;
+};
+BATTLER_FIELDS._svWeaponImageId = (value, b) => (b.enemy().sideviewWeaponImage || []).some(w => w[0] === value) ? value : undefined;
+BATTLER_FIELDS._svAttackMotion = (value, b) => (b.enemy().sideviewWeaponImage || []).some(w => w[1] === value) ? value : undefined;
+BATTLER_FIELDS._svAttackAnimationId = animationField;
+BATTLER_FIELDS._svIdleMotion = (value, b) => (b.enemy().sideviewIdleMotion || []).includes(value) ? value : undefined;
+for (const name of ['_letter', '_lastStruckActor', '_lastStruckId', '_svWeaponImageId', '_svAttackMotion', '_svAttackAnimationId', '_svIdleMotion']) ENEMY_FIELDS.add(name);
+for (const name of ['_hp', '_mp', '_tp', '_storedBP', '_useBP', '_turnUsedBP', '_currentBreakShield', '_permBarrier']) {
+    BATTLER_FIELDS[name] = value => isNum(value) ? Math.max(0, Math.min(FIELD_LIMIT, value)) : undefined;
+}
+BATTLER_FIELDS._speed = value => value === '__inf' ? Infinity : numField(value);
+
+function cleanBattlerField(b, key, value, data, initial = true) {
+    if (!own(BATTLER_FIELDS, key) || (ENEMY_FIELDS.has(key) && !b.isEnemy())) return undefined;
+    return BATTLER_FIELDS[key](value, b, initial, data || {});
 }
 
 function snapBattler(b) {
     const out = {};
-    for (const key of Object.keys(b)) {
+    for (const key of Object.keys(BATTLER_FIELDS)) {
         const value = b[key];
-        if (value === undefined || !syncable(key, value)) continue;
+        if (value === undefined || (ENEMY_FIELDS.has(key) && b.isActor())) continue;
         out[key] = value === Infinity ? '__inf' : value;
     }
-    out._equipment = b.isActor() ? b.equips().map(e => !!e) : undefined;
+    if (b.isEnemy() && !b._lastStruckSkill && dbEntry($dataItems, b._lastStruckId)) out._lastStruckId = baseId($dataItems[b._lastStruckId]);
+    if (b.isActor()) out._equipment = b.equips().map(e => !!e);
     return JSON.parse(JSON.stringify(out));
 }
 
-function applyBattler(b, data) {
+function cleanBattler(b, data) {
+    const out = {};
+    for (const key of Object.keys(data)) {
+        if (!own(BATTLER_FIELDS, key)) continue;
+        const value = cleanBattlerField(b, key, data[key], data, false);
+        if (value !== undefined) out[key] = value;
+    }
+    return out;
+}
+
+function applyBattler(b, raw) {
     const wasDead = b.isDead();
     const wasHidden = b.isHidden();
+    const data = cleanBattler(b, raw);
     for (const key of Object.keys(b)) {
-        if (!(key in data) && b[key] !== undefined && syncable(key, b[key])) delete b[key];
+        if (!own(BATTLER_FIELDS, key) || CORE_FIELDS.has(key) || own(raw, key)) continue;
+        if (ENEMY_FIELDS.has(key) && b.isActor()) continue;
+        if (b[key] !== undefined) delete b[key];
     }
     assignBattler(b, data);
-    if (b.isActor() && data._equipment && !b._raidLocal) {
-        data._equipment.forEach((has, i) => {
-            if (!has && b._equips[i] && b._equips[i].object()) b._equips[i].setObject(null);
+    lockEnemy(b);
+    if (b.isActor() && Array.isArray(raw._equipment) && !b._raidLocal) {
+        b._equips.forEach((slot, i) => {
+            if (slot && raw._equipment[i] === false && slot.object()) slot.setObject(null);
         });
     }
     clearBattlerCaches(b);
     assignBattler(b, data);
+    lockEnemy(b);
     b._passiveStatesRaw = undefined;
     if (!wasDead && b.isDead() && b.isEnemy()) {
         const states = b._states.slice();
@@ -1472,10 +1941,16 @@ const CACHE_FIELDS = new Set([
 
 function assignBattler(b, data) {
     for (const key of Object.keys(data)) {
-        if (key === '_equipment') continue;
         const value = data[key];
-        b[key] = value === '__inf' ? Infinity : (value && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : value);
+        b[key] = value && typeof value === 'object' ? JSON.parse(JSON.stringify(value)) : value;
     }
+}
+
+function lockEnemy(b) {
+    const ids = S().enemyIds;
+    if (!ids || !b.isEnemy()) return;
+    const id = ids[b.index()];
+    if (id && b._enemyId !== id) b._enemyId = id;
 }
 
 let refreshing = false;
@@ -1526,40 +2001,120 @@ function snapshot() {
         limit: [$gameParty._partyLimit || 0, $gameTroop._partyLimit || 0],
         bonus: BattleManager._battleBonus,
         sws, vars, bags,
-        common: $gameTemp._commonEventId || 0,
+        common: Number($gameTemp._commonEventId) || 0,
         forced: $gameTemp._forceActionQueue ? $gameTemp._forceActionQueue.list : null
     };
 }
 
+let battleCatalog = null;
+
+function getBattleCatalog() {
+    if (battleCatalog) return battleCatalog;
+    const events = new Set();
+    const bonuses = new Set(['']);
+    const forcedSkills = new Set();
+    const addEvent = id => { if (dbEntry($dataCommonEvents, Number(id))) events.add(Number(id)); };
+    const scan = text => {
+        if (!text) return;
+        for (const match of text.matchAll(/reserveCommonEvent\s*\(\s*(\d+)\s*\)/g)) addEvent(match[1]);
+        for (const match of text.matchAll(/common event\s*:\s*(\d+)/gi)) addEvent(match[1]);
+        for (const match of text.matchAll(/Follow Up Skill: (\d+)>/gi)) forcedSkills.add(Number(match[1]));
+        for (const match of text.matchAll(/queueForceAction\s*\([^,]+,\s*(\d+)/g)) forcedSkills.add(Number(match[1]));
+    };
+    for (const item of baseEntries($dataSkills).concat(baseEntries($dataItems))) {
+        const note = item.note || '';
+        const bonus = /<(JP|EXP|Gold) x(\d+)>/i.exec(note) && (/<JP x(\d+)>/i.exec(note) || /<EXP x(\d+)>/i.exec(note) || /<Gold x(\d+)>/i.exec(note));
+        if (bonus) bonuses.add((/<JP x\d+>/i.test(note) ? 'JP' : /<EXP x\d+>/i.test(note) ? 'EXP' : 'Gold') + ' x' + bonus[1]);
+        if (item.occasion !== 0 && item.occasion !== 1) continue;
+        for (const effect of item.effects) if (effect.code === Game_Action.EFFECT_COMMON_EVENT) addEvent(effect.dataId);
+        scan(item.note);
+        if (item.damage) scan(item.damage.formula);
+    }
+    for (const db of [$dataWeapons, $dataArmors]) for (const entry of baseEntries(db)) scan(entry.note);
+    for (const db of [$dataStates, $dataEnemies, $dataActors, $dataClasses]) for (const entry of db) if (entry) scan(entry.note);
+    for (const plugin of $plugins) {
+        if (!plugin.status) continue;
+        for (const value of Object.values(plugin.parameters || {})) if (typeof value === 'string' && /CommonEvent|common event:|ForceAction/i.test(value)) scan(value);
+    }
+    const scanned = new Set();
+    const scanList = list => {
+        if (!list || scanned.has(list)) return;
+        scanned.add(list);
+        for (const cmd of list) {
+            if (cmd.code === 117 && dbEntry($dataCommonEvents, cmd.parameters[0])) scanList($dataCommonEvents[cmd.parameters[0]].list);
+            else if ((cmd.code === 355 || cmd.code === 655) && typeof cmd.parameters[0] === 'string') scan(cmd.parameters[0]);
+        }
+    };
+    for (const config of Object.values(RAIDS)) {
+        const troop = dbEntry($dataTroops, config.troop);
+        if (troop) for (const page of troop.pages) scanList(page.list);
+    }
+    addEvent(Yanfly.Param.FAdvNeutral);
+    addEvent(Yanfly.Param.FAdvPreemptive);
+    addEvent(Yanfly.Param.FAdvSurprise);
+    if (Yanfly.Param.UtilCommonEvents) {
+        addEvent(Yanfly.Param.UtilCommonEvents.battleWon);
+        addEvent(Yanfly.Param.UtilCommonEvents.battleEscape);
+    }
+    for (const id of events) scanList($dataCommonEvents[id].list);
+    battleCatalog = { events, bonuses, forcedSkills };
+    return battleCatalog;
+}
+
+function cleanForcedAction(cmd) {
+    if (!cmd || cmd.code !== 339 || !Array.isArray(cmd.parameters) || cmd.parameters.length !== 4) return null;
+    if (!cmd.parameters.every(Number.isInteger)) return null;
+    const [side, param, skillId, target] = cmd.parameters;
+    if (!dbEntry($dataSkills, skillId) || target < -2 || target > 9) return null;
+    let battler = null;
+    if (side === 0 && param >= 0 && param < $gameTroop.members().length) battler = $gameTroop.members()[param];
+    else if (side === 1 && param >= CLONE_BASE && param < CLONE_BASE + S().clones.length) battler = $gameActors._data[param];
+    if (!battler) return null;
+    const known = getBattleCatalog().forcedSkills.has(skillId) || ownsSkill(battler, skillId);
+    return known ? { code: 339, indent: 0, parameters: [side, param, skillId, target] } : null;
+}
+
 function applySnapshot(snap) {
-    const s = S();
-    for (const id in snap.sws) $gameSwitches.setValue(Number(id), snap.sws[id]);
-    for (const id in snap.vars) $gameVariables.setValue(Number(id), snap.vars[id]);
-    for (const id in snap.bags) {
-        const p = s.players.find(p => String(p.id) === id);
-        if (p && p.id !== me() && p.profile) p.profile.items = snap.bags[id];
+    if (!snap || typeof snap !== 'object' || !Array.isArray(snap.battlers) || !BATTLE_PHASES.includes(snap.phase)) return false;
+    const catalog = getBattleCatalog();
+    for (const id of SYNC_SWITCHES) {
+        if (own(snap.sws, id)) $gameSwitches.setValue(id, snap.sws[id] === true);
     }
-    $gameTroop._turnCount = snap.turn;
-    $gameTroop._eventFlags = Object.assign({}, snap.flags);
-    for (const [key, data] of snap.battlers) {
-        const b = battlerOf(key);
-        if (b) applyBattler(b, data);
+    for (const id of SYNC_VARIABLES) {
+        if (!own(snap.vars, id)) continue;
+        const value = cleanVariable(snap.vars[id]);
+        if (value !== undefined) $gameVariables.setValue(id, value);
     }
-    if (snap.limit) {
-        $gameParty.setPartyLimitGauge(snap.limit[0]);
-        $gameTroop.setPartyLimitGauge(snap.limit[1]);
+    applyBags(snap.bags);
+    $gameTroop._turnCount = intIn(snap.turn, 0, 100000, $gameTroop._turnCount);
+    const flags = {};
+    $gameTroop.troop().pages.forEach((page, i) => {
+        if (own(snap.flags, i) && snap.flags[i] === true) flags[i] = true;
+    });
+    $gameTroop._eventFlags = flags;
+    const seen = new Set();
+    for (const pair of snap.battlers.slice(0, 14)) {
+        if (!Array.isArray(pair) || !isPlainObject(pair[1]) || seen.has(pair[0])) continue;
+        seen.add(pair[0]);
+        const b = battlerOf(pair[0]);
+        if (b) applyBattler(b, pair[1]);
     }
-    if (snap.bonus !== undefined) BattleManager._battleBonus = snap.bonus;
+    if (Array.isArray(snap.limit) && isNum(snap.limit[0]) && isNum(snap.limit[1])) {
+        $gameParty.setPartyLimitGauge(Math.max(0, snap.limit[0]));
+        $gameTroop.setPartyLimitGauge(Math.max(0, snap.limit[1]));
+    }
+    if (catalog.bonuses.has(snap.bonus)) BattleManager._battleBonus = snap.bonus;
     $gameTemp.clearCommonEvent();
-    if (snap.forced) {
-        for (const cmd of snap.forced) $gameTemp.forceActionQueue(cmd);
-    } else if (snap.common) {
+    const forced = Array.isArray(snap.forced) ? snap.forced.slice(0, 32).map(cleanForcedAction).filter(Boolean) : [];
+    if (forced.length) {
+        for (const cmd of forced) $gameTemp.forceActionQueue(cmd);
+    } else if (catalog.events.has(snap.common)) {
         $gameTemp._commonEventId = snap.common;
     }
-    BattleManager._createdFirstTurnActionOrders = snap.created;
-    BattleManager._enteredEndPhase = snap.entered;
+    BattleManager._createdFirstTurnActionOrders = !!snap.created;
+    BattleManager._enteredEndPhase = !!snap.entered;
     BattleManager._phase = snap.phase;
-    applyOrder(snap);
+    applyOrder(Object.assign({}, snap, { order: keyList(snap.order), next: keyList(snap.next) }));
     BattleManager.refreshStatus();
     if (SceneManager._scene._sideStatusWindows) {
         SceneManager._scene._sideStatusWindows.forEach(w => {
@@ -1567,6 +2122,14 @@ function applySnapshot(snap) {
             if (boost) boost.refresh();
         });
     }
+    return true;
+}
+
+function cleanChoice(choice) {
+    if (!choice || typeof choice !== 'object') return null;
+    const page = intIn(choice.page, 0, $gameTroop.troop().pages.length - 1, -1);
+    if (page >= 0) return { page };
+    return choice.common === true && $gameTemp.isCommonEventReserved() ? { common: true } : null;
 }
 
 function sameOrder(list, keys) {
@@ -1736,8 +2299,7 @@ alias(BattleManager, 'updateEventMain', function(orig, args) {
             const data = takeState('check', next);
             if (!data) return true;
             s.seq = next;
-            applySnapshot(data.snap);
-            s.eventChoice = data.choice;
+            s.eventChoice = applySnapshot(data.snap) ? cleanChoice(data.choice) : null;
         }
         s.needSync = false;
         s.eventRan = false;
@@ -1872,33 +2434,75 @@ alias(BattleManager, 'processTurn', function(orig, args) {
 function actionInfo(subject, action) {
     const item = action && action.item();
     if (!item) return null;
-    const data = {};
-    for (const key of Object.keys(action)) {
-        if (['_item', '_subjectActorId', '_subjectEnemyIndex', '_reflectionTarget'].contains(key)) continue;
-        const value = action[key];
-        if (value !== undefined && isPlainData(value, 0)) data[key] = value;
-    }
     return {
         subject: battlerKey(subject),
         cls: classOf(item),
         id: baseId(item),
         localId: item.id,
-        data,
+        data: {
+            _targetIndex: action._targetIndex,
+            _selectedTargetType: action._selectedTargetType || '',
+            _forcedSelectedUnit: action._forcedSelectedUnit || false
+        },
         stored: subject._storedBP || 0,
         used: subject._useBP || 0
     };
 }
 
-function buildAction(subject, info) {
-    const action = new Game_Action(subject, !!info.data._forcing);
-    Object.assign(action, info.data);
+function ownsSkill(battler, skillId) {
+    const skill = dbEntry($dataSkills, skillId);
+    if (!skill) return false;
+    if (skillId === battler.attackSkillId() || skillId === battler.guardSkillId()) return true;
+    return battler.skills().includes(skill);
+}
+
+function actionItem(subject, info) {
+    if (!info || typeof info !== 'object' || (info.cls !== 'skill' && info.cls !== 'item')) return null;
     const db = dbFor(info.cls);
-    let item = db[info.id];
-    if (subject._raidLocal && info.localId && db[info.localId] && baseId(db[info.localId]) === info.id) {
-        item = db[info.localId];
+    const base = isBaseEntry(db, info.id);
+    if (!base) return null;
+    if (info.cls === 'item' && subject._raidLocal) {
+        const local = dbEntry(db, info.localId);
+        if (local && baseId(local) === info.id && $gameParty.hasItem(local)) return local;
     }
-    action._item.setObject(item);
+    return base;
+}
+
+function canTakeAction(subject, info, item, ai) {
+    if (!item || (item.occasion !== 0 && item.occasion !== 1)) return false;
+    if (info.cls === 'item') {
+        if (!subject.isActor()) return false;
+        return subject._raidLocal ? $gameParty.hasItem(item) : (remoteBag(subject)[bagKey(item)] || 0) > 0;
+    }
+    if (ai && subject.isActor() && (Yanfly.Param.AABAIBypassRequirementSkills || []).includes(item.id)) return true;
+    return ownsSkill(subject, item.id);
+}
+
+function buildAction(subject, info) {
+    const data = info.data && typeof info.data === 'object' ? info.data : {};
+    const action = new Game_Action(subject, false);
+    action._item.setObject(actionItem(subject, info));
+    action._targetIndex = intIn(data._targetIndex, -1, 9, -1);
+    const type = data._selectedTargetType;
+    if ((type === 'ALL ENEMIES' || type === 'ALL ALLIES') && action.isSingleOrMultiple && action.isSingleOrMultiple()) {
+        action._selectedTargetType = type;
+        action._targetIndex = -1;
+    }
+    const unit = data._forcedSelectedUnit;
+    if ((unit === 'party' || unit === 'troop') && action.isSpanBothParties && action.isSpanBothParties()) {
+        action.chooseSelectionUnit(unit);
+    }
     return action;
+}
+
+function cleanBP(subject, info) {
+    const turn = S().turn;
+    const bp = Olivia.OctoBattle.BoostPoint;
+    const maxStored = Math.max(0, bp.BP_MaxStored + subject.bparam(0));
+    const total = turn.subject === subject ? (turn.stored || 0) + (turn.used || 0) : (subject._storedBP || 0) + (subject._useBP || 0);
+    const available = Math.max(0, Math.min(Math.floor(total), maxStored));
+    const used = info.cls === 'item' ? 0 : Math.max(0, Math.min(intIn(info.used, 0, 99), available, bp.BP_MaxUse));
+    return { used, stored: available - used };
 }
 
 function applyBP(subject, info) {
@@ -1948,17 +2552,9 @@ function aiAction(subject) {
 
 function validateAction(subject, info) {
     const turn = S().turn;
-    const total = (turn.stored || 0) + (turn.used || 0);
-    const used = Math.max(0, Math.min(info.used || 0, total));
-    info = Object.assign({}, info, { used, stored: total - used });
-    const db = dbFor(info.cls);
-    if (!db || !db[info.id] || (info.cls !== 'skill' && info.cls !== 'item')) return null;
-    if (info.cls === 'item') {
-        const item = db[info.id];
-        const have = subject._raidLocal ? $gameParty.hasItem(db[info.localId] || item) : (remoteBag(subject)[bagKey(item)] || 0) > 0;
-        if (!have) return null;
-    }
-    applyBP(subject, info);
+    const item = actionItem(subject, info);
+    if (!canTakeAction(subject, info, item, false)) return null;
+    applyBP(subject, cleanBP(subject, info));
     const action = buildAction(subject, info);
     subject._actions = [action];
     if (!action.isValid()) {
@@ -1966,7 +2562,7 @@ function validateAction(subject, info) {
         subject._useBP = turn.used;
         return null;
     }
-    return info;
+    return actionInfo(subject, action);
 }
 
 function hostCommit(info) {
@@ -1987,13 +2583,21 @@ function hostCommit(info) {
 function executeCommit(commit) {
     const s = S();
     closeTurnInput(true);
-    for (const id in commit.bags || {}) {
-        const p = s.players.find(p => String(p.id) === id);
-        if (p && p.id !== me() && p.profile) p.profile.items = Object.assign({}, commit.bags[id]);
-    }
+    applyBags(commit.bags);
     const subject = battlerOf(commit.subject) || BattleManager._subject;
     BattleManager._subject = subject;
     s.turn.done = true;
+    if (commit.info && s.hostSending !== commit) {
+        const ok = commit.subject === battlerKey(subject) && canTakeAction(subject, commit.info, actionItem(subject, commit.info), true);
+        commit = {
+            kind: 'commit',
+            seq: commit.seq,
+            subject: battlerKey(subject),
+            info: ok ? Object.assign({}, commit.info, cleanBP(subject, commit.info)) : null,
+            targets: Array.isArray(commit.targets) && Number.isInteger(commit.after) ? keyList(commit.targets) : null,
+            after: commit.after | 0
+        };
+    }
     seedRng(s.seq * 2 + 1);
     if (!commit.info) {
         subject.clearActions();
@@ -2266,10 +2870,65 @@ function withRewardParty(fn) {
     }
 }
 
+function raidEnemyData(enemy) {
+    const troop = dbEntry($dataTroops, S().config.troop);
+    const members = troop ? troop.members.filter(member => $dataEnemies[member.enemyId]) : [];
+    const member = members[enemy.index()];
+    return member ? dbEntry($dataEnemies, member.enemyId) : null;
+}
+
+function filterDrops(enemy, drops) {
+    const data = raidEnemyData(enemy);
+    if (!data || !Array.isArray(drops)) return [];
+    const allowed = new Map();
+    const allow = item => {
+        if (item) allowed.set(bagKey(item), (allowed.get(bagKey(item)) || 0) + 1);
+    };
+    for (const drop of data.dropItems) if (drop.kind > 0) allow(enemy.itemObject(drop.kind, drop.dataId));
+    for (const drop of data.conditionalDropItems || []) allow(drop[0]);
+    return drops.filter(item => {
+        if (!item) return false;
+        const key = bagKey(item);
+        const left = allowed.get(key) || 0;
+        if (!left) return false;
+        allowed.set(key, left - 1);
+        return true;
+    });
+}
+
 alias(Game_Enemy.prototype, 'makeDropItems', function(orig, args) {
-    if (!RaidBattle.inBattle() || !this._treasure || this._treasure.checked) return call(orig, this, args);
-    if ($gameParty._actors.some(id => id < CLONE_BASE)) return call(orig, this, args);
-    return withRewardParty(() => call(orig, this, args));
+    if (!RaidBattle.inBattle()) return call(orig, this, args);
+    lockEnemy(this);
+    let drops;
+    if (!this._treasure || this._treasure.checked || $gameParty._actors.some(id => id < CLONE_BASE)) drops = call(orig, this, args);
+    else drops = withRewardParty(() => call(orig, this, args));
+    return filterDrops(this, drops);
+});
+
+alias(BattleManager, 'makeRewards', function(orig, args) {
+    if (!RaidBattle.inBattle()) return call(orig, this, args);
+    for (const enemy of $gameTroop.members()) lockEnemy(enemy);
+    if (!getBattleCatalog().bonuses.has(this._battleBonus)) this._battleBonus = '';
+    call(orig, this, args);
+    const rewards = this._rewards;
+    const bonus = this._battleBonus || '';
+    const multiplier = type => {
+        const match = new RegExp('^' + type + ' x(\\d+)$').exec(bonus);
+        return match ? Number(match[1]) : 1;
+    };
+    let exp = 0;
+    let gold = 0;
+    for (const enemy of $gameTroop.members()) {
+        const data = raidEnemyData(enemy);
+        if (!data) continue;
+        exp += data.exp;
+        gold += data.gold;
+    }
+    const rate = $gameTroop.goldRate();
+    const maxExp = Math.ceil(exp * multiplier('EXP'));
+    const maxGold = Math.ceil(Math.ceil(gold * (isNum(rate) && rate > 0 ? rate : 0) * multiplier('Gold')) * 1.03) + 1;
+    rewards.exp = isNum(rewards.exp) ? Math.max(0, Math.min(rewards.exp, maxExp)) : 0;
+    rewards.gold = isNum(rewards.gold) ? Math.max(0, Math.min(rewards.gold, maxGold)) : 0;
 });
 
 function ensureDrops() {
@@ -2284,7 +2943,7 @@ function ensureDrops() {
         }
         if (!treasure.needPopup) continue;
         treasure.needPopup = false;
-        for (const item of treasure.item || []) {
+        for (const item of filterDrops(enemy, treasure.item)) {
             $gameParty.gainItem(item, 1);
             window.$droppeditems.push(item);
         }

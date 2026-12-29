@@ -1,4 +1,5 @@
 @echo off
-echo Starting The Trail server on port 8080
+cd /d "%~dp0"
+echo Starting The Trail server
 node server.js
 pause

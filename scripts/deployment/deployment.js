@@ -146,6 +146,23 @@ async function copy(src, dest) {
     }
 }
 
+function stripDebugTools(wwwPath) {
+    const corePath = path.join(wwwPath, 'js', 'rpg_core.js');
+    const core = fs.readFileSync(corePath, 'utf8');
+    const optionCheck = /Utils\.isOptionValid = function\(name\) \{(\r?\n)/;
+    if (!optionCheck.test(core)) throw new Error('Could not find Utils.isOptionValid in js/rpg_core.js');
+    fs.writeFileSync(corePath, core.replace(optionCheck, (match, newline) => `${match}    if (name === 'test' || name === 'btest') return 0;${newline}`));
+
+    const listPath = path.join(wwwPath, 'js', 'plugins.js');
+    const list = fs.readFileSync(listPath, 'utf8');
+    const plugins = JSON.parse(list.slice(list.indexOf('['), list.lastIndexOf(']') + 1)).filter(plugin => plugin.name !== 'Playtest');
+    fs.writeFileSync(listPath, `var $plugins =\n[\n${plugins.map(plugin => JSON.stringify(plugin)).join(',\n')}\n];\n`);
+    fs.rmSync(path.join(wwwPath, 'js', 'plugins', 'Playtest.js'), { force: true });
+
+    fs.copyFileSync(path.join(__dirname, 'SRD_SuperToolsEngine.runtime.js'), path.join(wwwPath, 'js', 'plugins', 'SRD_SuperToolsEngine.js'));
+    console.log('Removed debug mode and development plugins from the build.');
+}
+
 async function deployment(directory, platform) {
     try {
         // Config edits
@@ -262,6 +279,7 @@ async function deployment(directory, platform) {
         await copy(path.join(__dirname, extra), extraPath);
     }
 
+    stripDebugTools(wwwPath);
     await deployment(path.join(scriptsPath, "deployment"), platform);
     await execPromise(`"${process.execPath}" pre-commit.js`, {
         cwd: scriptsPath,
