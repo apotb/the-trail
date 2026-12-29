@@ -21,6 +21,12 @@ const lobbies = {
         level: 35,
         troop: 53,
         parties: []
+    },
+    "baron_smirnoff_ex": {
+        name: "Baron Smirnoff EX",
+        level: 35,
+        troop: 133,
+        parties: []
     }
 };
 
@@ -644,7 +650,7 @@ wss.on('connection', (ws) => {
                     }
 
                     const party = findPartyById(data.partyId);
-                    if (party && addPlayerToParty(ws, player, party)) {
+                    if (party && party.lobbyId === data.lobbyId && addPlayerToParty(ws, player, party)) {
                         ws.send(JSON.stringify({
                             type: "party-join",
                             success: true,

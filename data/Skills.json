@@ -5737,5 +5737,42 @@
     "successRate": 100,
     "tpCost": 0,
     "tpGain": 0
+  },
+  {
+    "id": 165,
+    "animationId": -1,
+    "damage": {
+      "critical": true,
+      "elementId": -1,
+      "formula": "// Damage Formula",
+      "type": 1,
+      "variance": 5
+    },
+    "description": "Basic attack that jumps to another enemy",
+    "effects": [
+      {
+        "code": 21,
+        "dataId": 0,
+        "value1": 1,
+        "value2": 0
+      }
+    ],
+    "hitType": 1,
+    "iconIndex": 98,
+    "message1": " attacks!",
+    "message2": "",
+    "mpCost": 0,
+    "name": "Arc Thrust",
+    "note": "<Boost Damage>\n\n<Max Mastery Level: 0>\n\n<setup action>\nmove user: first, front base, 20\nwait for movement\nmotion attack: user\naction animation: first\nwait for animation\n</setup action>\n\n<whole action>\n</whole action>\n\n<target action>\neval: if (target !== this._allTargets[0]) target.startAnimation(64, user.isActor(), 0);\naction effect\nwait for effect\n</target action>\n\n<Damage Formula>\nthis._chain = this._chain || 1;\nvalue = a.atk * 4 - b.def * 2;\nvalue /= this._chain;\nthis._chain++;\n</Damage Formula>\n\n<Custom Target Eval>\n// Fix for #9\nif (user.isEnemy()) {\n  id = Math.floor(Math.random() * foes.aliveMembers().length);\n  target = foes.aliveMembers()[id];\n}\n// Adds the selected target to the target list.\ntargets.push(target);\n// Grab the group of alive foes as candidates.\nvar members = foes.aliveMembers().filter(member => {\n  if (member.hasState(211)) return false; // Sentinel Statue\n  return true;\n});\n// Remove the target from the group of candidates.\nmembers.splice(members.indexOf(target), 1);\n// This is the number of extra targets to select with Chain Lightning.\nvar extraTargets = 1\n// Loop the extra targets.\nwhile (extraTargets--) {\n  // Grab a random foe from the alive foes.\n  var member = members[Math.floor(Math.random() * members.length)];\n  // Check to see if the member exists.\n  if (member) {\n    // Add the member to the group of targets.\n    targets.push(member);\n    // Remove the member as a viable candidate.\n    members.splice(members.indexOf(member), 1);\n  }\n}\n</Custom Target Eval>",
+    "occasion": 1,
+    "repeats": 1,
+    "requiredWtypeId1": 0,
+    "requiredWtypeId2": 0,
+    "scope": 1,
+    "speed": 0,
+    "stypeId": 0,
+    "successRate": 100,
+    "tpCost": 0,
+    "tpGain": 0
   }
 ]

@@ -16,6 +16,10 @@ const RAIDS = {
         troop: 53,
         setup: ["battle_apocalypse_1", "Victory2", "Battle3", false, true, true],
         battleback: ["Meadow", "Forest"]
+    },
+    baron_smirnoff_ex: {
+        troop: 133,
+        setup: ["battle_smirnoff", "Victory2", "Battle3", false, true, true]
     }
 };
 
@@ -434,8 +438,8 @@ Scene_RaidSelect.prototype.statusText = function() {
     const p = RaidBattle.localPlayer();
     if (s.pendingBattle) return "Starting raid...";
     if (s.timedOut || (p && p.picks.length >= p.count)) return "Waiting for other players...";
-    const left = p ? p.count - p.picks.length : 0;
-    return `Choose ${left} party member${left === 1 ? '' : 's'}`;
+    const count = p ? p.count : 0;
+    return `Choose ${count} party member${count === 1 ? '' : 's'}`;
 };
 
 Scene_RaidSelect.prototype.showLineup = function(data) {

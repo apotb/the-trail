@@ -379,6 +379,11 @@ function Scene_LobbyParties() {
 Scene_LobbyParties.prototype = Object.create(Scene_Base.prototype);
 Scene_LobbyParties.prototype.constructor = Scene_LobbyParties;
 
+var RAID_LOBBIES = {
+    55: 'baron_smirnoff_ex',
+    180: 'laeryidyean_ex'
+};
+
 var _lobbyMenu = null;
 var _lobbyCancelLock = 0;
 
@@ -452,7 +457,7 @@ function LobbyMenuOverlay(scene) {
     this._scene = scene;
     this._lobbyData = null;
     this._mapId = $gameMap.mapId();
-    this._lobbyId = 'laeryidyean_ex'; // Hardcoded for now
+    this._lobbyId = RAID_LOBBIES[this._mapId] || 'laeryidyean_ex';
     this._refreshInterval = null;
 }
 
