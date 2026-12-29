@@ -14,7 +14,44 @@ const matcher = new RegExpMatcher({
 const wss = new WebSocket.Server({ port: 8080 });
 const clients = new Map();
 
-console.log("! Server running on port 8080");
+const VERSION_FILE = path.join(__dirname, '..', 'data', 'Version.json');
+
+function versionRelease(version) {
+    if (!version || typeof version !== "object") return null;
+    const release = Number(version.release);
+    return Number.isFinite(release) ? release : null;
+}
+
+function loadServerVersion() {
+    if (!fs.existsSync(VERSION_FILE)) {
+        console.error(`! Missing ${VERSION_FILE}`);
+        process.exit(1);
+    }
+
+    let version;
+    try {
+        version = JSON.parse(fs.readFileSync(VERSION_FILE, 'utf8'));
+    } catch (err) {
+        console.error(`! Could not read ${VERSION_FILE}: ${err.message}`);
+        process.exit(1);
+    }
+
+    const release = versionRelease(version);
+    if (release == null) {
+        console.error(`! ${VERSION_FILE} is missing a release`);
+        process.exit(1);
+    }
+
+    return {
+        id: version.id || "",
+        name: version.name || "",
+        release
+    };
+}
+
+const SERVER_VERSION = loadServerVersion();
+
+console.log(`! Server running on port 8080 (${SERVER_VERSION.name || SERVER_VERSION.id || "unknown"}, release ${SERVER_VERSION.release})`);
 
 // Lobbies and Parties
 const lobbies = {
@@ -1347,6 +1384,7 @@ rl.on('line', (input) => {
 
 wss.on('connection', (ws) => {
     ws.isAlive = true;
+    ws.versionOk = false;
 
     ws.on('pong', () => {
         ws.isAlive = true;
@@ -1357,6 +1395,48 @@ wss.on('connection', (ws) => {
             const data = JSON.parse(raw.toString());
             let exclude = [ws];
             let player = clients.get(ws);
+
+            if (data.type === "hello") {
+                const clientRelease = versionRelease(data);
+                if (clientRelease !== SERVER_VERSION.release) {
+                    const clientLabel = data.name || data.id || "unknown";
+                    const serverLabel = SERVER_VERSION.name || SERVER_VERSION.id || "unknown";
+                    sendTo(ws, {
+                        type: "version-mismatch",
+                        message: `This server requires ${serverLabel} (release ${SERVER_VERSION.release}). Your game is ${clientLabel} (release ${clientRelease ?? "unknown"}).`,
+                        serverRelease: SERVER_VERSION.release,
+                        clientRelease
+                    });
+                    log(`! Rejected client with release ${clientRelease ?? "unknown"}`);
+                    ws.close(1008, "Version mismatch");
+                    return;
+                }
+                ws.versionOk = true;
+                sendTo(ws, {
+                    type: "hello-ok",
+                    release: SERVER_VERSION.release,
+                    id: SERVER_VERSION.id,
+                    name: SERVER_VERSION.name
+                });
+                return;
+            }
+
+            if (data.type === "ping") {
+                return ws.send(JSON.stringify({
+                    type: "pong",
+                    serverTime: Date.now()
+                }));
+            }
+
+            if (!ws.versionOk) {
+                sendTo(ws, {
+                    type: "version-mismatch",
+                    message: `This server requires ${SERVER_VERSION.name || SERVER_VERSION.id || "a matching version"} (release ${SERVER_VERSION.release}).`,
+                    serverRelease: SERVER_VERSION.release
+                });
+                ws.close(1008, "Version mismatch");
+                return;
+            }
             if (typeof data.type === "string" && data.type.startsWith("raid-")) {
                 if (player) handleRaidMessage(ws, player, data);
                 return;
@@ -1731,14 +1811,6 @@ wss.on('connection', (ws) => {
                     }
                 }
             } 
-
-            // Other
-            else if (data.type === "ping") {
-                return ws.send(JSON.stringify({
-                    type: "pong",
-                    serverTime: Date.now()
-                }));
-            }
 
             if (data.type === "lobby" || String(data.type).startsWith("party-")) return;
             broadcast(data, exclude);

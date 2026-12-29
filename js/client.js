@@ -32,6 +32,11 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
     socket.onopen = async () => {
         console.log("✅ Connected to server!");
         chatChannel = "global";
+        const accepted = await handshakeVersion();
+        if (!accepted) {
+            try { socket.close(); } catch (e) {}
+            return;
+        }
         await syncTimeWithServer();
         clearPlayers();
         sendPlayer();
@@ -185,6 +190,54 @@ function deletePlayer(playerId) {
         Yanfly.DespawnEvent(player);
         delete $gameTemp._players[playerId];
     }
+}
+
+function clientRelease() {
+    if (!$dataVersion) return null;
+    const release = Number($dataVersion.release);
+    return Number.isFinite(release) ? release : null;
+}
+
+function handshakeVersion() {
+    return new Promise((resolve) => {
+        let settled = false;
+        const finish = (accepted) => {
+            if (settled) return;
+            settled = true;
+            socket.removeEventListener("message", listener);
+            clearTimeout(timer);
+            resolve(accepted);
+        };
+        const rejectVersion = (message) => {
+            addChat({
+                type: "message",
+                message: message || "This server requires a different game version.",
+                time: getDate()
+            });
+            if (typeof $gameTemp !== "undefined" && $gameTemp) $gameTemp._forceDisconnect = true;
+            finish(false);
+        };
+        const listener = (event) => {
+            let data;
+            try {
+                data = JSON.parse(event.data);
+            } catch (e) {
+                return;
+            }
+            if (data.type === "hello-ok") finish(true);
+            else if (data.type === "version-mismatch") rejectVersion(data.message);
+        };
+        const timer = setTimeout(() => {
+            rejectVersion("Could not verify the server version.");
+        }, 5000);
+        socket.addEventListener("message", listener);
+        socket.send(JSON.stringify({
+            type: "hello",
+            release: clientRelease(),
+            id: $dataVersion ? $dataVersion.id : null,
+            name: $dataVersion ? $dataVersion.name : null
+        }));
+    });
 }
 
 function syncTimeWithServer() {
