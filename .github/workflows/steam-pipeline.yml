@@ -65,9 +65,9 @@ jobs:
             exit 1
           fi
           tar_flags="-czf"
-          if [ "${{ matrix.platform }}" = "mac" ]; then
-            # Windows SteamCMD cannot recreate the Mac app bundle's Unix symlinks.
-            # Store the linked framework files directly, matching the local zip deploy.
+          if [ "${{ matrix.platform }}" = "mac" ] || [ "${{ matrix.platform }}" = "linux" ]; then
+            # Windows SteamCMD cannot recreate Unix symlinks from the Mac app
+            # bundle or Linux node_modules/.bin. Store the linked files directly.
             tar_flags="-czhf"
           fi
           tar $tar_flags "${{ matrix.platform }}-build.tar.gz" -C out "$(basename "$folder")"
