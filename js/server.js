@@ -467,6 +467,16 @@ function broadcast(data, exclude = []) {
     }
 }
 
+function sendToParty(party, data, exclude = []) {
+    if (!party) return;
+    const payload = JSON.stringify(data);
+    for (const memberWS of party.members) {
+        if (memberWS.readyState === WebSocket.OPEN && !exclude.includes(memberWS)) {
+            memberWS.send(payload);
+        }
+    }
+}
+
 function log(message) {
     readline.clearLine(process.stdout, 0); // Clear current input line
     readline.cursorTo(process.stdout, 0); // Move cursor to start
@@ -580,6 +590,21 @@ wss.on('connection', (ws) => {
             }
             if (data.type === "chat") {
                 data.message = censorText(data.message);
+                data.channel = data.channel === "party" ? "party" : "global";
+                if (data.channel === "party") {
+                    const party = player && player.partyId ? findPartyById(player.partyId) : null;
+                    if (!party) {
+                        sendTo(ws, {
+                            type: "message",
+                            message: "You must be in a party to use party chat.",
+                            time: Date.now()
+                        });
+                        return;
+                    }
+                    log(`[PARTY] ${data.name}: ${data.message}`);
+                    sendToParty(party, data, exclude);
+                    return;
+                }
                 log(`${data.name}: ${data.message}`);
             } else if (data.type === "message") {
                 log(data.message);

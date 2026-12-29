@@ -5,6 +5,16 @@ let serverTimeOffset = 0;
 const MAP_CHAT_LIMIT = 10;
 const BATTLE_CHAT_LIMIT = 5;
 const CHAT_TIME = 15 * 1000;
+const CHAT_COMMANDS = [
+    { command: "/help", description: "Display all usable commands" },
+    { command: "/gc", description: "Switch to global chat" },
+    { command: "/pc", description: "Switch to party chat" }
+];
+const GLOBAL_CHAT_COLOR = "#c8c8c8";
+const PARTY_CHAT_COLOR = "#6eb6ff";
+const SYSTEM_CHAT_COLOR = "#ffffff";
+
+let chatChannel = "global";
 
 function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com", port="8080") {
     if (socket && socket.readyState === WebSocket.OPEN) return; // prevent duplicates
@@ -15,6 +25,7 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
 
     socket.onopen = async () => {
         console.log("✅ Connected to server!");
+        chatChannel = "global";
         await syncTimeWithServer();
         clearPlayers();
         sendPlayer();
@@ -127,6 +138,7 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
     socket.onclose = () => {
         console.warn("🔌 Disconnected.");
         if (typeof RaidBattle !== "undefined") RaidBattle.onDisconnected();
+        chatChannel = "global";
         addChat({
             text: "Disconnected",
             time: getDate()
@@ -179,9 +191,63 @@ function syncTimeWithServer() {
     });
 }
 
+function addSystemChat(message, channel) {
+    addChat({ type: "message", message, channel, time: getDate() });
+}
+
+function isInParty() {
+    return !!($gameTemp && $gameTemp._inParty && $gameTemp._partyId);
+}
+
+function getChatChannel() {
+    if (chatChannel === "party" && !isInParty()) chatChannel = "global";
+    return chatChannel;
+}
+
+function handleChatCommand(message) {
+    if (!message.startsWith("/")) return false;
+
+    const command = message.split(/\s+/)[0].toLowerCase();
+    if (command === "/help") {
+        addSystemChat("Help: page 1 of 1");
+        for (const entry of CHAT_COMMANDS) {
+            addSystemChat(`${entry.command} - ${entry.description}`);
+        }
+        return true;
+    }
+    if (command === "/gc") {
+        chatChannel = "global";
+        addSystemChat("Switched to global chat.", "global");
+        return true;
+    }
+    if (command === "/pc") {
+        if (!isInParty()) {
+            addSystemChat("You must be in a party to use party chat.");
+            return true;
+        }
+        chatChannel = "party";
+        addSystemChat("Switched to party chat.", "party");
+        return true;
+    }
+
+    addSystemChat("Unknown command. Type /help for a list of commands.");
+    return true;
+}
+
 async function sendChat(message) {
+    if (handleChatCommand(message)) return;
+
+    if (chatChannel === "party" && !isInParty()) {
+        chatChannel = "global";
+        addSystemChat("You must be in a party to use party chat.");
+        return;
+    }
+
+    const channel = getChatChannel();
+
     const chat = {
         type: "chat",
+        channel,
         name: API_STEAM.username(),
         message,
         time: getDate()
@@ -215,14 +281,34 @@ function addChat(chat) {
     }
 }
 
-function getChat() {
-    const limit = $gameParty.inBattle() ? BATTLE_CHAT_LIMIT : MAP_CHAT_LIMIT;
+function getChatLimit() {
+    return $gameParty.inBattle() ? BATTLE_CHAT_LIMIT : MAP_CHAT_LIMIT;
+}
+
+function getVisibleChat() {
     const chat = ($gameTemp && $gameTemp._chat) || [];
     const showAll = typeof isChatInputOpen === 'function' && isChatInputOpen();
     const visible = showAll ? chat : chat.filter(entry => getDate() - entry.time < CHAT_TIME);
-    const lines = visible.slice(-limit).reverse().map(entry => entry.text);
+    return visible.slice(-getChatLimit()).reverse();
+}
+
+function getChat() {
+    const limit = getChatLimit();
+    const lines = getVisibleChat().map(entry => entry.text);
     while (lines.length < limit) lines.push('');
     return lines;
+}
+
+function getChatLineColor(index) {
+    const entry = getVisibleChat()[index];
+    if (!entry) return null;
+    if (entry.channel === "party") return PARTY_CHAT_COLOR;
+    if (entry.channel === "global" || entry.type === "chat") return GLOBAL_CHAT_COLOR;
+    return SYSTEM_CHAT_COLOR;
+}
+
+function getChatInputColor() {
+    return SYSTEM_CHAT_COLOR;
 }
 
 function getDate() {
@@ -582,6 +668,7 @@ function representative() {
 };
 
 function disconnectFromServer() {
+    chatChannel = "global";
     if (typeof closeChatInput === 'function') closeChatInput();
     if (socket && socket.readyState === WebSocket.OPEN) {
         clearPlayers();

@@ -4,7 +4,9 @@ INTRO
 ### Online
 - Added online functionality.
   - Play on the official server, or host your own if you just want to play with friends.
+  - Create guilds and work together to achieve the highest Renown in the land.
   - Join together to take down powerful raid bosses in the game's first-ever multiplayer battles!
+  - Chat with other players, and switch to a private party or guild chat if you'd like.
 - Added Baron Smirnoff EX, a raid-exclusive encounter fought at the Northern Desert Garrison.
 
 # Alpha 19: Laeryidyean's Forest 3.0 (12/28/2026)

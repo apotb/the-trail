@@ -1120,6 +1120,7 @@ var _chatInputOpen = false;
 var _chatInputElement = null;
 var _chatInputWaitRelease = false;
 var _chatHistorySnapHideUntil = 0;
+var _chatInputPrefill = '';
 
 function isChatInputOpen() {
     return _chatInputOpen;
@@ -1136,18 +1137,20 @@ function getChatInputLine() {
     return text + caret;
 }
 
-function openChatInput() {
-    if (_chatInputOpen) return;
-    if (!(socket && socket.readyState === WebSocket.OPEN)) return;
-    if (!(SceneManager._scene instanceof Scene_Map)) return;
+function openChatInput(prefill) {
+    if (_chatInputOpen) return false;
+    if (!(socket && socket.readyState === WebSocket.OPEN)) return false;
+    if (!(SceneManager._scene instanceof Scene_Map)) return false;
 
     _chatInputOpen = true;
     _chatInputWaitRelease = true;
+    _chatInputPrefill = prefill || '';
     Input.clear();
 
     if (_lobbyMenu) _lobbyMenu.deactivateWindows();
     createChatInputElement();
     document.addEventListener('keyup', onChatOpenKeyUp, true);
+    return true;
 }
 
 function closeChatInput(send) {
@@ -1158,6 +1161,7 @@ function closeChatInput(send) {
 
     _chatInputOpen = false;
     _chatInputWaitRelease = false;
+    _chatInputPrefill = '';
     _chatHistorySnapHideUntil = Date.now() + 150;
     document.removeEventListener('keyup', onChatOpenKeyUp, true);
     Input.clear();
@@ -1238,10 +1242,40 @@ function onChatOpenKeyUp() {
     _chatInputWaitRelease = false;
     document.removeEventListener('keyup', onChatOpenKeyUp, true);
     if (_chatInputElement) {
-        _chatInputElement.value = '';
+        _chatInputElement.value = _chatInputPrefill;
+        _chatInputPrefill = '';
         focusChatInputElement();
     }
 }
+
+function isSlashChatKey(event) {
+    return event.key === '/' && !event.ctrlKey && !event.altKey && !event.metaKey;
+}
+
+function onSlashChatKeyDown(event) {
+    if (!isSlashChatKey(event) || event.repeat) return;
+    if (_chatInputOpen) return;
+    if (!(SceneManager._scene instanceof Scene_Map) || !SceneManager._scene.isActive()) return;
+    if (SceneManager.isSceneChanging()) return;
+    if ($gameMap && $gameMap.isEventRunning()) return;
+    if (!openChatInput('/')) return;
+    event.preventDefault();
+    event.stopPropagation();
+}
+
+function reserveSlashChatKeys() {
+    if (typeof Input !== 'undefined' && Input.keyMapper) {
+        delete Input.keyMapper[191];
+        delete Input.keyMapper[111];
+    }
+    if (typeof ConfigManager !== 'undefined' && ConfigManager.keyMapper) {
+        delete ConfigManager.keyMapper[191];
+        delete ConfigManager.keyMapper[111];
+    }
+}
+
+document.addEventListener('keydown', onSlashChatKeyDown, true);
+reserveSlashChatKeys();
 
 function focusChatInputElement() {
     if (!_chatInputElement) return;
@@ -1311,6 +1345,80 @@ if (typeof Scene_Battle !== 'undefined' && Scene_Battle.prototype.createHud) {
     Scene_Battle.prototype.createHud = function() {
         prepareChatHudData(window.$dataBattleHUD);
         _Online_Scene_Battle_createHud.call(this);
+    };
+}
+
+function chatHudPieceColor(sprite) {
+    const value = String(sprite['Value'] || '');
+    const chatMatch = value.match(/getChat\(\)\[(\d+)\]/);
+    if (chatMatch && typeof getChatLineColor === 'function') {
+        const color = getChatLineColor(Number(chatMatch[1]));
+        if (color) sprite._chatHudColor = color;
+        return color || sprite._chatHudColor || null;
+    }
+    if (value.includes('getChatInputLine()') && typeof getChatInputColor === 'function') {
+        return getChatInputColor();
+    }
+    return null;
+}
+
+function applyChatHudColor(sprite) {
+    const color = chatHudPieceColor(sprite);
+    if (!color || !sprite.bitmap) return false;
+    if (sprite.bitmap.textColor === color) return false;
+    sprite.bitmap.textColor = color;
+    return true;
+}
+
+const ChatHudText = typeof HUDManager !== 'undefined' && HUDManager.types && HUDManager.types.Text
+    ? HUDManager.types.Text.class
+    : null;
+
+if (ChatHudText) {
+    const _Online_Sprite_HUDText_update = ChatHudText.prototype.update;
+    ChatHudText.prototype.update = function() {
+        const colorChanged = applyChatHudColor(this);
+        _Online_Sprite_HUDText_update.call(this);
+        if (colorChanged) this.refresh();
+    };
+
+    const _Online_Sprite_HUDText_refreshProperties = ChatHudText.prototype.refreshProperties;
+    ChatHudText.prototype.refreshProperties = function() {
+        _Online_Sprite_HUDText_refreshProperties.call(this);
+        applyChatHudColor(this);
+    };
+}
+
+if (typeof ConfigManager !== 'undefined' && ConfigManager.applyKeyConfig) {
+    const _Online_ConfigManager_applyKeyConfig = ConfigManager.applyKeyConfig;
+    ConfigManager.applyKeyConfig = function() {
+        reserveSlashChatKeys();
+        _Online_ConfigManager_applyKeyConfig.call(this);
+        reserveSlashChatKeys();
+    };
+}
+
+if (typeof Window_KeyConfig !== 'undefined') {
+    const _Online_Window_KeyConfig_isKeyEnabled = Window_KeyConfig.prototype.isKeyEnabled;
+    Window_KeyConfig.prototype.isKeyEnabled = function(keyName) {
+        if (keyName === '/' || keyName === '#pD/') return false;
+        return _Online_Window_KeyConfig_isKeyEnabled.call(this, keyName);
+    };
+
+    const _Online_Window_KeyConfig_drawItemAction = Window_KeyConfig.prototype.drawItemAction;
+    Window_KeyConfig.prototype.drawItemAction = function(index) {
+        const name = this.commandName(index);
+        if (name === '/' || name === '#pD/') {
+            this.resetFontSettings();
+            this.contents.fontSize -= 8;
+            this.changeTextColor(this.textColor(Yanfly.Param.KeyConfigActionColor));
+            this.changePaintOpacity(true);
+            const rect = this.itemRectForText(index);
+            rect.y += this.lineHeight();
+            this.drawText('Chat', rect.x, rect.y, rect.width, this.itemTextAlign());
+            return;
+        }
+        _Online_Window_KeyConfig_drawItemAction.call(this, index);
     };
 }
 
