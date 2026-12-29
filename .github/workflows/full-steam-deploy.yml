@@ -1,0 +1,41 @@
+name: Full Steam deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-steam-deploy
+  cancel-in-progress: false
+
+jobs:
+  main:
+    name: The Trail
+    uses: ./.github/workflows/steam-pipeline.yml
+    with:
+      ref: main
+      upload_to_steam: true
+      steam_branch: unstable
+    secrets: inherit
+
+  demo:
+    name: The Trail Demo
+    needs: main
+    uses: ./.github/workflows/steam-pipeline.yml
+    with:
+      ref: build/demo
+      upload_to_steam: true
+      steam_branch: ''
+    secrets: inherit
+
+  playtest:
+    name: The Trail Playtest
+    needs: demo
+    uses: ./.github/workflows/steam-pipeline.yml
+    with:
+      ref: build/playtest
+      upload_to_steam: true
+      steam_branch: ''
+    secrets: inherit

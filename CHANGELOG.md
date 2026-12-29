@@ -1,4 +1,4 @@
-# Alpha 19: Laeryidyean's Forest 3.0 (??/??/2026)
+# Alpha 19: Laeryidyean's Forest 3.0 (12/28/2026)
 Merry Trailmas and happy holidays, everyone! It's been a while since the last major update, but The Trail is back and better than ever!
 
 We're kicking off the new year with a totally revamped Haven Harbor and Laeryidyean's Forest. Rather than a slog of dialogue and puzzles, Adon's finale is now an intense gauntlet that will push you to the limit on your hunt for Laeryidyean. Make your way to the coast of the new Haven Harbor and explore the watery Skeleton Cove, which will change tide based on the time. The old Laeryidyean's Forest is now known as Relic Woods, and is accessible much later in Telluria Castle Town.
@@ -92,6 +92,7 @@ A bestiary, new bosses, balance changes, progression improvements, and more awai
 - Increased rarity of Condensed Gel and rare enemy accessories.
 - Enabled real scaling by default. You can disable it by pressing F3.
 - Autosave now waits if the player is being chased by an enemy.
+- Speedster Boots, Hermes Boots, and Ice Skates increase movement speed.
 - Ethereal Flute cost changed from 10 Feral Bat Wings to 5 Bat Wings and 5 Feral Bat Wings.
 - Champion's Banquet can be skipped on subsequent playthroughs.
 - Adjusted default non-animated enemy breathing speed.

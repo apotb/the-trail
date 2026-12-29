@@ -19,4 +19,7 @@ def load(path=".env"):
 
 def get(value):
     global ENV
+    env_value = os.environ.get(value)
+    if env_value:
+        return env_value
     return ENV.get(value, value)
