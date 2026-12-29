@@ -233,5 +233,6 @@ var $plugins =
 {"name":"Titles","status":true,"description":"","parameters":{}},
 {"name":"AP_MoveSpeed","status":true,"description":"Party movement speed from the leader's equipment notetags.","parameters":{}},
 {"name":"Playtest","status":true,"description":"","parameters":{}},
-{"name":"Online","status":true,"description":"","parameters":{}}
+{"name":"Online","status":true,"description":"","parameters":{}},
+{"name":"RaidBattle","status":true,"description":"Multiplayer raid battles.","parameters":{}}
 ];

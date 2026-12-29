@@ -25,6 +25,11 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
         try {
             const data = JSON.parse(event.data);
 
+            if (typeof data.type === "string" && data.type.startsWith("raid-")) {
+                handleRaidMessage(data);
+                return;
+            }
+
             // Player data
 
             if (data.type === "player") {
@@ -92,7 +97,17 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
 
             // Internal
 
+            if (data.type === "party-update" && $gameTemp._inParty) {
+                $gameTemp._partyId = data.partyId;
+                if (typeof updateLobbyParty === "function") updateLobbyParty(data.partyId);
+            }
+
+            if (data.type === "party-ready-update" && typeof _lobbyMenu !== "undefined" && _lobbyMenu) {
+                _lobbyMenu.updateMemberReady(data);
+            }
+
             if (data.type === "disconnect") {
+                if (typeof RaidBattle !== "undefined") RaidBattle.playerDisconnected(data.id);
                 deletePlayer(data.id);
             }
 
@@ -105,12 +120,17 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
     socket.onerror = (err) => console.error("❌ WebSocket error:", err);
     socket.onclose = () => {
         console.warn("🔌 Disconnected.");
+        if (typeof RaidBattle !== "undefined") RaidBattle.onDisconnected();
         addChat({
             text: "Disconnected",
             time: getDate()
         });
-        for (const playerId in $gameTemp._players) {
-            deletePlayer(playerId.toString());
+        try {
+            for (const playerId in $gameTemp._players) {
+                deletePlayer(playerId.toString());
+            }
+        } catch (e) {
+            console.error(e);
         }
     }
 }
@@ -467,6 +487,55 @@ function partyStart() {
             type: "party-start",
         }));
     });
+}
+
+// Raids
+
+function sendRaid(type, payload={}) {
+    if (!socket || socket.readyState !== WebSocket.OPEN) return false;
+    socket.send(JSON.stringify({ ...payload, type }));
+    return true;
+}
+
+function handleRaidMessage(data) {
+    if (typeof RaidBattle === "undefined") return;
+    RaidBattle.handleMessage(data);
+}
+
+function sendRaidRoster(roster, bag) {
+    return sendRaid("raid-roster", { roster, bag });
+}
+
+function sendRaidPreview(actorId) {
+    return sendRaid("raid-preview", { actorId });
+}
+
+function sendRaidPick(actorId) {
+    return sendRaid("raid-pick", { actorId });
+}
+
+function sendRaidUnpick() {
+    return sendRaid("raid-unpick");
+}
+
+function sendRaidSelectTimeout() {
+    return sendRaid("raid-select-timeout");
+}
+
+function sendRaidAction(action) {
+    return sendRaid("raid-action", action);
+}
+
+function sendRaidState(state) {
+    return sendRaid("raid-state", state);
+}
+
+function sendRaidEventAck(epoch, seq) {
+    return sendRaid("raid-event-ack", { epoch, seq });
+}
+
+function sendRaidBattleEnd(message) {
+    return sendRaid("raid-battle-end", { message });
 }
 
 function representative() {

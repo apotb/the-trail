@@ -27,6 +27,22 @@ Game_Event.prototype.isOtherPlayer = function() {
     return this._spawned && this._spawnMapId === '172' && this._spawnEventId === '3';
 };
 
+___Game_Event__prototype__erase___ = Game_Event.prototype.erase;
+Game_Event.prototype.erase = function() {
+    const spriteset = SceneManager._scene && SceneManager._scene._spriteset;
+    if (!spriteset || spriteset.destroyBShadow) return ___Game_Event__prototype__erase___.call(this);
+    // Players can disconnect while the map is preserved behind a battle.
+    const map = SceneManager._preserved && SceneManager._preserved._spriteset;
+    spriteset.destroyBShadow = function(id, character) {
+        if (map && map.destroyBShadow) map.destroyBShadow(id, character);
+    };
+    try {
+        return ___Game_Event__prototype__erase___.call(this);
+    } finally {
+        delete spriteset.destroyBShadow;
+    }
+};
+
 //=============================================================================
 // Game_Player
 //=============================================================================
@@ -88,6 +104,42 @@ Game_Map.prototype.isRaidMap = function() {
     return $gameSystem._raidMaps.includes(this.mapId());
 };
 
+___Game_Map__prototype__setup___ = Game_Map.prototype.setup;
+Game_Map.prototype.setup = function(mapId) {
+    const leavingRaidMap = this.mapId() !== mapId && this.isRaidMap();
+    ___Game_Map__prototype__setup___.call(this, mapId);
+    if (leavingRaidMap && $gameTemp._inParty) {
+        $gameTemp._leavePartyOnTransfer = true;
+        autoLeaveParty();
+    }
+};
+
+async function autoLeaveParty() {
+    const temp = $gameTemp;
+    if (!temp._leavePartyOnTransfer || temp._autoLeavingParty) return;
+    if (typeof RaidBattle !== 'undefined' && RaidBattle.isActive()) return;
+    if (!temp._inParty) {
+        temp._leavePartyOnTransfer = false;
+        return;
+    }
+    if (Date.now() < (temp._autoLeaveRetry || 0)) return;
+    temp._autoLeavingParty = true;
+    const result = socket && socket.readyState === WebSocket.OPEN ? await leaveParty() : { success: true };
+    temp._autoLeavingParty = false;
+    if (!result.success && result.message === "Cannot leave during a raid.") {
+        temp._autoLeaveRetry = Date.now() + 1000;
+        return;
+    }
+    temp._leavePartyOnTransfer = false;
+    if (result.success || result.message === "Not in a party") {
+        temp._inParty = false;
+        temp._partyId = null;
+        temp._isReady = false;
+        temp._openLobbyMenu = false;
+        if (_lobbyMenu && temp === $gameTemp) _lobbyMenu.loadLobbyData(_lobbyMenu._lobbyId);
+    }
+}
+
 //=============================================================================
 // Scene_Menu
 //=============================================================================
@@ -117,18 +169,15 @@ Scene_Map.prototype.onMapLoaded = function() {
     }
 };
 
-___Scene_Map__prototype__start___ = Scene_Map.prototype.start;
-Scene_Map.prototype.start = function() {
-    ___Scene_Map__prototype__start___.call(this);
-    if ($gameTemp._openLobbyMenu) {
-        $gameTemp._openLobbyMenu = false;
-        openLobbyMenu();
-    }
-};
-
 ___Scene_Map__prototype__update___ = Scene_Map.prototype.update;
 Scene_Map.prototype.update = function() {
     ___Scene_Map__prototype__update___.call(this);
+    autoLeaveParty();
+    // A preserved map skips start() when returning from the menu.
+    if ($gameTemp._openLobbyMenu && !SceneManager.isSceneChanging() && this.isActive()) {
+        $gameTemp._openLobbyMenu = false;
+        if (!$gameTemp._leavePartyOnTransfer) openLobbyMenu();
+    }
     updateChatInput();
     updateLobbyMenu();
 };
@@ -365,6 +414,7 @@ function requestLobbyMenu() {
 
 function openLobbyMenu() {
     if (_lobbyMenu || !(SceneManager._scene instanceof Scene_Map)) return;
+    if (typeof RaidBattle !== 'undefined' && RaidBattle.isActive()) return;
     _lobbyCancelLock = 20;
     Input.clear();
     _lobbyMenu = new LobbyMenuOverlay(SceneManager._scene);
@@ -381,9 +431,27 @@ function updateLobbyMenu() {
     if (_lobbyMenu) _lobbyMenu.update();
 }
 
+function closeLobbyMenuForRaid() {
+    $gameTemp._openLobbyMenu = false;
+    closeChatInput();
+    closeLobbyMenu();
+    Input.clear();
+    $gameTemp.clearDestination();
+}
+
+function finishRaidLobby(partyId) {
+    $gameTemp._isReady = false;
+    if (partyId !== undefined) {
+        $gameTemp._partyId = partyId;
+        $gameTemp._inParty = !!partyId;
+    }
+    $gameTemp._openLobbyMenu = true;
+}
+
 function LobbyMenuOverlay(scene) {
     this._scene = scene;
     this._lobbyData = null;
+    this._mapId = $gameMap.mapId();
     this._lobbyId = 'laeryidyean_ex'; // Hardcoded for now
     this._refreshInterval = null;
 }
@@ -501,11 +569,19 @@ LobbyMenuOverlay.prototype.browseCommand = function() {
     }
 };
 
+LobbyMenuOverlay.prototype.leftLobbyMap = function() {
+    if (this._mapId === $gameMap.mapId()) return false;
+    $gameTemp._leavePartyOnTransfer = true;
+    autoLeaveParty();
+    return true;
+};
+
 LobbyMenuOverlay.prototype.createCommand = async function() {
     const result = await createParty(this._lobbyId);
     if (result && result.success) {
         $gameTemp._inParty = true;
         $gameTemp._partyId = result.partyId; // Store party ID
+        if (this.leftLobbyMap()) return;
         await this.refreshLobbyMenu();
     } else {
         this.activateCommandWindow();
@@ -541,11 +617,33 @@ LobbyMenuOverlay.prototype.refreshCommand = function() {
     this.activateCommandWindow();
 };
 
+LobbyMenuOverlay.prototype.requiredRaidMembers = function() {
+    var parties = this._partyListWindow ? this._partyListWindow._parties : [];
+    var party = parties.find(p => p.id === $gameTemp._partyId);
+    var isLeader = party && party.id === API_STEAM.userId();
+    var size = party && party.members ? Math.max(party.members.length, 2) : 2;
+    // Later joins can only lower a player's pick count, so the current size is the largest it can be.
+    if (size === 2) return 2;
+    if (size === 3) return isLeader ? 2 : 1;
+    return 1;
+};
+
 LobbyMenuOverlay.prototype.readyCommand = async function() {
+    var required = this.requiredRaidMembers();
+    if (RaidBattle.livingMembers().length < required) {
+        SoundManager.playBuzzer();
+        addChat({
+            type: "message",
+            message: `[PARTY] You need at least ${required} living party member${required === 1 ? '' : 's'} to ready up.`,
+            time: getDate()
+        });
+        this.activateCommandWindow();
+        return;
+    }
     const result = await partyReady();
+    if (!this._commandWindow) return;
     if (result && result.success) {
         $gameTemp._isReady = true;
-        this.loadLobbyData(this._lobbyId);
         this._commandWindow.refresh();
     }
     this.activateCommandWindow();
@@ -553,19 +651,40 @@ LobbyMenuOverlay.prototype.readyCommand = async function() {
 
 LobbyMenuOverlay.prototype.unreadyCommand = async function() {
     const result = await partyUnready();
+    if (!this._commandWindow) return;
     if (result && result.success) {
         $gameTemp._isReady = false;
-        this.loadLobbyData(this._lobbyId);
         this._commandWindow.refresh();
     }
     this.activateCommandWindow();
 };
 
+function updateLobbyParty(partyId) {
+    if (typeof RaidBattle !== 'undefined' && RaidBattle.session && RaidBattle.session.partyId !== undefined) {
+        RaidBattle.session.partyId = partyId;
+    }
+    if (_lobbyMenu) _lobbyMenu.loadLobbyData(_lobbyMenu._lobbyId);
+}
+
+LobbyMenuOverlay.prototype.updateMemberReady = function(data) {
+    if (!this._partyListWindow || !this._commandWindow) return;
+    var party = (this._partyListWindow._parties || []).find(p => p.id === data.partyId);
+    var member = party && party.members && party.members.find(m => m && m.id === data.playerId);
+    if (!member) return;
+    member.ready = data.ready;
+    this._partyDetailWindow.refresh();
+    this._commandWindow.refresh();
+};
+
 LobbyMenuOverlay.prototype.startCommand = async function() {
     const result = await partyStart();
     if (result && result.success) {
-        // Handle party start (e.g., transfer to battle map)
-        console.log("Party started!", result);
+        closeLobbyMenuForRaid();
+        return;
+    }
+    if (result && result.message) {
+        SoundManager.playBuzzer();
+        addChat({ type: "message", message: `[PARTY] ${result.message}`, time: getDate() });
     }
     this.activateCommandWindow();
 };
@@ -599,10 +718,11 @@ LobbyMenuOverlay.prototype.onPartyJoin = async function() {
         if (result && result.success) {
             $gameTemp._inParty = true;
             $gameTemp._partyId = result.partyId; // Store party ID
+            if (this.leftLobbyMap()) return;
             sendPlayer(); // Update server with current player data
             await this.refreshLobbyMenu();
         } else {
-            this._partyListWindow.activate();
+            if (this._partyListWindow) this._partyListWindow.activate();
         }
     }
 };
@@ -787,7 +907,7 @@ Window_PartyList.prototype.drawItem = function(index) {
     var rect = this.itemRectForText(index);
     var partyName = party.name || 'Unknown Party';
     var memberCount = party.members ? party.members.length : 0;
-    var text = partyName + ' (' + memberCount + '/4)';
+    var text = partyName + ' (' + memberCount + '/4)' + (party.inRaid ? ' - In Raid' : '');
     
     this.resetTextColor();
     this.drawText(text, rect.x, rect.y, rect.width);

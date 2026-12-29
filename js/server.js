@@ -30,15 +30,347 @@ function findPartyById(partyId) {
     return parties.find(p => p.id === partyId);
 }
 
+const MAX_PARTY_SIZE = 4;
+const RAID_SELECT_TIME = 60 * 1000;
+const RAID_TIMEOUT_GRACE = 3 * 1000;
+
+function sendTo(ws, data) {
+    if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(data));
+}
+
+function partyChat(ws, message) {
+    sendTo(ws, { type: "message", message: `[PARTY] ${message}`, time: Date.now() });
+}
+
+function sendPartyReadyUpdate(ws, party, player) {
+    sendTo(ws, {
+        type: "party-ready-update",
+        partyId: party.id,
+        playerId: player.id,
+        ready: player.ready
+    });
+}
+
 function addPlayerToParty(ws, player, party) {
     if (!player || !party) return false;
     if (party.members.includes(ws)) return false;
+    if (party.members.length >= MAX_PARTY_SIZE || party.inRaid) return false;
     
     player.ready = false;
     player.partyId = party.id;
     clients.set(ws, player);
     party.members.push(ws);
     return true;
+}
+
+function removePlayerFromParty(ws, player, party) {
+    party.members = party.members.filter(m => m !== ws);
+    player.partyId = null;
+    player.ready = false;
+    if (party.members.length === 0) {
+        const lobby = lobbies[party.lobbyId];
+        if (lobby) lobby.parties = lobby.parties.filter(p => p !== party);
+        const index = parties.indexOf(party);
+        if (index !== -1) parties.splice(index, 1);
+        return;
+    }
+    if (party.id !== player.id) return;
+    const leader = clients.get(party.members[0]);
+    party.id = leader.id;
+    party.name = `${leader.name}'s Party`;
+    for (const memberWS of party.members) {
+        const memberPlayer = clients.get(memberWS);
+        if (memberPlayer) memberPlayer.partyId = party.id;
+    }
+    log(`! ${leader.name} is now the leader of "${party.name}"`);
+}
+
+function notifyPartyLeave(party, player, disconnected, leaderChanged) {
+    const leader = leaderChanged && clients.get(party.members[0]);
+    for (const memberWS of party.members) {
+        partyChat(memberWS, `${player.name} left the party${disconnected ? " (disconnected)" : ""}`);
+        if (leader) partyChat(memberWS, `${leader.name} is now the party leader.`);
+    }
+    sendPartyUpdate(party);
+}
+
+function sendPartyUpdate(party) {
+    for (const memberWS of party.members) {
+        sendTo(memberWS, { type: "party-update", partyId: party.id });
+    }
+}
+
+// Raids
+
+const raids = new Map();
+let nextRaidId = 1;
+
+function raidPickCounts(size) {
+    if (size === 2) return [2, 2];
+    if (size === 3) return [2, 1, 1];
+    return Array(size).fill(1);
+}
+
+function raidFor(ws) {
+    const player = clients.get(ws);
+    return player && player.raidId ? raids.get(player.raidId) : null;
+}
+
+function sendRaid(raid, data, exclude) {
+    const payload = JSON.stringify(data);
+    for (const member of raid.players) {
+        if (member.connected && member.ws !== exclude && member.ws.readyState === WebSocket.OPEN) {
+            member.ws.send(payload);
+        }
+    }
+}
+
+function connectedRaidPlayers(raid) {
+    return raid.players.filter(member => member.connected);
+}
+
+function raidMember(raid, ws) {
+    return raid.players.find(member => member.ws === ws);
+}
+
+function raidHost(raid) {
+    return raid.players.find(member => member.id === raid.hostId);
+}
+
+function raidPreview(entry) {
+    return entry ? entry.preview : null;
+}
+
+function raidSelectState(raid) {
+    return raid.players.map(member => ({
+        id: member.id,
+        name: member.name,
+        count: member.count,
+        connected: member.connected,
+        picks: member.picks.map(raidPreview),
+        preview: member.preview
+    }));
+}
+
+function sendRaidSelectUpdate(raid) {
+    sendRaid(raid, { type: "raid-select-update", players: raidSelectState(raid) });
+}
+
+function startRaid(party) {
+    const lobby = lobbies[party.lobbyId];
+    const members = party.members.slice().sort((a, b) => {
+        const aid = clients.get(a).id === party.id ? 0 : 1;
+        const bid = clients.get(b).id === party.id ? 0 : 1;
+        return aid - bid;
+    });
+    const counts = raidPickCounts(members.length);
+    const raidId = nextRaidId++;
+    const raid = {
+        id: raidId,
+        party,
+        lobbyId: party.lobbyId,
+        troop: lobby.troop,
+        phase: "select",
+        hostId: party.id,
+        deadline: Date.now() + RAID_SELECT_TIME,
+        timer: null,
+        players: members.map((ws, i) => {
+            const player = clients.get(ws);
+            player.raidId = raidId;
+            return {
+                ws,
+                id: player.id,
+                name: player.name,
+                count: counts[i],
+                connected: true,
+                roster: [],
+                picks: [],
+                preview: null,
+                bag: {}
+            };
+        })
+    };
+    raids.set(raid.id, raid);
+    party.inRaid = true;
+    sendRaid(raid, {
+        type: "raid-select-start",
+        raidId: raid.id,
+        lobbyId: raid.lobbyId,
+        name: lobby.name,
+        troop: raid.troop,
+        hostId: raid.hostId,
+        deadline: raid.deadline,
+        players: raidSelectState(raid)
+    });
+    raid.timer = setTimeout(() => raidSelectTimeout(raid), RAID_SELECT_TIME);
+}
+
+function raidAutoPick(member) {
+    for (const entry of member.roster) {
+        if (member.picks.length >= member.count) break;
+        if (!member.picks.some(pick => pick.actorId === entry.actorId)) member.picks.push(entry);
+    }
+    member.preview = null;
+}
+
+function raidMemberDone(member) {
+    return member.picks.length >= member.count ||
+        (!member.connected && member.roster.length === 0) ||
+        (member.roster.length > 0 && member.picks.length >= member.roster.length);
+}
+
+function checkRaidSelectDone(raid) {
+    if (raid.phase === "select" && raid.players.every(raidMemberDone)) startRaidBattle(raid);
+}
+
+function raidSelectTimeout(raid) {
+    if (raid.phase !== "select") return;
+    sendRaid(raid, { type: "raid-select-timeout" });
+    raid.timer = setTimeout(() => {
+        if (raid.phase !== "select") return;
+        raid.players.forEach(raidAutoPick);
+        startRaidBattle(raid);
+    }, RAID_TIMEOUT_GRACE);
+}
+
+function startRaidBattle(raid) {
+    clearTimeout(raid.timer);
+    raid.players.forEach(raidAutoPick);
+    const lineup = [];
+    for (const member of raid.players) {
+        for (const pick of member.picks) {
+            lineup.push({ ownerId: member.id, actorId: pick.actorId, snapshot: pick.snapshot });
+        }
+    }
+    if (lineup.length === 0) return endRaid(raid, "The raid could not start.");
+    raid.phase = "battle";
+    raid.lineup = lineup.map(slot => ({ ownerId: slot.ownerId, actorId: slot.actorId }));
+    sendRaid(raid, {
+        type: "raid-battle-start",
+        raidId: raid.id,
+        lobbyId: raid.lobbyId,
+        troop: raid.troop,
+        hostId: raid.hostId,
+        seed: Math.floor(Math.random() * 0x7fffffff),
+        players: raid.players.map(member => ({ id: member.id, name: member.name, connected: member.connected, bag: member.bag })),
+        lineup
+    });
+    log(`! Raid ${raid.id} battle started with ${raid.players.length} players`);
+}
+
+function endRaid(raid, message) {
+    clearTimeout(raid.timer);
+    raids.delete(raid.id);
+    const party = raid.party;
+    party.inRaid = false;
+    for (const member of connectedRaidPlayers(raid)) {
+        const player = clients.get(member.ws);
+        if (player) {
+            player.raidId = null;
+            player.ready = false;
+        }
+    }
+    for (const ws of party.members) {
+        const player = clients.get(ws);
+        if (player) player.ready = false;
+    }
+    for (const member of connectedRaidPlayers(raid)) {
+        const player = clients.get(member.ws);
+        sendTo(member.ws, {
+            type: "raid-ended",
+            partyId: player ? player.partyId || null : null,
+            message: message || null
+        });
+        if (message) partyChat(member.ws, message);
+    }
+    log(`! Raid ${raid.id} ended`);
+}
+
+function leaveRaid(ws) {
+    const raid = raidFor(ws);
+    if (!raid) return;
+    const member = raidMember(raid, ws);
+    const player = clients.get(ws);
+    if (player) player.raidId = null;
+    if (!member || !member.connected) return;
+    member.connected = false;
+    const remaining = connectedRaidPlayers(raid);
+    if (remaining.length === 0) return endRaid(raid);
+    if (raid.phase === "select") {
+        if (remaining.length < 2) return endRaid(raid, "Raid canceled. Not enough players remain.");
+        if (raid.hostId === member.id) raid.hostId = remaining[0].id;
+        raidAutoPick(member);
+        sendRaid(raid, { type: "raid-player-left", id: member.id, hostId: raid.hostId });
+        sendRaidSelectUpdate(raid);
+        return checkRaidSelectDone(raid);
+    }
+    if (raid.hostId === member.id) raid.hostId = remaining[0].id;
+    sendRaid(raid, { type: "raid-player-left", id: member.id, hostId: raid.hostId });
+}
+
+function handleRaidMessage(ws, player, data) {
+    const raid = raidFor(ws);
+    if (!raid) return;
+    const member = raidMember(raid, ws);
+    if (!member || !member.connected) return;
+    const host = raidHost(raid);
+    const isHost = raid.hostId === member.id;
+
+    switch (data.type) {
+        case "raid-roster":
+            if (raid.phase !== "select") return;
+            member.roster = Array.isArray(data.roster) ? data.roster : [];
+            member.bag = data.bag || {};
+            member.picks = member.picks.filter(pick => member.roster.some(entry => entry.actorId === pick.actorId));
+            if (member.roster.length === 0) member.count = 0;
+            checkRaidSelectDone(raid);
+            break;
+        case "raid-preview":
+            if (raid.phase !== "select" || member.picks.length >= member.count) return;
+            member.preview = raidPreview(member.roster.find(entry => entry.actorId === data.actorId));
+            sendRaid(raid, { type: "raid-select-update", players: raidSelectState(raid) }, ws);
+            break;
+        case "raid-pick": {
+            if (raid.phase !== "select" || member.picks.length >= member.count) return;
+            const entry = member.roster.find(e => e.actorId === data.actorId);
+            if (!entry || member.picks.includes(entry)) return;
+            member.picks.push(entry);
+            member.preview = null;
+            sendRaidSelectUpdate(raid);
+            checkRaidSelectDone(raid);
+            break;
+        }
+        case "raid-unpick":
+            if (raid.phase !== "select" || member.picks.length === 0) return;
+            member.picks.pop();
+            sendRaidSelectUpdate(raid);
+            break;
+        case "raid-select-timeout":
+            if (raid.phase !== "select") return;
+            raidAutoPick(member);
+            sendRaidSelectUpdate(raid);
+            checkRaidSelectDone(raid);
+            break;
+        case "raid-action": {
+            if (raid.phase !== "battle" || !host) return;
+            const slot = raid.lineup[data.slot];
+            if (!slot || slot.ownerId !== member.id) return;
+            sendTo(host.ws, { ...data, from: member.id });
+            break;
+        }
+        case "raid-state":
+            if (raid.phase !== "battle" || !isHost) return;
+            sendRaid(raid, data, ws);
+            break;
+        case "raid-event-ack":
+            if (raid.phase !== "battle" || !host || isHost) return;
+            sendTo(host.ws, { ...data, from: member.id });
+            break;
+        case "raid-battle-end":
+            if (raid.phase !== "battle" || !isHost) return;
+            endRaid(raid, data.message);
+            break;
+    }
 }
 
 // Ping interval, prevents idle timeouts
@@ -180,6 +512,10 @@ wss.on('connection', (ws) => {
             const data = JSON.parse(raw.toString());
             let exclude = [ws];
             let player = clients.get(ws);
+            if (typeof data.type === "string" && data.type.startsWith("raid-")) {
+                if (player) handleRaidMessage(ws, player, data);
+                return;
+            }
             if (data.type === "chat") {
                 // Check and censor profanity
                 if (matcher.hasMatch(data.message)) {
@@ -197,10 +533,12 @@ wss.on('connection', (ws) => {
                 // Merge new player data with existing, preserving party info
                 let player = clients.get(ws) || {};
                 const partyId = player.partyId; // Preserve existing partyId
+                const raidId = player.raidId;
                 player = {
                     ...player,
                     ...data,
-                    partyId: partyId // Restore partyId
+                    partyId: partyId, // Restore partyId
+                    raidId
                 };
                 clients.set(ws, player);
 
@@ -343,63 +681,20 @@ wss.on('connection', (ws) => {
                         return;
                     }
                     const party = findPartyById(player.partyId);
+                    if (party && party.inRaid) {
+                        ws.send(JSON.stringify({
+                            type: "party-leave",
+                            success: false,
+                            message: "Cannot leave during a raid."
+                        }));
+                        return;
+                    }
                     if (party) {
-                        // If the party leader leaves, disband the party
-                        if (party.id === player.id) {
-                            // Notify all party members
-                            for (const memberWS of party.members) {
-                                if (memberWS !== ws && memberWS.readyState === WebSocket.OPEN) {
-                                    const memberPlayer = clients.get(memberWS);
-                                    memberPlayer.partyId = null;
-                                    clients.set(memberWS, memberPlayer);
-                                    memberWS.send(JSON.stringify({
-                                        type: "message",
-                                        message: `[PARTY] The party leader left. Party disbanded.`,
-                                        time: Date.now()
-                                    }));
-                                }
-                            }
-                            // Clear the leader's partyId
-                            player.partyId = null;
-                            clients.set(ws, player);
-                            ws.send(JSON.stringify({
-                                type: "message",
-                                message: `[PARTY] You disbanded your party.`,
-                                time: Date.now()
-                            }));
-                            // Remove party from lobby and global parties list
-                            const lobby = lobbies[party.lobbyId];
-                            if (lobby) {
-                                lobby.parties = lobby.parties.filter(p => p.id !== party.id);
-                            }
-                            const partyIndex = parties.indexOf(party);
-                            if (partyIndex !== -1) {
-                                parties.splice(partyIndex, 1);
-                            }
-                            log(`! Party "${party.name}" disbanded (leader left)`);
-                        } else {
-                            // Just remove the player from the party
-                            party.members = party.members.filter(m => m !== ws);
-                            player.partyId = null;
-                            clients.set(ws, player);
-                            // Notify remaining party members
-                            for (const memberWS of party.members) {
-                                if (memberWS.readyState === WebSocket.OPEN) {
-                                    memberWS.send(JSON.stringify({
-                                        type: "message",
-                                        message: `[PARTY] ${player.name} left the party`,
-                                        time: Date.now()
-                                    }));
-                                }
-                            }
-                            // Send message to departing player
-                            ws.send(JSON.stringify({
-                                type: "message",
-                                message: `[PARTY] You left the party.`,
-                                time: Date.now()
-                            }));
-                            log(`- ${player.name} left party "${party.name}"`);
-                        }
+                        const wasLeader = party.id === player.id;
+                        log(`- ${player.name} left party "${party.name}"`);
+                        removePlayerFromParty(ws, player, party);
+                        notifyPartyLeave(party, player, false, wasLeader);
+                        partyChat(ws, "You left the party.");
                         ws.send(JSON.stringify({
                             type: "party-leave",
                             success: true
@@ -423,7 +718,7 @@ wss.on('connection', (ws) => {
                     }));
                 }
             } else if (data.type === "party-ready") {
-                if (!player) return;
+                if (!player || raidFor(ws)) return;
                 player.ready = true;
                 clients.set(ws, player);
                 const party = findPartyById(player.partyId);
@@ -435,11 +730,12 @@ wss.on('connection', (ws) => {
                             message: `[PARTY] ${player.name} is ready!`,
                             time: Date.now()
                         }));
+                        sendPartyReadyUpdate(memberWS, party, player);
                     }
                 }
                 log(`✓ ${player.name} of ${party?.name} has readied up!`);
             } else if (data.type === "party-unready") {
-                if (!player) return;
+                if (!player || raidFor(ws)) return;
                 player.ready = false;
                 clients.set(ws, player);
                 const party = findPartyById(player.partyId);
@@ -451,12 +747,21 @@ wss.on('connection', (ws) => {
                             message: `[PARTY] ${player.name} is not ready.`,
                             time: Date.now()
                         }));
+                        sendPartyReadyUpdate(memberWS, party, player);
                     }
                 }
                 log(`✗ ${player.name} of ${party?.name} has unreadied.`);
             } else if (data.type === "party-start") {
                 if (!player) return;
                 const party = findPartyById(player?.partyId);
+                if (!party || party.id !== player.id || party.inRaid) {
+                    ws.send(JSON.stringify({
+                        type: "party-start",
+                        success: false,
+                        message: "Cannot start the raid."
+                    }));
+                    return;
+                }
                 if (party) {
                     if (party.members.length < 2) {
                         ws.send(JSON.stringify({
@@ -469,13 +774,10 @@ wss.on('connection', (ws) => {
                         const memberPlayer = clients.get(m);
                         return memberPlayer?.ready;
                     })) {
+                        sendTo(ws, { type: "party-start", success: true });
                         // Notify all party members
                         for (const memberWS of party.members) {
                             if (memberWS.readyState === WebSocket.OPEN) {
-                                memberWS.send(JSON.stringify({
-                                    type: "party-start",
-                                    success: true
-                                }));
                                 memberWS.send(JSON.stringify({
                                     type: "message",
                                     message: `[PARTY] ${party.name} is starting the battle!`,
@@ -484,6 +786,7 @@ wss.on('connection', (ws) => {
                             }
                         }
                         log(`! ${party.name} is starting: ${lobbies[party.lobbyId].name}!`);
+                        startRaid(party);
                     } else {
                         ws.send(JSON.stringify({
                             type: "party-start",
@@ -503,9 +806,10 @@ wss.on('connection', (ws) => {
                 }));
             }
 
+            if (data.type === "lobby" || String(data.type).startsWith("party-")) return;
             broadcast(data, exclude);
         } catch (err) {
-            console.warn("❌ Invalid message:", raw);
+            console.warn("❌ Invalid message:", String(raw).slice(0, 200), err.message);
         }
     });
 
@@ -517,50 +821,19 @@ wss.on('connection', (ws) => {
         if (player.partyId) {
             const party = findPartyById(player.partyId);
             if (party) {
-                // If the party leader left, disband the party
-                if (party.id === player.id) {
-                    // Notify all party members that the party is disbanded
-                    for (const memberWS of party.members) {
-                        if (memberWS !== ws && memberWS.readyState === WebSocket.OPEN) {
-                            const memberPlayer = clients.get(memberWS);
-                            memberPlayer.partyId = null;
-                            clients.set(memberWS, memberPlayer);
-                            memberWS.send(JSON.stringify({
-                                type: "message",
-                                message: `[PARTY] The party leader left. Party disbanded.`,
-                                time: Date.now()
-                            }));
-                        }
-                    }
-                    // Remove party from lobby and global parties list
-                    const lobby = lobbies[party.lobbyId];
-                    if (lobby) {
-                        lobby.parties = lobby.parties.filter(p => p.id !== party.id);
-                    }
-                    const partyIndex = parties.indexOf(party);
-                    if (partyIndex !== -1) {
-                        parties.splice(partyIndex, 1);
-                    }
-                    log(`! Party "${party.name}" disbanded (leader disconnected)`);
+                const wasLeader = party.id === player.id;
+                log(`- ${player.name} removed from party "${party.name}" (disconnected)`);
+                removePlayerFromParty(ws, player, party);
+                if (party.inRaid) {
+                    if (wasLeader) sendPartyUpdate(party);
                 } else {
-                    // Just remove the player from the party
-                    party.members = party.members.filter(m => m !== ws);
-                    // Notify remaining party members
-                    for (const memberWS of party.members) {
-                        if (memberWS.readyState === WebSocket.OPEN) {
-                            memberWS.send(JSON.stringify({
-                                type: "message",
-                                message: `[PARTY] ${player.name} left the party (disconnected)`,
-                                time: Date.now()
-                            }));
-                        }
-                    }
-                    log(`- ${player.name} removed from party "${party.name}" (disconnected)`);
+                    notifyPartyLeave(party, player, true, wasLeader);
                 }
             }
         }
 
         log(`${player.name} left the game`);
+        leaveRaid(ws);
         clients.delete(ws);
         broadcast({
             type: "message",

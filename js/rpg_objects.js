@@ -241,6 +241,7 @@ Game_System.prototype.initialize = function() {
     this._moonRespawn = false;
     this._moonRespawnList = [];
     this._statues = [];
+    this._raidMaps = [];
 };
 
 Game_System.prototype.isJapanese = function() {
