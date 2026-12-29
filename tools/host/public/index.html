@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Trail Server</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <form id="login-form" class="panel">
+      <h1>The Trail Server</h1>
+      <label>Password
+        <input id="password" type="password" autocomplete="current-password" required>
+      </label>
+      <button class="primary" type="submit">Log in</button>
+      <p id="login-error" class="error"></p>
+    </form>
+  </main>
+
+  <div id="dashboard" hidden>
+    <header class="topbar">
+      <h1>The Trail Server</h1>
+      <nav class="tabs">
+        <button data-tab="overview" class="active">Overview</button>
+        <button data-tab="admin">Admin</button>
+        <button data-tab="guilds">Guilds</button>
+        <button data-tab="leaderboards">Leaderboards</button>
+        <button data-tab="files">Files</button>
+      </nav>
+      <button id="logout">Log out</button>
+    </header>
+
+    <p id="notice" class="notice" hidden></p>
+
+    <main class="content">
+      <section id="tab-overview">
+        <div class="cards">
+          <article class="panel">
+            <h2>Game server</h2>
+            <p class="state" id="server-state"></p>
+            <p class="muted" id="server-detail"></p>
+            <div class="row">
+              <button data-target="server" data-action="start">Start</button>
+              <button data-target="server" data-action="stop" class="danger">Stop</button>
+              <button data-target="server" data-action="restart">Restart</button>
+            </div>
+          </article>
+          <article class="panel">
+            <h2>Cloudflare tunnel</h2>
+            <p class="state" id="tunnel-state"></p>
+            <p class="muted" id="tunnel-detail"></p>
+            <div class="row">
+              <button data-target="tunnel" data-action="start">Start</button>
+              <button data-target="tunnel" data-action="stop" class="danger">Stop</button>
+              <button data-target="tunnel" data-action="restart">Restart</button>
+            </div>
+          </article>
+          <article class="panel">
+            <h2>Both</h2>
+            <p class="state" id="public-state"></p>
+            <p class="muted" id="public-detail"></p>
+            <div class="row">
+              <button data-target="both" data-action="start">Start both</button>
+              <button data-target="both" data-action="stop" class="danger">Stop both</button>
+              <button data-target="both" data-action="restart">Restart both</button>
+              <button id="test-alert">Send test alert</button>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <h2>Players online <span id="player-count" class="muted"></span></h2>
+          <div id="players" class="players"></div>
+        </article>
+      </section>
+
+      <section id="tab-admin" hidden>
+        <div class="cards">
+          <article class="panel">
+            <h2>Players <span id="admin-player-count" class="muted"></span></h2>
+            <div id="admin-players" class="info-list"></div>
+          </article>
+          <article class="panel">
+            <h2>Lobbies <span id="lobby-count" class="muted"></span></h2>
+            <div id="lobbies" class="info-list"></div>
+          </article>
+        </div>
+        <div class="cards">
+          <article class="panel">
+            <h2>Server</h2>
+            <div class="row">
+              <button data-command="backup">Back up now</button>
+            </div>
+            <form data-form="say" class="stack">
+              <label>Broadcast message
+                <input name="message" maxlength="200" required>
+              </label>
+              <button type="submit" class="primary">Send</button>
+            </form>
+          </article>
+
+          <article class="panel">
+            <h2>Moderation</h2>
+            <form id="moderation" class="stack">
+              <label>Player ID
+                <input name="target" list="player-ids" autocomplete="off" required>
+                <datalist id="player-ids"></datalist>
+              </label>
+              <label>Duration (optional)
+                <input name="duration" placeholder="30m, 12h, 7d, 2w">
+              </label>
+              <label>Reason (optional)
+                <input name="reason" maxlength="120">
+              </label>
+              <div class="row">
+                <button type="submit" value="kick">Kick</button>
+                <button type="submit" value="mute">Mute</button>
+                <button type="submit" value="unmute">Unmute</button>
+                <button type="submit" value="ban" class="danger">Ban</button>
+                <button type="submit" value="unban">Unban</button>
+              </div>
+            </form>
+            <div class="row">
+              <button data-open-file="data/bans.json">View bans</button>
+              <button data-open-file="data/mutes.json">View mutes</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="tab-guilds" hidden>
+        <article class="panel">
+          <h2>Manage guild</h2>
+          <form id="guild" class="inline-form">
+            <label>Guild ID
+              <input name="guild" inputmode="numeric" pattern="\d+" required>
+            </label>
+            <label>Field to reset
+              <select name="field">
+                <option value="name">Name</option>
+                <option value="tag">Tag</option>
+                <option value="description">Description</option>
+                <option value="motd">MOTD</option>
+                <option value="renown">Renown</option>
+              </select>
+            </label>
+            <label id="renown-field" hidden>Renown amount
+              <input name="amount" inputmode="numeric" pattern="\d*" placeholder="0">
+            </label>
+            <div class="row">
+              <button type="submit" value="guild-reset">Reset field</button>
+              <button type="submit" value="guild-disband" class="danger">Disband guild</button>
+            </div>
+          </form>
+        </article>
+        <h2 class="section-title">Guilds <span id="guild-count" class="muted"></span></h2>
+        <div id="guilds" class="cards"></div>
+      </section>
+
+      <section id="tab-leaderboards" hidden>
+        <article class="panel">
+          <h2>Clear leaderboard scores</h2>
+          <form id="clear-scores" data-form="leaderboard-clear" class="inline-form">
+            <label>Player ID
+              <input name="target" list="player-ids" autocomplete="off" required>
+            </label>
+            <label>Leaderboard
+              <select name="board" id="board">
+                <option value="">All leaderboards</option>
+              </select>
+            </label>
+            <button type="submit" class="danger">Clear scores</button>
+          </form>
+        </article>
+        <h2 class="section-title">Leaderboards</h2>
+        <div id="leaderboards" class="cards"></div>
+      </section>
+
+      <article class="panel" id="log-panel">
+        <div class="panel-head">
+          <h2>Logs</h2>
+          <div class="row">
+            <select id="log-filter" aria-label="Log filter">
+              <option value="">All</option>
+              <option value="server">Game server</option>
+              <option value="tunnel">Tunnel</option>
+              <option value="host">Host</option>
+            </select>
+            <label class="inline"><input type="checkbox" id="log-follow" checked> Follow</label>
+          </div>
+        </div>
+        <pre id="logs" class="logs"></pre>
+      </article>
+
+      <section id="tab-files" hidden>
+        <article class="panel">
+          <div class="panel-head">
+            <div id="breadcrumbs" class="breadcrumbs"></div>
+            <button id="refresh-files">Refresh</button>
+          </div>
+          <table class="files">
+            <thead><tr><th>Name</th><th>Size</th><th>Modified</th></tr></thead>
+            <tbody id="file-list"></tbody>
+          </table>
+        </article>
+        <article class="panel" id="file-view" hidden>
+          <div class="panel-head">
+            <h2 id="file-name"></h2>
+            <div class="row">
+              <a id="file-download" class="button" download>Download</a>
+              <button id="file-close">Close</button>
+            </div>
+          </div>
+          <p id="file-meta" class="muted"></p>
+          <pre id="file-content" class="logs"></pre>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="confirm">
+    <form method="dialog">
+      <p id="confirm-text"></p>
+      <div class="row end">
+        <button value="cancel">Cancel</button>
+        <button value="ok" class="danger">Confirm</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

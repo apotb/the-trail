@@ -18,6 +18,8 @@ const DATA_DIR = path.join(ROOT_DIR, 'data');
 // Kept outside js/ so live server data is never bundled into a deployment.
 const SERVER_DIR = path.join(ROOT_DIR, 'server');
 const DEV_MODE = process.argv.includes('--dev');
+// Set by tools/host/host.js, which drives the console over a pipe.
+const HOSTED = process.argv.includes('--host');
 const STORE_DIR = path.join(SERVER_DIR, DEV_MODE ? 'dev' : 'data');
 const BACKUP_DIR = DEV_MODE ? path.join(STORE_DIR, 'backup') : path.join(SERVER_DIR, 'backup');
 const CONFIG_FILE = path.join(SERVER_DIR, 'server.properties');
@@ -2228,12 +2230,83 @@ wss.on('close', () => {
     clearInterval(maintenanceInterval);
 });
 
+if (HOSTED) {
+    const startedAt = Date.now();
+    const statusFile = path.join(STORE_DIR, 'status.json');
+    const writeStatus = () => {
+        const now = Date.now();
+        const status = {
+            pid: process.pid,
+            version: SERVER_VERSION,
+            onlineMode: CONFIG.onlineMode,
+            players: clients.size,
+            maxPlayers: CONFIG.maxPlayers,
+            online: [...clients.values()].map(player => ({
+                id: player.id,
+                name: player.name,
+                map: player.mapName || `Map ${player.mapId}`,
+                party: player.partyId ? findPartyById(player.partyId)?.name || "Unknown" : ""
+            })),
+            lobbies: Object.values(lobbies).map(lobby => ({
+                name: lobby.name,
+                parties: lobby.parties.map(party => ({
+                    name: party.name,
+                    members: party.members.map(ws => clients.get(ws)).filter(Boolean).map(member => ({ name: member.name, ready: !!member.ready }))
+                }))
+            })),
+            guilds: guilds.map(guild => ({
+                id: guild.id,
+                name: guild.name,
+                level: guildLevel(guild.renown),
+                renown: guild.renown,
+                members: guild.members.length,
+                maxMembers: MAX_GUILD_SIZE,
+                private: !!guild.private,
+                tag: guild.tag || "",
+                description: guild.description || "",
+                motd: guild.motd || "",
+                roster: guild.members.map(member => ({ id: member.id, name: member.name, leader: member.id === guild.leaderId }))
+            })),
+            leaderboards: LEADERBOARDS.map(board => {
+                const entries = Object.entries(leaderboards[board]).map(([id, entry]) => ({
+                    id, name: entry.name, value: entry.value, banned: !!bans[id] && (!bans[id].until || bans[id].until > now)
+                })).sort((a, b) => b.value - a.value);
+                return { name: board, total: entries.length, entries: entries.slice(0, LEADERBOARD_SIZE) };
+            }),
+            startedAt,
+            uptime: Math.floor((now - startedAt) / 1000),
+            updatedAt: now
+        };
+        try {
+            fs.mkdirSync(STORE_DIR, { recursive: true });
+            fs.writeFileSync(`${statusFile}.tmp`, JSON.stringify(status, null, 2));
+            fs.renameSync(`${statusFile}.tmp`, statusFile);
+        } catch (err) {
+            if (allow("server", "status-error", 1, 60000)) console.error(`! Could not write status: ${err.message}`);
+        }
+    };
+    const startStatus = () => {
+        writeStatus();
+        setInterval(writeStatus, 3000).unref();
+    };
+    if (wss.address()) startStatus();
+    else wss.once('listening', startStatus);
+    process.on('exit', () => {
+        try { fs.rmSync(statusFile, { force: true }); } catch {}
+    });
+}
+
 // Setup command interface
 const rl = readline.createInterface({
     input: process.stdin,
-    output: process.stdout
+    output: process.stdout,
+    ...(HOSTED ? { terminal: false } : {})
 });
 
+if (HOSTED) {
+    rl.prompt = () => {};
+    rl.on('close', () => runCommand('stop', []));
+}
 rl.setPrompt('> ');
 rl.prompt();
 

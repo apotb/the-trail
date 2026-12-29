@@ -14,6 +14,7 @@
     "deploy-mac": "npm run mac && npm run vdf",
     "server": "node js/server.js",
     "server:dev": "node js/server.js --dev",
+    "host": "node tools/host/host.js",
     "compress-bgm": "node scripts/compress-bgm.js",
     "png": "oxipng -r --strip all -o 4 img icon/icon.png",
     "quest-editor": "node tools/quest-editor/server.js",
