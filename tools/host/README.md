@@ -47,7 +47,7 @@ If another device cannot connect, allow Node.js through Windows Firewall on priv
 
 Alerts are sent when the game server or tunnel crashes, when a restart succeeds or fails, and when the public address stops responding.
 
-The host cannot send an alert if the whole PC or home internet is down. For that, use an outside monitor such as UptimeRobot against `https://the-trail.apotb.com`. The game server answers plain web requests with HTTP `426`, so configure the monitor to treat `426` as up.
+The host cannot send an alert if the whole PC or home internet is down. For that, use an outside monitor such as UptimeRobot against `https://play.thetrailrpg.com`. The game server answers plain web requests with HTTP `426`, so configure the monitor to treat `426` as up.
 
 ## Auto-start
 

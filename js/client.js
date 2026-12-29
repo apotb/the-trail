@@ -4,7 +4,7 @@ let serverTimeOffset = 0;
 let online = null; // { id, name, dev } once logged in
 let steamTicket = null;
 
-const OFFICIAL_HOST = "the-trail.apotb.com";
+const OFFICIAL_HOST = "play.thetrailrpg.com";
 const OFFICIAL_SERVER_URL = `wss://${OFFICIAL_HOST}`;
 // Increase this when docs/privacy.html or docs/terms.html changes to ask players to accept again.
 const ONLINE_TERMS_VERSION = 1;
