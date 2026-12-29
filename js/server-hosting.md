@@ -2,6 +2,8 @@
 
 The Trail includes the server used for online play, so you can host a private game for friends.
 
+Servers you host are unofficial. They are run by you, the host, and you are responsible for your server, its players, and the data it stores. Do not present an unofficial server as official. Players accept The Trail's [Online Terms of Service](https://docs.thetrailrpg.com/terms.html) and [Privacy Policy](https://docs.thetrailrpg.com/privacy.html) before connecting.
+
 ## Requirements
 
 Install [Node.js](https://nodejs.org/) version 18 or newer on the computer that will host the server.

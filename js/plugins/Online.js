@@ -169,7 +169,7 @@ Scene_Map.prototype.onMapLoaded = function() {
     ___Scene_Map__prototype__onMapLoaded___.call(this);
     closeChatInput();
     closeLobbyMenu();
-    if (!$gameTemp._forceDisconnect) startMultiplayerConnection();
+    if (!$gameTemp._forceDisconnect && hasAcceptedOnlineTerms()) startMultiplayerConnection();
     // Drop other players left over from a save; the server resends any who are still here.
     clearPlayers();
     if (isOnline()) sendPlayer();
@@ -179,6 +179,11 @@ ___Scene_Map__prototype__update___ = Scene_Map.prototype.update;
 Scene_Map.prototype.update = function() {
     ___Scene_Map__prototype__update___.call(this);
     autoLeaveParty();
+    if (!$gameTemp._forceDisconnect && needsOnlineTermsPrompt() && this.isActive() && !this.isBusy() &&
+            !SceneManager.isSceneChanging() && !$gamePlayer.isTransferring()) {
+        openOnlineTerms('map');
+        return;
+    }
     // A preserved map skips start() when returning from the menu.
     if ($gameTemp._openLobbyMenu && !SceneManager.isSceneChanging() && this.isActive()) {
         $gameTemp._openLobbyMenu = false;
@@ -222,6 +227,174 @@ Game_Temp.prototype.reserveCommonEvent = function(commonEventId) {
         return;
     }
     ___Game_Temp__prototype__reserveCommonEvent___.call(this, commonEventId);
+};
+
+//=============================================================================
+// Scene_OnlineTerms
+//=============================================================================
+
+const ONLINE_TERMS_TEXT = "Online features connect to The Trail's servers and use your Steam account. Please read the Privacy Policy and Terms of Service.";
+
+function openOnlineTerms(next) {
+    Input.clear();
+    SceneManager.push(Scene_OnlineTerms);
+    SceneManager.prepareNextScene(next);
+}
+
+function openOnlineTermsLink(url) {
+    if (typeof require !== 'undefined') {
+        require('nw.gui').Shell.openExternal(url);
+    } else {
+        window.open(url, '_blank');
+    }
+}
+
+function connectToMainServer() {
+    $gameTemp._inParty = false;
+    $gameTemp._forceDisconnect = false;
+    SceneManager.push(Scene_Map);
+    startMultiplayerConnection();
+}
+
+function Scene_OnlineTerms() {
+    this.initialize.apply(this, arguments);
+}
+
+window.Scene_OnlineTerms = Scene_OnlineTerms;
+Scene_OnlineTerms.prototype = Object.create(Scene_MenuBase.prototype);
+Scene_OnlineTerms.prototype.constructor = Scene_OnlineTerms;
+
+Scene_OnlineTerms.prototype.initialize = function() {
+    Scene_MenuBase.prototype.initialize.call(this);
+    this._next = 'map';
+};
+
+Scene_OnlineTerms.prototype.prepare = function(next) {
+    this._next = next || 'map';
+};
+
+Scene_OnlineTerms.prototype.create = function() {
+    Scene_MenuBase.prototype.create.call(this);
+    const width = Math.min(760, Graphics.boxWidth);
+    this._textWindow = new Window_OnlineTermsText(width);
+    this._commandWindow = new Window_OnlineTermsCommand(width);
+    this._commandWindow.setHandler('privacy', this.privacyCommand.bind(this));
+    this._commandWindow.setHandler('terms', this.termsCommand.bind(this));
+    this._commandWindow.setHandler('accept', this.acceptCommand.bind(this));
+    this._commandWindow.setHandler('decline', this.declineCommand.bind(this));
+    const x = (Graphics.boxWidth - width) / 2;
+    const y = (Graphics.boxHeight - this._textWindow.height - this._commandWindow.height) / 2;
+    this._textWindow.x = this._commandWindow.x = x;
+    this._textWindow.y = y;
+    this._commandWindow.y = y + this._textWindow.height;
+    this.addWindow(this._textWindow);
+    this.addWindow(this._commandWindow);
+};
+
+Scene_OnlineTerms.prototype.privacyCommand = function() {
+    openOnlineTermsLink(PRIVACY_POLICY_URL);
+    this._commandWindow.markOpened('privacy');
+    this._commandWindow.activate();
+};
+
+Scene_OnlineTerms.prototype.termsCommand = function() {
+    openOnlineTermsLink(TERMS_OF_SERVICE_URL);
+    this._commandWindow.markOpened('terms');
+    this._commandWindow.activate();
+};
+
+Scene_OnlineTerms.prototype.acceptCommand = function() {
+    if (!this._commandWindow.canAccept()) return this._commandWindow.activate();
+    saveOnlineTerms(true);
+    Input.clear();
+    if (this._next === 'main') {
+        connectToMainServer();
+    } else if (this._next === 'connect') {
+        SceneManager.goto(Scene_ConnectAddress);
+        SceneManager.prepareNextScene();
+    } else {
+        this.popScene();
+        // The preserved map does not run onMapLoaded again, so connect here.
+        if (!$gameTemp._forceDisconnect) startMultiplayerConnection();
+    }
+};
+
+Scene_OnlineTerms.prototype.declineCommand = function() {
+    saveOnlineTerms(false);
+    Input.clear();
+    this.popScene();
+};
+
+function Window_OnlineTermsText() {
+    this.initialize.apply(this, arguments);
+}
+
+Window_OnlineTermsText.prototype = Object.create(Window_Base.prototype);
+Window_OnlineTermsText.prototype.constructor = Window_OnlineTermsText;
+
+Window_OnlineTermsText.prototype.initialize = function(width) {
+    Window_Base.prototype.initialize.call(this, 0, 0, width, this.fittingHeight(1));
+    const lines = this.wrap(ONLINE_TERMS_TEXT, this.contentsWidth());
+    this.height = this.fittingHeight(lines.length + 1);
+    this.createContents();
+    this.resetFontSettings();
+    this.changeTextColor(this.systemColor());
+    this.drawText('Online Play', 0, 0, this.contentsWidth(), 'center');
+    this.resetTextColor();
+    lines.forEach((line, i) => this.drawText(line, 0, (i + 1) * this.lineHeight(), this.contentsWidth(), 'center'));
+};
+
+Window_OnlineTermsText.prototype.wrap = function(text, width) {
+    const lines = [];
+    let line = '';
+    for (const word of text.split(' ')) {
+        const next = line ? `${line} ${word}` : word;
+        if (line && this.textWidth(next) > width) {
+            lines.push(line);
+            line = word;
+        } else {
+            line = next;
+        }
+    }
+    if (line) lines.push(line);
+    return lines;
+};
+
+function Window_OnlineTermsCommand() {
+    this.initialize.apply(this, arguments);
+}
+
+Window_OnlineTermsCommand.prototype = Object.create(Window_Command.prototype);
+Window_OnlineTermsCommand.prototype.constructor = Window_OnlineTermsCommand;
+
+Window_OnlineTermsCommand.prototype.initialize = function(width) {
+    this._termsWidth = width;
+    this._opened = { privacy: false, terms: false };
+    Window_Command.prototype.initialize.call(this, 0, 0);
+};
+
+Window_OnlineTermsCommand.prototype.markOpened = function(symbol) {
+    this._opened[symbol] = true;
+    this.refresh();
+};
+
+Window_OnlineTermsCommand.prototype.canAccept = function() {
+    return this._opened.privacy && this._opened.terms;
+};
+
+Window_OnlineTermsCommand.prototype.windowWidth = function() {
+    return this._termsWidth;
+};
+
+Window_OnlineTermsCommand.prototype.itemTextAlign = function() {
+    return 'center';
+};
+
+Window_OnlineTermsCommand.prototype.makeCommandList = function() {
+    this.addCommand('View Privacy Policy', 'privacy');
+    this.addCommand('View Terms of Service', 'terms');
+    this.addCommand('Accept', 'accept', this.canAccept());
+    this.addCommand('Decline', 'decline');
 };
 
 //=============================================================================
@@ -272,14 +445,13 @@ Scene_Online.prototype.actorCommand = function() {
 };
 
 Scene_Online.prototype.mainServerCommand = function() {
-    $gameTemp._inParty = false;
-    $gameTemp._forceDisconnect = false;
-    SceneManager.push(Scene_Map);
-    startMultiplayerConnection();
+    if (!hasAcceptedOnlineTerms()) return openOnlineTerms('main');
+    connectToMainServer();
     this._commandWindow.activate();
 };
 
 Scene_Online.prototype.connectCommand = function() {
+    if (!hasAcceptedOnlineTerms()) return openOnlineTerms('connect');
     SceneManager.push(Scene_ConnectAddress);
     SceneManager.prepareNextScene();
 };

@@ -6,6 +6,10 @@ let steamTicket = null;
 
 const OFFICIAL_HOST = "the-trail.apotb.com";
 const OFFICIAL_SERVER_URL = `wss://${OFFICIAL_HOST}`;
+// Increase this when docs/privacy.html or docs/terms.html changes to ask players to accept again.
+const ONLINE_TERMS_VERSION = 1;
+const PRIVACY_POLICY_URL = "https://docs.thetrailrpg.com/privacy.html";
+const TERMS_OF_SERVICE_URL = "https://docs.thetrailrpg.com/terms.html";
 const DEBUG_MAP_IDS = [1, 165]; // Developer Room, Tester Tower
 const REQUEST_TIMEOUT = 5000;
 const MAP_CHAT_LIMIT = 10;
@@ -77,7 +81,42 @@ function parseServerAddress(input) {
     return { url: `${secure ? "wss" : "ws"}://${url.host}`, host, official: false };
 }
 
+ConfigManager.onlineTerms = null;
+
+const _client_ConfigManager_makeData = ConfigManager.makeData;
+ConfigManager.makeData = function() {
+    const config = _client_ConfigManager_makeData.call(this);
+    config.onlineTerms = this.onlineTerms;
+    return config;
+};
+
+const _client_ConfigManager_applyData = ConfigManager.applyData;
+ConfigManager.applyData = function(config) {
+    _client_ConfigManager_applyData.call(this, config);
+    const terms = config.onlineTerms;
+    this.onlineTerms = terms && typeof terms.accepted === "boolean" && Number.isInteger(terms.version)
+        ? { accepted: terms.accepted, version: terms.version }
+        : null;
+};
+
+function hasAcceptedOnlineTerms() {
+    const terms = ConfigManager.onlineTerms;
+    return !!terms && terms.accepted && terms.version === ONLINE_TERMS_VERSION;
+}
+
+// A saved decline stays in place; only unanswered or outdated acceptances prompt automatically.
+function needsOnlineTermsPrompt() {
+    const terms = ConfigManager.onlineTerms;
+    return !terms || (terms.accepted && terms.version !== ONLINE_TERMS_VERSION);
+}
+
+function saveOnlineTerms(accepted) {
+    ConfigManager.onlineTerms = { accepted: !!accepted, version: ONLINE_TERMS_VERSION };
+    ConfigManager.save();
+}
+
 function startMultiplayerConnection(address) {
+    if (!hasAcceptedOnlineTerms()) return false;
     if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return false; // prevent duplicates
     const server = address ? parseServerAddress(address) : { url: OFFICIAL_SERVER_URL, host: OFFICIAL_HOST, official: true };
     if (!server) return false;
