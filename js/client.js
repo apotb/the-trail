@@ -102,6 +102,12 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
                 if (typeof updateLobbyParty === "function") updateLobbyParty(data.partyId);
             }
 
+            if (data.type === "lobby-update" && typeof _lobbyMenu !== "undefined" && _lobbyMenu) {
+                if (!data.lobbyId || data.lobbyId === _lobbyMenu._lobbyId) {
+                    _lobbyMenu.loadLobbyData(_lobbyMenu._lobbyId);
+                }
+            }
+
             if (data.type === "party-ready-update" && typeof _lobbyMenu !== "undefined" && _lobbyMenu) {
                 _lobbyMenu.updateMemberReady(data);
             }

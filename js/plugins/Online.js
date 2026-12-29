@@ -677,7 +677,10 @@ LobbyMenuOverlay.prototype.updateMemberReady = function(data) {
     if (!this._partyListWindow || !this._commandWindow) return;
     var party = (this._partyListWindow._parties || []).find(p => p.id === data.partyId);
     var member = party && party.members && party.members.find(m => m && m.id === data.playerId);
-    if (!member) return;
+    if (!member) {
+        this.loadLobbyData(this._lobbyId);
+        return;
+    }
     member.ready = data.ready;
     this._partyDetailWindow.refresh();
     this._commandWindow.refresh();

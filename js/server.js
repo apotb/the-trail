@@ -146,12 +146,18 @@ function notifyPartyLeave(party, player, disconnected, leaderChanged) {
         if (leader) partyChat(memberWS, `${leader.name} is now the party leader.`);
     }
     sendPartyUpdate(party);
+    notifyLobbyUpdate(party.lobbyId);
 }
 
 function sendPartyUpdate(party) {
     for (const memberWS of party.members) {
         sendTo(memberWS, { type: "party-update", partyId: party.id });
     }
+}
+
+function notifyLobbyUpdate(lobbyId) {
+    if (!lobbyId) return;
+    broadcast({ type: "lobby-update", lobbyId });
 }
 
 // Raids
@@ -246,6 +252,7 @@ function startRaid(party) {
     };
     raids.set(raid.id, raid);
     party.inRaid = true;
+    notifyLobbyUpdate(party.lobbyId);
     sendRaid(raid, {
         type: "raid-select-start",
         raidId: raid.id,
@@ -317,6 +324,7 @@ function endRaid(raid, message) {
     raids.delete(raid.id);
     const party = raid.party;
     party.inRaid = false;
+    notifyLobbyUpdate(party.lobbyId);
     for (const member of connectedRaidPlayers(raid)) {
         const player = clients.get(member.ws);
         if (player) {
@@ -675,6 +683,7 @@ wss.on('connection', (ws) => {
                             message: `[PARTY] You created a party: ${party.name}`,
                             time: Date.now()
                         }));
+                        notifyLobbyUpdate(party.lobbyId);
                         log(`+ Party created in ${lobby.name} by ${player.name}`);
                     }
                 }
@@ -716,6 +725,8 @@ wss.on('connection', (ws) => {
                                 }));
                             }
                         }
+                        sendPartyUpdate(party);
+                        notifyLobbyUpdate(party.lobbyId);
                         log(`+ ${player.name} joined ${party.name} in ${lobbies[party.lobbyId].name}`);
                     } else {
                         ws.send(JSON.stringify({
@@ -739,6 +750,7 @@ wss.on('connection', (ws) => {
                 party.name = name;
                 party.customName = true;
                 sendPartyUpdate(party);
+                notifyLobbyUpdate(party.lobbyId);
                 for (const memberWS of party.members) {
                     partyChat(memberWS, `Party renamed to ${party.name}.`);
                 }
@@ -756,6 +768,7 @@ wss.on('connection', (ws) => {
                 }
                 party.password = cleanPartyText(data.password);
                 sendPartyUpdate(party);
+                notifyLobbyUpdate(party.lobbyId);
                 const locked = !!party.password;
                 for (const memberWS of party.members) {
                     partyChat(memberWS, locked ? "Party password updated." : "Party password cleared.");
@@ -826,6 +839,7 @@ wss.on('connection', (ws) => {
                         sendPartyReadyUpdate(memberWS, party, player);
                     }
                 }
+                if (party) notifyLobbyUpdate(party.lobbyId);
                 log(`✓ ${player.name} of ${party?.name} has readied up!`);
             } else if (data.type === "party-unready") {
                 if (!player || raidFor(ws)) return;
@@ -843,6 +857,7 @@ wss.on('connection', (ws) => {
                         sendPartyReadyUpdate(memberWS, party, player);
                     }
                 }
+                if (party) notifyLobbyUpdate(party.lobbyId);
                 log(`✗ ${player.name} of ${party?.name} has unreadied.`);
             } else if (data.type === "party-start") {
                 if (!player) return;
