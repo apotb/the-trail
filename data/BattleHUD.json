@@ -83,7 +83,7 @@
     },
     "id": 2,
     "x": 304,
-    "y": 705
+    "y": 675
   },
   {
     "type": "Text",
@@ -126,7 +126,7 @@
     },
     "id": 3,
     "x": 304,
-    "y": 675
+    "y": 645
   },
   {
     "type": "Text",
@@ -169,7 +169,7 @@
     },
     "id": 3,
     "x": 304,
-    "y": 645
+    "y": 615
   },
   {
     "type": "Text",
@@ -212,7 +212,7 @@
     },
     "id": 3,
     "x": 304,
-    "y": 615
+    "y": 585
   },
   {
     "type": "Text",
@@ -255,6 +255,49 @@
     },
     "id": 3,
     "x": 304,
-    "y": 585
+    "y": 555
+  },
+  {
+    "type": "Text",
+    "Value": "${getChatInputLine()}",
+    "Condition": "isChatInputOpen()",
+    "Layer": "0",
+    "Font": "GameFont",
+    "Max Width": "600",
+    "Align": "left",
+    "Font Size": "18",
+    "Text Color": "#ffffff",
+    "Text Alpha": "255",
+    "Outline Color": "#000000",
+    "Outline Alpha": "127",
+    "animateInfo": {
+      "x": {
+        "spd": 5,
+        "loop": true,
+        "min": 0,
+        "max": 0
+      },
+      "y": {
+        "spd": 0,
+        "loop": false,
+        "min": 0,
+        "max": 0
+      },
+      "s": {
+        "spd": 0,
+        "loop": false,
+        "min": 1,
+        "max": 1
+      },
+      "r": {
+        "spd": 0,
+        "loop": false,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "id": 6,
+    "x": 304,
+    "y": 705
   }
 ]

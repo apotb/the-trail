@@ -176,7 +176,10 @@ function addChat(chat) {
 }
 
 function getChat() {
-    return $gameTemp._chat.filter(chat => getDate() - chat.time < CHAT_TIME).slice(-($gameParty.inBattle() ? BATTLE_CHAT_LIMIT : MAP_CHAT_LIMIT)).reverse().map(chat => chat.text);
+    const limit = $gameParty.inBattle() ? BATTLE_CHAT_LIMIT : MAP_CHAT_LIMIT;
+    const lines = $gameTemp._chat.filter(chat => getDate() - chat.time < CHAT_TIME).slice(-limit).reverse().map(chat => chat.text);
+    while (lines.length < limit) lines.push('');
+    return lines;
 }
 
 function getDate() {
@@ -459,6 +462,7 @@ function representative() {
 };
 
 function disconnectFromServer() {
+    if (typeof closeChatInput === 'function') closeChatInput();
     if (socket && socket.readyState === WebSocket.OPEN) {
         clearPlayers();
         socket.close(1000, "Client closed connection"); // Normal close code

@@ -73,6 +73,12 @@ Game_Player.prototype.getOffVehicle = function() {
     ___Game_Player__prototype__getOffVehicle___.call(this);
 };
 
+___Game_Player__prototype__canMove___ = Game_Player.prototype.canMove;
+Game_Player.prototype.canMove = function() {
+    if (isChatInputOpen()) return false;
+    return ___Game_Player__prototype__canMove___.call(this);
+};
+
 //=============================================================================
 // Game_Map
 //=============================================================================
@@ -101,11 +107,53 @@ Scene_Menu.prototype.commandLobby = function() {
 ___Scene_Map__prototype__onMapLoaded___ = Scene_Map.prototype.onMapLoaded;
 Scene_Map.prototype.onMapLoaded = function() {
     ___Scene_Map__prototype__onMapLoaded___.call(this);
+    closeChatInput();
     if (!(socket && socket.readyState === WebSocket.OPEN) && !$gameTemp._forceDisconnect) startMultiplayerConnection(API_STEAM.username());
     if (socket && socket.readyState === WebSocket.OPEN) {
         clearPlayers();
         sendPlayer();
     }
+};
+
+___Scene_Map__prototype__update___ = Scene_Map.prototype.update;
+Scene_Map.prototype.update = function() {
+    ___Scene_Map__prototype__update___.call(this);
+    updateChatInput();
+};
+
+___Scene_Map__prototype__stop___ = Scene_Map.prototype.stop;
+Scene_Map.prototype.stop = function() {
+    closeChatInput();
+    ___Scene_Map__prototype__stop___.call(this);
+};
+
+___Scene_Map__prototype__isMenuEnabled___ = Scene_Map.prototype.isMenuEnabled;
+Scene_Map.prototype.isMenuEnabled = function() {
+    if (isChatInputOpen()) return false;
+    return ___Scene_Map__prototype__isMenuEnabled___.call(this);
+};
+
+___Scene_Map__prototype__isMapTouchOk___ = Scene_Map.prototype.isMapTouchOk;
+Scene_Map.prototype.isMapTouchOk = function() {
+    if (isChatInputOpen()) return false;
+    return ___Scene_Map__prototype__isMapTouchOk___.call(this);
+};
+
+___Scene_Map__prototype__updateButtonEvents___ = Scene_Map.prototype.updateButtonEvents;
+Scene_Map.prototype.updateButtonEvents = function() {
+    if (isChatInputOpen()) return;
+    if (___Scene_Map__prototype__updateButtonEvents___) {
+        ___Scene_Map__prototype__updateButtonEvents___.call(this);
+    }
+};
+
+___Game_Temp__prototype__reserveCommonEvent___ = Game_Temp.prototype.reserveCommonEvent;
+Game_Temp.prototype.reserveCommonEvent = function(commonEventId) {
+    if (commonEventId === 68) {
+        openChatInput();
+        return;
+    }
+    ___Game_Temp__prototype__reserveCommonEvent___.call(this, commonEventId);
 };
 
 //=============================================================================
@@ -704,6 +752,189 @@ Window_PartyDetail.prototype.open = function() {
     this.refresh();
     Window_Base.prototype.open.call(this);
 };
+
+//=============================================================================
+// Chat Input
+//=============================================================================
+
+const CHAT_MAX_LENGTH = 200;
+
+var _chatInputOpen = false;
+var _chatInputElement = null;
+var _chatInputWaitRelease = false;
+
+function isChatInputOpen() {
+    return _chatInputOpen;
+}
+
+function getChatInputLine() {
+    if (!_chatInputOpen) return '';
+    const text = _chatInputElement ? _chatInputElement.value : '';
+    const caret = Math.floor(Date.now() / 500) % 2 === 0 ? '|' : '';
+    return text + caret;
+}
+
+function openChatInput() {
+    if (_chatInputOpen) return;
+    if (!(socket && socket.readyState === WebSocket.OPEN)) return;
+    if (!(SceneManager._scene instanceof Scene_Map)) return;
+
+    _chatInputOpen = true;
+    _chatInputWaitRelease = true;
+    Input.clear();
+
+    createChatInputElement();
+    document.addEventListener('keyup', onChatOpenKeyUp, true);
+}
+
+function closeChatInput(send) {
+    if (!_chatInputOpen && !_chatInputElement) return;
+
+    const message = _chatInputElement ? _chatInputElement.value.trim() : '';
+    destroyChatInputElement();
+
+    _chatInputOpen = false;
+    _chatInputWaitRelease = false;
+    document.removeEventListener('keyup', onChatOpenKeyUp, true);
+    Input.clear();
+
+    if (send && message) sendChat(message);
+}
+
+function createChatInputElement() {
+    destroyChatInputElement();
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'trail-chat-input';
+    input.maxLength = CHAT_MAX_LENGTH;
+    input.autocomplete = 'off';
+    input.spellcheck = false;
+    input.setAttribute('aria-label', 'Chat message');
+    input.style.position = 'fixed';
+    input.style.left = '0';
+    input.style.top = '0';
+    input.style.width = '1px';
+    input.style.height = '1px';
+    input.style.opacity = '0';
+    input.style.zIndex = '20';
+    input.style.margin = '0';
+    input.style.padding = '0';
+    input.style.border = 'none';
+    input.style.outline = 'none';
+    input.style.overflow = 'hidden';
+    input.style.background = 'transparent';
+    input.style.color = 'transparent';
+    input.style.caretColor = 'transparent';
+    input.style.fontFamily = 'GameFont, PixelOperator, sans-serif';
+    input.style.userSelect = 'text';
+    input.style.webkitUserSelect = 'text';
+    input.oncontextmenu = function() { return true; };
+
+    input.addEventListener('keydown', onChatInputKeyDown);
+    input.addEventListener('keyup', stopChatInputEvent);
+    input.addEventListener('keypress', stopChatInputEvent);
+    input.addEventListener('paste', stopChatInputEvent);
+    input.addEventListener('copy', stopChatInputEvent);
+    input.addEventListener('cut', stopChatInputEvent);
+    input.addEventListener('mousedown', stopChatInputEvent);
+
+    document.body.appendChild(input);
+    _chatInputElement = input;
+    lockChatInputPageScroll(true);
+}
+
+function destroyChatInputElement() {
+    if (!_chatInputElement) return;
+    if (_chatInputElement.parentNode) _chatInputElement.parentNode.removeChild(_chatInputElement);
+    _chatInputElement = null;
+    lockChatInputPageScroll(false);
+}
+
+function stopChatInputEvent(event) {
+    event.stopPropagation();
+}
+
+function onChatInputKeyDown(event) {
+    event.stopPropagation();
+    if (event.key === 'Enter') {
+        event.preventDefault();
+        SoundManager.playOk();
+        closeChatInput(true);
+    } else if (event.key === 'Escape') {
+        event.preventDefault();
+        SoundManager.playCancel();
+        closeChatInput(false);
+    }
+}
+
+function onChatOpenKeyUp() {
+    if (!_chatInputOpen || !_chatInputWaitRelease) return;
+    _chatInputWaitRelease = false;
+    document.removeEventListener('keyup', onChatOpenKeyUp, true);
+    if (_chatInputElement) {
+        _chatInputElement.value = '';
+        focusChatInputElement();
+    }
+}
+
+function focusChatInputElement() {
+    if (!_chatInputElement) return;
+    _chatInputElement.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+}
+
+function lockChatInputPageScroll(lock) {
+    const overflow = lock ? 'hidden' : '';
+    document.documentElement.style.overflow = overflow;
+    document.body.style.overflow = overflow;
+    window.scrollTo(0, 0);
+}
+
+function updateChatInput() {
+    if (!_chatInputOpen) return;
+
+    if (!(SceneManager._scene instanceof Scene_Map) || !(socket && socket.readyState === WebSocket.OPEN)) {
+        closeChatInput(false);
+        return;
+    }
+
+    if (_chatInputWaitRelease) return;
+
+    if (_chatInputElement && document.activeElement !== _chatInputElement) {
+        focusChatInputElement();
+    }
+}
+
+function prepareChatHudData(hudData) {
+    if (!Array.isArray(hudData)) return;
+    hudData.forEach(function(piece) {
+        if (!piece) return;
+        const value = String(piece.Value || '');
+        const chatMatch = value.match(/getChat\(\)\[(\d+)\]/);
+        if (chatMatch) {
+            piece.Condition = 'getChat()[' + chatMatch[1] + ']';
+        } else if (value.includes('getChatInputLine()')) {
+            piece.Condition = 'isChatInputOpen()';
+        }
+    });
+}
+
+if (typeof Scene_Map !== 'undefined' && Scene_Map.prototype.createHud) {
+    const _Online_Scene_Map_createHud = Scene_Map.prototype.createHud;
+    Scene_Map.prototype.createHud = function() {
+        prepareChatHudData(window.$dataMapHUD);
+        _Online_Scene_Map_createHud.call(this);
+    };
+}
+
+if (typeof Scene_Battle !== 'undefined' && Scene_Battle.prototype.createHud) {
+    const _Online_Scene_Battle_createHud = Scene_Battle.prototype.createHud;
+    Scene_Battle.prototype.createHud = function() {
+        prepareChatHudData(window.$dataBattleHUD);
+        _Online_Scene_Battle_createHud.call(this);
+    };
+}
 
 //=============================================================================
 // End
