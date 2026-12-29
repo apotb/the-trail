@@ -11,6 +11,9 @@ INTRO
   - Chat with other players, and switch to a private party or guild chat if you'd like.
 - Added Baron Smirnoff EX, a raid-exclusive encounter fought at the Northern Desert Garrison.
 
+### Changes
+- Removed Andrew's Guidance and Semi-Automatic Glizzy.
+
 # Alpha 19: Laeryidyean's Forest 3.0 (12/28/2026)
 Merry Trailmas and happy holidays, everyone! It's been a while since the last major update, but The Trail is back and better than ever!
 
