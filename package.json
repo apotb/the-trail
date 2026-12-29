@@ -15,6 +15,7 @@
     "server": "node js/server.js",
     "server:dev": "node js/server.js --dev",
     "host": "node tools/host/host.js",
+    "host:restart": "powershell -ExecutionPolicy Bypass -File tools/host/restart-host.ps1",
     "compress-bgm": "node scripts/compress-bgm.js",
     "png": "oxipng -r --strip all -o 4 img icon/icon.png",
     "quest-editor": "node tools/quest-editor/server.js",

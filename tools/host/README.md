@@ -59,6 +59,12 @@ powershell -ExecutionPolicy Bypass -File tools\host\install-autostart.ps1
 
 This adds a scheduled task that starts the host in the background after you log in to Windows.
 
+After you update the host or game server files, restart the task so it loads the new code:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\host\restart-host.ps1
+```
+
 To remove auto-start and stop a host it started, run:
 
 ```
