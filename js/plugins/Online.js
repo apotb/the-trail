@@ -75,7 +75,7 @@ Game_Player.prototype.getOffVehicle = function() {
 
 ___Game_Player__prototype__canMove___ = Game_Player.prototype.canMove;
 Game_Player.prototype.canMove = function() {
-    if (isChatInputOpen()) return false;
+    if (isChatInputOpen() || isLobbyMenuOpen()) return false;
     return ___Game_Player__prototype__canMove___.call(this);
 };
 
@@ -97,7 +97,8 @@ Scene_Menu.prototype.commandOnline = function() {
 };
 
 Scene_Menu.prototype.commandLobby = function() {
-    SceneManager.push(Scene_LobbyParties);
+    requestLobbyMenu();
+    this.popScene();
 };
 
 //=============================================================================
@@ -108,6 +109,7 @@ ___Scene_Map__prototype__onMapLoaded___ = Scene_Map.prototype.onMapLoaded;
 Scene_Map.prototype.onMapLoaded = function() {
     ___Scene_Map__prototype__onMapLoaded___.call(this);
     closeChatInput();
+    closeLobbyMenu();
     if (!(socket && socket.readyState === WebSocket.OPEN) && !$gameTemp._forceDisconnect) startMultiplayerConnection(API_STEAM.username());
     if (socket && socket.readyState === WebSocket.OPEN) {
         clearPlayers();
@@ -115,27 +117,38 @@ Scene_Map.prototype.onMapLoaded = function() {
     }
 };
 
+___Scene_Map__prototype__start___ = Scene_Map.prototype.start;
+Scene_Map.prototype.start = function() {
+    ___Scene_Map__prototype__start___.call(this);
+    if ($gameTemp._openLobbyMenu) {
+        $gameTemp._openLobbyMenu = false;
+        openLobbyMenu();
+    }
+};
+
 ___Scene_Map__prototype__update___ = Scene_Map.prototype.update;
 Scene_Map.prototype.update = function() {
     ___Scene_Map__prototype__update___.call(this);
     updateChatInput();
+    updateLobbyMenu();
 };
 
 ___Scene_Map__prototype__stop___ = Scene_Map.prototype.stop;
 Scene_Map.prototype.stop = function() {
     closeChatInput();
+    closeLobbyMenu();
     ___Scene_Map__prototype__stop___.call(this);
 };
 
 ___Scene_Map__prototype__isMenuEnabled___ = Scene_Map.prototype.isMenuEnabled;
 Scene_Map.prototype.isMenuEnabled = function() {
-    if (isChatInputOpen()) return false;
+    if (isChatInputOpen() || isLobbyMenuOpen()) return false;
     return ___Scene_Map__prototype__isMenuEnabled___.call(this);
 };
 
 ___Scene_Map__prototype__isMapTouchOk___ = Scene_Map.prototype.isMapTouchOk;
 Scene_Map.prototype.isMapTouchOk = function() {
-    if (isChatInputOpen()) return false;
+    if (isChatInputOpen() || isLobbyMenuOpen()) return false;
     return ___Scene_Map__prototype__isMapTouchOk___.call(this);
 };
 
@@ -217,8 +230,8 @@ Scene_Online.prototype.connectCommand = function() {
 };
 
 Scene_Online.prototype.lobbyCommand = function() {
-    SceneManager.push(Scene_LobbyParties);
-    this._commandWindow.activate();
+    requestLobbyMenu();
+    SceneManager.goto(Scene_Map);
 };
 
 Scene_Online.prototype.disconnectCommand = function() {
@@ -314,18 +327,68 @@ function Scene_LobbyParties() {
     this.initialize.apply(this, arguments);
 }
 
-Scene_LobbyParties.prototype = Object.create(Scene_MenuBase.prototype);
+Scene_LobbyParties.prototype = Object.create(Scene_Base.prototype);
 Scene_LobbyParties.prototype.constructor = Scene_LobbyParties;
 
-Scene_LobbyParties.prototype.initialize = function() {
-    Scene_MenuBase.prototype.initialize.call(this);
+var _lobbyMenu = null;
+var _lobbyCancelLock = 0;
+
+___SceneManager__push___ = SceneManager.push;
+SceneManager.push = function(sceneClass) {
+    if (sceneClass === Scene_LobbyParties) {
+        requestLobbyMenu();
+        return;
+    }
+    ___SceneManager__push___.call(this, sceneClass);
+};
+
+___SceneManager__goto___ = SceneManager.goto;
+SceneManager.goto = function(sceneClass) {
+    if (sceneClass === Scene_LobbyParties) {
+        requestLobbyMenu();
+        return;
+    }
+    ___SceneManager__goto___.call(this, sceneClass);
+};
+
+function isLobbyMenuOpen() {
+    return !!_lobbyMenu;
+}
+
+function requestLobbyMenu() {
+    $gameTemp._openLobbyMenu = true;
+    if (SceneManager._scene instanceof Scene_Map) {
+        $gameTemp._openLobbyMenu = false;
+        openLobbyMenu();
+    }
+}
+
+function openLobbyMenu() {
+    if (_lobbyMenu || !(SceneManager._scene instanceof Scene_Map)) return;
+    _lobbyCancelLock = 20;
+    Input.clear();
+    _lobbyMenu = new LobbyMenuOverlay(SceneManager._scene);
+    _lobbyMenu.open();
+}
+
+function closeLobbyMenu() {
+    if (!_lobbyMenu) return;
+    _lobbyMenu.close();
+    _lobbyMenu = null;
+}
+
+function updateLobbyMenu() {
+    if (_lobbyMenu) _lobbyMenu.update();
+}
+
+function LobbyMenuOverlay(scene) {
+    this._scene = scene;
     this._lobbyData = null;
     this._lobbyId = 'laeryidyean_ex'; // Hardcoded for now
     this._refreshInterval = null;
-};
+}
 
-Scene_LobbyParties.prototype.create = function() {
-    Scene_MenuBase.prototype.create.call(this);
+LobbyMenuOverlay.prototype.open = function() {
     this.createCommandWindow();
     this.createPartyListWindow();
     this.createPartyDetailWindow();
@@ -335,8 +398,30 @@ Scene_LobbyParties.prototype.create = function() {
     this.startAutoRefresh();
 };
 
-Scene_LobbyParties.prototype.createCommandWindow = function() {
+LobbyMenuOverlay.prototype.close = function() {
+    this.stopAutoRefresh();
+    this.removeWindow(this._commandWindow);
+    this.removeWindow(this._partyListWindow);
+    this.removeWindow(this._partyDetailWindow);
+    this._commandWindow = null;
+    this._partyListWindow = null;
+    this._partyDetailWindow = null;
+};
+
+LobbyMenuOverlay.prototype.addWindow = function(window) {
+    if (this._scene && this._scene.addWindow) this._scene.addWindow(window);
+};
+
+LobbyMenuOverlay.prototype.removeWindow = function(window) {
+    if (window && this._scene && this._scene._windowLayer) {
+        this._scene._windowLayer.removeChild(window);
+    }
+};
+
+LobbyMenuOverlay.prototype.createCommandWindow = function() {
     this._commandWindow = new Window_OnlinePartyCommand();
+    this._commandWindow.x = Math.floor((Graphics.boxWidth - this._commandWindow.width) / 2);
+    this._commandWindow.y = 40;
     this._commandWindow.setHandler('browse', this.browseCommand.bind(this));
     this._commandWindow.setHandler('create', this.createCommand.bind(this));
     this._commandWindow.setHandler('leave', this.leaveCommand.bind(this));
@@ -344,114 +429,148 @@ Scene_LobbyParties.prototype.createCommandWindow = function() {
     this._commandWindow.setHandler('ready', this.readyCommand.bind(this));
     this._commandWindow.setHandler('unready', this.unreadyCommand.bind(this));
     this._commandWindow.setHandler('start', this.startCommand.bind(this));
-    this._commandWindow.setHandler('cancel', this.popScene.bind(this));
+    this._commandWindow.setHandler('cancel', this.cancelCommand.bind(this));
     this.addWindow(this._commandWindow);
 };
 
-Scene_LobbyParties.prototype.createPartyListWindow = function() {
-    var wy = this._commandWindow.height;
-    var wh = Graphics.boxHeight - wy;
-    var ww = Graphics.boxWidth / 2;
-    this._partyListWindow = new Window_PartyList(0, wy, ww, wh);
+LobbyMenuOverlay.prototype.centerGapWidth = function() {
+    var topWindowBottom = this._commandWindow.y + this._commandWindow.height;
+    var playerY = $gamePlayer ? $gamePlayer.screenY() : Math.floor(Graphics.boxHeight / 2);
+    var gap = Math.round(playerY - topWindowBottom);
+    var maxGap = Graphics.boxWidth - 300 - 360 - 48;
+    return Math.max(48, Math.min(gap, maxGap));
+};
+
+LobbyMenuOverlay.prototype.centerGapX = function() {
+    var playerX = $gamePlayer ? $gamePlayer.screenX() : Math.floor(Graphics.boxWidth / 2);
+    var gapX = Math.round(playerX - this.centerGapWidth() / 2);
+    var minX = 300 + 24;
+    var maxX = Graphics.boxWidth - 360 - 24 - this.centerGapWidth();
+    return Math.max(minX, Math.min(gapX, maxX));
+};
+
+LobbyMenuOverlay.prototype.createPartyListWindow = function() {
+    var wy = this._commandWindow.y + this._commandWindow.height + 16;
+    this._partyListWindow = new Window_PartyList(this.centerGapX() - 300, wy, 300, 248);
     this._partyListWindow.setHandler('ok', this.onPartyJoin.bind(this));
     this._partyListWindow.setHandler('cancel', this.onPartyListCancel.bind(this));
     this.addWindow(this._partyListWindow);
 };
 
-Scene_LobbyParties.prototype.createPartyDetailWindow = function() {
-    var wy = this._commandWindow.height;
-    var wh = Graphics.boxHeight - wy;
-    var ww = Graphics.boxWidth / 2;
-    var wx = ww;
-    this._partyDetailWindow = new Window_PartyDetail(wx, wy, ww, wh);
+LobbyMenuOverlay.prototype.createPartyDetailWindow = function() {
+    var wy = this._commandWindow.y + this._commandWindow.height + 16;
+    var wx = this.centerGapX() + this.centerGapWidth();
+    this._partyDetailWindow = new Window_PartyDetail(wx, wy, 360, 248);
     this._partyDetailWindow.setPartyListWindow(this._partyListWindow);
     this.addWindow(this._partyDetailWindow);
 };
 
-Scene_LobbyParties.prototype.update = function() {
-    Scene_MenuBase.prototype.update.call(this);
+LobbyMenuOverlay.prototype.update = function() {
+    if (_lobbyCancelLock > 0) _lobbyCancelLock--;
     if (this._partyDetailWindow) {
         this._partyDetailWindow.refresh();
     }
+    if (isChatInputOpen()) {
+        this.deactivateWindows();
+    }
 };
 
-Scene_LobbyParties.prototype.browseCommand = function() {
+LobbyMenuOverlay.prototype.deactivateWindows = function() {
+    if (this._commandWindow) this._commandWindow.deactivate();
+    if (this._partyListWindow) this._partyListWindow.deactivate();
+};
+
+LobbyMenuOverlay.prototype.activateCommandWindow = function() {
+    if (isChatInputOpen()) return;
+    if (this._partyListWindow) this._partyListWindow.deactivate();
+    if (this._commandWindow) this._commandWindow.activate();
+};
+
+LobbyMenuOverlay.prototype.cancelCommand = function() {
+    if (_lobbyCancelLock > 0) {
+        this.activateCommandWindow();
+        return;
+    }
+    closeLobbyMenu();
+};
+
+LobbyMenuOverlay.prototype.browseCommand = function() {
     this._partyListWindow.activate();
     if (this._partyListWindow.maxItems() > 0) {
         this._partyListWindow.select(0);
     }
 };
 
-Scene_LobbyParties.prototype.createCommand = async function() {
+LobbyMenuOverlay.prototype.createCommand = async function() {
     const result = await createParty(this._lobbyId);
     if (result && result.success) {
         $gameTemp._inParty = true;
         $gameTemp._partyId = result.partyId; // Store party ID
-        SceneManager.goto(Scene_Map);
+        await this.refreshLobbyMenu();
     } else {
-        this._commandWindow.activate();
+        this.activateCommandWindow();
     }
 };
 
-Scene_LobbyParties.prototype.leaveCommand = async function() {
+LobbyMenuOverlay.prototype.leaveCommand = async function() {
     try {
         const result = await leaveParty();
         if (result && result.success) {
             $gameTemp._inParty = false;
             $gameTemp._partyId = null; // Clear party ID
             $gameTemp._isReady = false; // Clear ready status
-            SceneManager.goto(Scene_Map);
+            await this.refreshLobbyMenu();
         } else {
             SoundManager.playBuzzer();
-            this._commandWindow.activate();
+            this.activateCommandWindow();
         }
     } catch (error) {
         console.error("Error in leaveCommand:", error);
         SoundManager.playBuzzer();
-        this._commandWindow.activate();
+        this.activateCommandWindow();
     }
 };
 
-Scene_LobbyParties.prototype.refreshCommand = function() {
+LobbyMenuOverlay.prototype.refreshCommand = function() {
     if (!socket || socket.readyState !== WebSocket.OPEN) {
-        console.warn("Server disconnected, returning to map");
-        SceneManager.goto(Scene_Map);
+        console.warn("Server disconnected, closing lobby");
+        closeLobbyMenu();
         return;
     }
     this.loadLobbyData(this._lobbyId);
-    this._commandWindow.activate();
+    this.activateCommandWindow();
 };
 
-Scene_LobbyParties.prototype.readyCommand = async function() {
+LobbyMenuOverlay.prototype.readyCommand = async function() {
     const result = await partyReady();
     if (result && result.success) {
         $gameTemp._isReady = true;
         this.loadLobbyData(this._lobbyId);
         this._commandWindow.refresh();
     }
-    this._commandWindow.activate();
+    this.activateCommandWindow();
 };
 
-Scene_LobbyParties.prototype.unreadyCommand = async function() {
+LobbyMenuOverlay.prototype.unreadyCommand = async function() {
     const result = await partyUnready();
     if (result && result.success) {
         $gameTemp._isReady = false;
         this.loadLobbyData(this._lobbyId);
         this._commandWindow.refresh();
     }
-    this._commandWindow.activate();
+    this.activateCommandWindow();
 };
 
-Scene_LobbyParties.prototype.startCommand = async function() {
+LobbyMenuOverlay.prototype.startCommand = async function() {
     const result = await partyStart();
     if (result && result.success) {
         // Handle party start (e.g., transfer to battle map)
         console.log("Party started!", result);
     }
-    this._commandWindow.activate();
+    this.activateCommandWindow();
 };
 
-Scene_LobbyParties.prototype.startAutoRefresh = function() {
+LobbyMenuOverlay.prototype.startAutoRefresh = function() {
     var self = this;
     this._refreshInterval = setInterval(function() {
         if (socket && socket.readyState === WebSocket.OPEN) {
@@ -460,15 +579,14 @@ Scene_LobbyParties.prototype.startAutoRefresh = function() {
     }, 5000); // Refresh every 5 seconds
 };
 
-Scene_LobbyParties.prototype.terminate = function() {
-    Scene_MenuBase.prototype.terminate.call(this);
+LobbyMenuOverlay.prototype.stopAutoRefresh = function() {
     if (this._refreshInterval) {
         clearInterval(this._refreshInterval);
         this._refreshInterval = null;
     }
 };
 
-Scene_LobbyParties.prototype.onPartyJoin = async function() {
+LobbyMenuOverlay.prototype.onPartyJoin = async function() {
     if ($gameTemp._inParty) {
         SoundManager.playBuzzer();
         this._partyListWindow.activate();
@@ -482,14 +600,14 @@ Scene_LobbyParties.prototype.onPartyJoin = async function() {
             $gameTemp._inParty = true;
             $gameTemp._partyId = result.partyId; // Store party ID
             sendPlayer(); // Update server with current player data
-            SceneManager.goto(Scene_Map);
+            await this.refreshLobbyMenu();
         } else {
             this._partyListWindow.activate();
         }
     }
 };
 
-Scene_LobbyParties.prototype.onPartyListCancel = function() {
+LobbyMenuOverlay.prototype.onPartyListCancel = function() {
     if ($gameTemp._inParty && $gameTemp._partyId && this._partyListWindow._parties) {
         var partyIndex = this._partyListWindow._parties.findIndex(p => p.id === $gameTemp._partyId);
         if (partyIndex >= 0) {
@@ -501,14 +619,20 @@ Scene_LobbyParties.prototype.onPartyListCancel = function() {
         this._partyListWindow.deselect();
     }
     this._partyListWindow.deactivate();
-    this._commandWindow.activate();
+    this.activateCommandWindow();
 };
 
-Scene_LobbyParties.prototype.loadLobbyData = async function(lobbyId) {
+LobbyMenuOverlay.prototype.refreshLobbyMenu = async function() {
+    await this.loadLobbyData(this._lobbyId);
+    this.activateCommandWindow();
+};
+
+LobbyMenuOverlay.prototype.loadLobbyData = async function(lobbyId) {
     // Remember current selection
     var currentIndex = this._partyListWindow ? this._partyListWindow.index() : -1;
     
     const lobbyData = await fetchLobby(lobbyId);
+    if (!this._partyListWindow || !this._partyDetailWindow) return;
     
     if (!lobbyData || !lobbyData.lobby) {
         this._partyListWindow.setParties([]);
@@ -559,7 +683,15 @@ Window_OnlinePartyCommand.prototype.initialize = function() {
 };
 
 Window_OnlinePartyCommand.prototype.windowWidth = function() {
-    return Graphics.boxWidth;
+    return 676;
+};
+
+Window_OnlinePartyCommand.prototype.standardPadding = function() {
+    return 12;
+};
+
+Window_OnlinePartyCommand.prototype.lineHeight = function() {
+    return 32;
 };
 
 Window_OnlinePartyCommand.prototype.maxCols = function() {
@@ -624,6 +756,14 @@ Window_PartyList.prototype.initialize = function(x, y, width, height) {
     this.refresh();
 };
 
+Window_PartyList.prototype.standardPadding = function() {
+    return 12;
+};
+
+Window_PartyList.prototype.lineHeight = function() {
+    return 28;
+};
+
 Window_PartyList.prototype.setParties = function(parties, skipSelect) {
     this._parties = parties || [];
     this.refresh();
@@ -637,7 +777,7 @@ Window_PartyList.prototype.maxItems = function() {
 };
 
 Window_PartyList.prototype.itemHeight = function() {
-    return 36;
+    return 28;
 };
 
 Window_PartyList.prototype.drawItem = function(index) {
@@ -673,6 +813,18 @@ Window_PartyDetail.prototype.initialize = function(x, y, width, height) {
     this._parties = [];
     this._partyListWindow = null;
     this.refresh();
+};
+
+Window_PartyDetail.prototype.standardPadding = function() {
+    return 12;
+};
+
+Window_PartyDetail.prototype.lineHeight = function() {
+    return 24;
+};
+
+Window_PartyDetail.prototype.standardFontSize = function() {
+    return 20;
 };
 
 Window_PartyDetail.prototype.setPartyListWindow = function(partyListWindow) {
@@ -783,6 +935,7 @@ function openChatInput() {
     _chatInputWaitRelease = true;
     Input.clear();
 
+    if (_lobbyMenu) _lobbyMenu.deactivateWindows();
     createChatInputElement();
     document.addEventListener('keyup', onChatOpenKeyUp, true);
 }
@@ -799,6 +952,7 @@ function closeChatInput(send) {
     Input.clear();
 
     if (send && message) sendChat(message);
+    if (_lobbyMenu) _lobbyMenu.activateCommandWindow();
 }
 
 function createChatInputElement() {
@@ -916,8 +1070,21 @@ function prepareChatHudData(hudData) {
             piece.Condition = 'getChat()[' + chatMatch[1] + ']';
         } else if (value.includes('getChatInputLine()')) {
             piece.Condition = 'isChatInputOpen()';
+        } else if (value.includes('$gameVariables.value(36)')) {
+            const condition = String(piece.Condition || 'true');
+            if (!condition.includes('isLobbyMenuOpen()')) {
+                piece.Condition = '(' + condition + ')&&!isLobbyMenuOpen()';
+            }
         }
     });
+}
+
+if (typeof Window_MapActiveQuest !== 'undefined') {
+    const _Online_Window_MapActiveQuest_isWindowVisible = Window_MapActiveQuest.prototype.isWindowVisible;
+    Window_MapActiveQuest.prototype.isWindowVisible = function() {
+        if (isLobbyMenuOpen()) return false;
+        return _Online_Window_MapActiveQuest_isWindowVisible.call(this);
+    };
 }
 
 if (typeof Scene_Map !== 'undefined' && Scene_Map.prototype.createHud) {
