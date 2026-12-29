@@ -8,15 +8,29 @@ on:
         type: boolean
         default: true
       steam_branch:
-        description: Steam branch to set live after upload
+        description: Steam branch to set live after upload (leave empty to only upload)
         type: string
         default: unstable
+  workflow_call:
+    inputs:
+      ref:
+        description: Git branch to build
+        type: string
+        required: true
+      upload_to_steam:
+        description: Upload the built depots to Steam
+        type: boolean
+        default: true
+      steam_branch:
+        description: Steam branch to set live after upload (leave empty to only upload)
+        type: string
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: steam-pipeline-${{ github.ref }}
+  group: steam-pipeline-${{ inputs.ref || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -36,6 +50,15 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Set artifact prefix
+        id: artifacts
+        shell: bash
+        env:
+          BUILD_REF: ${{ inputs.ref || github.ref_name }}
+        run: echo "prefix=$(echo "$BUILD_REF" | tr '/' '-')" >> "$GITHUB_OUTPUT"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -75,7 +98,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.platform }}-build
+          name: ${{ steps.artifacts.outputs.prefix }}-${{ matrix.platform }}-build
           path: ${{ matrix.platform }}-build.tar.gz
           if-no-files-found: error
           retention-days: 7
@@ -92,6 +115,15 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Set artifact prefix
+        id: artifacts
+        shell: bash
+        env:
+          BUILD_REF: ${{ inputs.ref || github.ref_name }}
+        run: echo "prefix=$(echo "$BUILD_REF" | tr '/' '-')" >> "$GITHUB_OUTPUT"
 
       - name: Check Steam secrets
         shell: bash
@@ -104,17 +136,17 @@ jobs:
       - name: Download Windows build
         uses: actions/download-artifact@v4
         with:
-          name: windows-build
+          name: ${{ steps.artifacts.outputs.prefix }}-windows-build
 
       - name: Download Mac build
         uses: actions/download-artifact@v4
         with:
-          name: mac-build
+          name: ${{ steps.artifacts.outputs.prefix }}-mac-build
 
       - name: Download Linux build
         uses: actions/download-artifact@v4
         with:
-          name: linux-build
+          name: ${{ steps.artifacts.outputs.prefix }}-linux-build
 
       - name: Extract builds
         shell: bash
@@ -126,14 +158,28 @@ jobs:
           ls -la out
 
       - name: Install SteamCMD
-        shell: bash
+        shell: pwsh
         run: |
-          steam_dir="$RUNNER_TEMP/steamcmd"
-          mkdir -p "$steam_dir"
-          curl -sqL "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -o "$RUNNER_TEMP/steamcmd.zip"
-          tar -xf "$RUNNER_TEMP/steamcmd.zip" -C "$steam_dir"
-          echo "STEAMCMD=$steam_dir/steamcmd.exe" >> "$GITHUB_ENV"
+          $steamDir = Join-Path $env:RUNNER_TEMP "steamcmd"
+          $steamZip = Join-Path $env:RUNNER_TEMP "steamcmd.zip"
+          New-Item -ItemType Directory -Force -Path $steamDir | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile $steamZip
+          Expand-Archive -Force -Path $steamZip -DestinationPath $steamDir
+          $steamcmd = Join-Path $steamDir "steamcmd.exe"
+          # A fresh SteamCMD exits with code 7 after its first self-update.
+          & $steamcmd +quit
+          Write-Host "SteamCMD bootstrap exited with code $LASTEXITCODE"
+          if (-not (Test-Path (Join-Path $steamDir "steam.dll"))) {
+            throw "SteamCMD did not finish updating"
+          }
+          "STEAMCMD=$steamcmd" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          exit 0
 
       - name: Upload depots and set live
         shell: bash
-        run: python scripts/generate_vdf.py -p -u -l "$STEAM_BRANCH"
+        run: |
+          if [ -n "$STEAM_BRANCH" ]; then
+            python scripts/generate_vdf.py -p -u -l "$STEAM_BRANCH"
+          else
+            python scripts/generate_vdf.py -p -u
+          fi
