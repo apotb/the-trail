@@ -655,6 +655,25 @@ Sprite_Character.prototype.updateBalloon = function() {
     _SWR_SWR_updateBalloon.call(this);
 };
 
+// Mini labels are added to the map spriteset, not the reflection sprite.
+// A reflection instance would otherwise leave a second nameplate on the map.
+const _SWR_SWR_updateMiniLabel = Sprite_Character.prototype.updateMiniLabel;
+if (_SWR_SWR_updateMiniLabel) {
+    Sprite_Character.prototype.updateMiniLabel = function() {
+        if (this._isReflectionSprite) {
+            if (this.removeMiniLabel) this.removeMiniLabel();
+            return;
+        }
+        _SWR_SWR_updateMiniLabel.call(this);
+    };
+}
+
+function destroyReflectionSprite(sprite) {
+    if (!sprite) return;
+    if (sprite.removeMiniLabel) sprite.removeMiniLabel();
+    sprite.destroy();
+}
+
 
 //==============================================================================
 // Direction Facing Behavior
@@ -924,7 +943,7 @@ function refreshEventReflections() {
                     const sprite = this._reflectionSprites.splice(spriteIndex, 1)[0];
                     if (sprite && sprite.bitmap && sprite.bitmap.isReady()) {
                         this._reflectionLayer.removeChild(sprite);
-                        sprite.destroy(); // Clean up the sprite
+                        destroyReflectionSprite(sprite); // Clean up the sprite
                     }
                 }
             }
@@ -951,7 +970,7 @@ function refreshEventReflections() {
                 if (heroSprite && heroSprite.bitmap && heroSprite.bitmap.isReady()) {
                     this._reflectionSprites.splice(heroIndex, 1);
                     this._reflectionLayer.removeChild(heroSprite);
-                    heroSprite.destroy(); // Clean up the sprite
+                    destroyReflectionSprite(heroSprite); // Clean up the sprite
                 }
             }
         }
@@ -978,7 +997,7 @@ function refreshEventReflections() {
                     if (followerSprite && followerSprite.bitmap && followerSprite.bitmap.isReady()) {
                         this._reflectionSprites.splice(followerIndex, 1);
                         this._reflectionLayer.removeChild(followerSprite);
-                        followerSprite.destroy(); // Clean up the sprite
+                        destroyReflectionSprite(followerSprite); // Clean up the sprite
                     }
                 }
             }

@@ -40,7 +40,6 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
 
                 if (player) {
                     SceneManager._scene._spriteset.createBShadow(player.eventId(), player);
-                    SceneManager._scene._spriteset._characterSprites.find(sprite => sprite && sprite._miniLabel?._character._eventId === player.eventId())._miniLabel?.setText(data.name);
                     player.setImage(data.spriteName, data.spriteIndex);
                     player._mapId = data.mapId;
                     player.locate(data.x, data.y);
@@ -48,6 +47,7 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
                     if (player.hasStepAnime() !== data.stepAnime) player.setStepAnime(data.stepAnime);
                     player._shadow = data.shadow;
                     player.refresh();
+                    setOtherPlayerName(player, data.name);
                     $gameTemp._players[data.id] = player;
                 }
             }
@@ -111,6 +111,18 @@ function startMultiplayerConnection(playerName="Guest", ip="the-trail.apotb.com"
         });
         for (const playerId in $gameTemp._players) {
             deletePlayer(playerId.toString());
+        }
+    }
+}
+
+function setOtherPlayerName(player, name) {
+    if (!player || !name) return;
+    player._onlineName = name;
+    const spriteset = SceneManager._scene && SceneManager._scene._spriteset;
+    if (!spriteset || !spriteset._characterSprites) return;
+    for (const sprite of spriteset._characterSprites) {
+        if (sprite && !sprite._isReflectionSprite && sprite._character === player && sprite._miniLabel) {
+            sprite._miniLabel.setText(name);
         }
     }
 }

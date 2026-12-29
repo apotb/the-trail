@@ -312,6 +312,7 @@ Window_EventMiniLabel.prototype.gatherDisplayData = function() {
       if ([108, 408].contains(ev.code)) comment += ev.parameters[0] + '\n';
     }
     this.extractNotedata(comment);
+    if (this._character._onlineName) this.setText(this._character._onlineName);
 };
 
 Window_EventMiniLabel.prototype.extractNotedata = function(comment) {
@@ -506,6 +507,10 @@ Sprite_Character.prototype.update = function() {
 };
 
 Sprite_Character.prototype.updateMiniLabel = function() {
+    if (this._isReflectionSprite) {
+        this.removeMiniLabel();
+        return;
+    }
     this.setupMiniLabel();
     if (!this._miniLabel) return;
     this.positionMiniLabel();
@@ -513,11 +518,18 @@ Sprite_Character.prototype.updateMiniLabel = function() {
 
 Sprite_Character.prototype.setupMiniLabel = function() {
     if (this._miniLabel) return;
+    if (this._isReflectionSprite) return;
     if (!SceneManager._scene._spriteset) return;
     this._miniLabel = new Window_EventMiniLabel();
     this._miniLabel.setCharacter(this._character);
     //this.parent.parent.addChild(this._miniLabel);
     SceneManager._scene._spriteset.addChild(this._miniLabel);
+};
+
+Sprite_Character.prototype.removeMiniLabel = function() {
+    if (!this._miniLabel) return;
+    if (this._miniLabel.parent) this._miniLabel.parent.removeChild(this._miniLabel);
+    this._miniLabel = null;
 };
 
 Sprite_Character.prototype.positionMiniLabel = function() {
