@@ -16,6 +16,7 @@ A bestiary, new bosses, balance changes, progression improvements, and more awai
   - Skeleton Cove
   - Forgotten Ruins
   - Quicksand Cave
+  - Northern Underground
 - Implemented a bestiary.
 - Added a new Matt cutscene in Telluria Castle Town.
 - Dalia can now serve you food.
@@ -60,11 +61,12 @@ A bestiary, new bosses, balance changes, progression improvements, and more awai
   - Terry's Plans
   - Illegally Manufactured Parts
   - Inscribed Mechanical Plating
-- Added 4 enemies:
+- Added 5 enemies:
   - Sea Serpent
   - Sunken Sailor
   - Sunken Deadeye
   - Sunken Captain
+  - Fungaloid
 
 ### Changes
 - Revamped Haven Harbor and Laeryidyean's Forest.
@@ -104,7 +106,7 @@ A bestiary, new bosses, balance changes, progression improvements, and more awai
 - Compressed all image assets, reducing file size by 20.24 MB!
 
 ### Bug Fixes
-- Fixed broken transparency on some poison swamp tiles in Laeryidyean's Forest.
+- Fixed #13: Decimal speedes cause movement to stutter
 - Fixed selling multiple copies of the same equipment sometimes only removing one while still paying you for all of them.
 - Fixed Tellurium oreleaf never regrowing.
 - Fixed followers still being translucent after leaving Sand Stomper Sanctum with the Classified Documents.
@@ -128,6 +130,7 @@ A bestiary, new bosses, balance changes, progression improvements, and more awai
 - Fixed boat spawning in wrong place when leaving Solus Town for Telluria.
 - Fixed Mini Green Slime encounter breaking if using Give Up to teleport to Solus Town and approaching it from the right.
 - Fixed the time display on the gold window not updating when opened as part of a message box.
+- Fixed active quest window showing during cutscenes.
 - Fixed "You don't have the Archaic Hourglass" text showing outside the Ruined Fort.
 - Fixed the quest window and time display not fading in/out properly.
 - Fixed Kevin's doorway.
