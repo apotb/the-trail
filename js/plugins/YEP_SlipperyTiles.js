@@ -173,8 +173,18 @@ Game_CharacterBase.prototype.realMoveSpeed = function() {
 // Game_Player
 //=============================================================================
 
+function partyLeaderHasIceSkates() {
+  var leader = $gameParty.leader();
+  return !!(leader && leader.hasArmor($dataArmors[223]));
+}
+
 Game_Player.prototype.onSlipperyFloor = function() {
-  if ($gameParty.leader().hasArmor($dataArmors[223])) return false;
+  if (partyLeaderHasIceSkates()) return false;
+  return Game_CharacterBase.prototype.onSlipperyFloor.call(this);
+};
+
+Game_Follower.prototype.onSlipperyFloor = function() {
+  if (partyLeaderHasIceSkates()) return false;
   return Game_CharacterBase.prototype.onSlipperyFloor.call(this);
 };
 

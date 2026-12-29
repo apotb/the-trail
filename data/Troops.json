@@ -1358,9 +1358,15 @@
         "x": 342,
         "y": 307,
         "hidden": false
+      },
+      {
+        "enemyId": 13,
+        "x": 270,
+        "y": 187,
+        "hidden": false
       }
     ],
-    "name": "Skeleton Mage x2",
+    "name": "Skeleton Mage x3",
     "pages": [
       {
         "conditions": {
@@ -1393,18 +1399,24 @@
     "members": [
       {
         "enemyId": 14,
-        "x": 243,
-        "y": 367,
+        "x": 333,
+        "y": 304,
         "hidden": false
       },
       {
         "enemyId": 14,
-        "x": 330,
-        "y": 295,
+        "x": 408,
+        "y": 190,
+        "hidden": false
+      },
+      {
+        "enemyId": 14,
+        "x": 252,
+        "y": 196,
         "hidden": false
       }
     ],
-    "name": "Skeleton Warrior x2",
+    "name": "Skeleton Warrior x3",
     "pages": [
       {
         "conditions": {
@@ -1927,7 +1939,7 @@
             "code": 401,
             "indent": 0,
             "parameters": [
-              "\\lae\\shakeYou... have closed the gap."
+              "\\lae\\shakeYou... have done it."
             ]
           },
           {
@@ -1944,14 +1956,14 @@
             "code": 401,
             "indent": 0,
             "parameters": [
-              "\\lae\\shakeThe world will change.\\! Telluria... will feel it first.\\!"
+              "\\lae\\shakeThe world will change.\\! Telluria... will change.\\!"
             ]
           },
           {
             "code": 401,
             "indent": 0,
             "parameters": [
-              "Nothing... will remain the same."
+              "Nothing... will be the same."
             ]
           },
           {
@@ -1968,7 +1980,7 @@
             "code": 401,
             "indent": 0,
             "parameters": [
-              "\\lae\\shake\\c[18]He\\c[0] will slumber no longer."
+              "\\lae\\shake\\c[18]He\\c[0] will awaken."
             ]
           },
           {
@@ -2206,8 +2218,20 @@
     "members": [
       {
         "enemyId": 16,
-        "x": 231,
-        "y": 364,
+        "x": 318,
+        "y": 280,
+        "hidden": false
+      },
+      {
+        "enemyId": 46,
+        "x": 213,
+        "y": 172,
+        "hidden": false
+      },
+      {
+        "enemyId": 46,
+        "x": 192,
+        "y": 346,
         "hidden": false
       }
     ],
@@ -5428,24 +5452,7 @@
             "indent": 0,
             "parameters": [
               12,
-              "$gameActors._data[4].bloodlustEquipped()"
-            ]
-          },
-          {
-            "code": 101,
-            "indent": 1,
-            "parameters": [
-              "",
-              0,
-              0,
-              2
-            ]
-          },
-          {
-            "code": 401,
-            "indent": 1,
-            "parameters": [
-              "The bloody blade glows a bright red."
+              "$gameActors.actor(4).bloodlustEquipped()"
             ]
           },
           {
@@ -5489,16 +5496,21 @@
             ]
           },
           {
-            "code": 230,
+            "code": 101,
             "indent": 1,
             "parameters": [
-              60
+              "",
+              0,
+              0,
+              2
             ]
           },
           {
-            "code": 115,
+            "code": 401,
             "indent": 1,
-            "parameters": []
+            "parameters": [
+              "The bloody dagger glows a bright red."
+            ]
           },
           {
             "code": 0,
@@ -5885,7 +5897,7 @@
             "indent": 0,
             "parameters": [
               "Boss1",
-              0,
+              5,
               0,
               2
             ]
@@ -5894,7 +5906,7 @@
             "code": 401,
             "indent": 0,
             "parameters": [
-              "\\laeGood job so far. You are"
+              "\\n<Laeryidyean EX>Good job so far. You are"
             ]
           },
           {
@@ -5909,7 +5921,7 @@
             "indent": 0,
             "parameters": [
               "Boss1",
-              0,
+              5,
               0,
               2
             ]
@@ -5918,7 +5930,7 @@
             "code": 401,
             "indent": 0,
             "parameters": [
-              "\\laeYou just might make it past."
+              "\\n<Laeryidyean EX>You just might make it past."
             ]
           },
           {
@@ -5926,7 +5938,7 @@
             "indent": 0,
             "parameters": [
               "Boss1",
-              0,
+              5,
               0,
               2
             ]
@@ -5935,7 +5947,7 @@
             "code": 401,
             "indent": 0,
             "parameters": [
-              "\\laeSo now I believe it's time for"
+              "\\n<Laeryidyean EX>So now I believe it's time for"
             ]
           },
           {
@@ -5964,7 +5976,7 @@
             "indent": 0,
             "parameters": [
               {
-                "name": "battle_apocalypse_2",
+                "name": "battle_laeryidyean",
                 "volume": 90,
                 "pitch": 100,
                 "pan": 0
@@ -6047,7 +6059,7 @@
             "indent": 0,
             "parameters": [
               "Boss1",
-              0,
+              5,
               0,
               2
             ]
@@ -6056,7 +6068,7 @@
             "code": 401,
             "indent": 0,
             "parameters": [
-              "\\laeYou... you have defeated me."
+              "\\n<Laeryidyean EX>You... you have defeated me."
             ]
           },
           {
@@ -13805,6 +13817,1092 @@
       }
     ],
     "name": "Brown Bear",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 121,
+    "members": [
+      {
+        "enemyId": 21,
+        "x": 341,
+        "y": 211,
+        "hidden": false
+      },
+      {
+        "enemyId": 22,
+        "x": 418,
+        "y": 334,
+        "hidden": false
+      },
+      {
+        "enemyId": 22,
+        "x": 462,
+        "y": 169,
+        "hidden": false
+      },
+      {
+        "enemyId": 20,
+        "x": 92,
+        "y": 361,
+        "hidden": false
+      },
+      {
+        "enemyId": 20,
+        "x": 241,
+        "y": 163,
+        "hidden": false
+      },
+      {
+        "enemyId": 21,
+        "x": 303,
+        "y": 358,
+        "hidden": false
+      },
+      {
+        "enemyId": 20,
+        "x": 114,
+        "y": 196,
+        "hidden": false
+      },
+      {
+        "enemyId": 20,
+        "x": 204,
+        "y": 301,
+        "hidden": false
+      }
+    ],
+    "name": "Dandy Toad Mage x2, Dandy Toad Captain x2, Dandy Toad x4",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 122,
+    "members": [
+      {
+        "enemyId": 95,
+        "x": 369,
+        "y": 310,
+        "hidden": false
+      },
+      {
+        "enemyId": 96,
+        "x": 240,
+        "y": 157,
+        "hidden": false
+      },
+      {
+        "enemyId": 96,
+        "x": 180,
+        "y": 340,
+        "hidden": false
+      }
+    ],
+    "name": "Sunken Sailor x3 1",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 123,
+    "members": [
+      {
+        "enemyId": 95,
+        "x": 388,
+        "y": 172,
+        "hidden": false
+      },
+      {
+        "enemyId": 95,
+        "x": 356,
+        "y": 367,
+        "hidden": false
+      },
+      {
+        "enemyId": 96,
+        "x": 198,
+        "y": 214,
+        "hidden": false
+      }
+    ],
+    "name": "Sunken Sailor x3 2",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 124,
+    "members": [
+      {
+        "enemyId": 97,
+        "x": 453,
+        "y": 310,
+        "hidden": false
+      },
+      {
+        "enemyId": 95,
+        "x": 378,
+        "y": 208,
+        "hidden": false
+      },
+      {
+        "enemyId": 95,
+        "x": 363,
+        "y": 373,
+        "hidden": false
+      },
+      {
+        "enemyId": 96,
+        "x": 222,
+        "y": 148,
+        "hidden": false
+      },
+      {
+        "enemyId": 96,
+        "x": 267,
+        "y": 262,
+        "hidden": false
+      },
+      {
+        "enemyId": 96,
+        "x": 156,
+        "y": 355,
+        "hidden": false
+      }
+    ],
+    "name": "Sunken Captain & Crew",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 125,
+    "members": [
+      {
+        "enemyId": 98,
+        "x": 346,
+        "y": 178,
+        "hidden": false
+      },
+      {
+        "enemyId": 98,
+        "x": 309,
+        "y": 346,
+        "hidden": false
+      },
+      {
+        "enemyId": 98,
+        "x": 185,
+        "y": 226,
+        "hidden": false
+      }
+    ],
+    "name": "Sea Serpent x3",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 126,
+    "members": [
+      {
+        "enemyId": 20,
+        "x": 410,
+        "y": 211,
+        "hidden": false
+      },
+      {
+        "enemyId": 20,
+        "x": 340,
+        "y": 355,
+        "hidden": false
+      }
+    ],
+    "name": "Dandy Toad x2",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 127,
+    "members": [
+      {
+        "enemyId": 22,
+        "x": 398,
+        "y": 205,
+        "hidden": false
+      },
+      {
+        "enemyId": 20,
+        "x": 343,
+        "y": 352,
+        "hidden": false
+      }
+    ],
+    "name": "Dandy Toad Captain, Dandy Toad",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 128,
+    "members": [
+      {
+        "enemyId": 21,
+        "x": 401,
+        "y": 184,
+        "hidden": false
+      },
+      {
+        "enemyId": 22,
+        "x": 337,
+        "y": 340,
+        "hidden": false
+      }
+    ],
+    "name": "Dandy Toad Mage, Dandy Toad Captain",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 129,
+    "members": [
+      {
+        "enemyId": 60,
+        "x": 492,
+        "y": 214,
+        "hidden": false
+      },
+      {
+        "enemyId": 61,
+        "x": 438,
+        "y": 364,
+        "hidden": false
+      },
+      {
+        "enemyId": 21,
+        "x": 297,
+        "y": 247,
+        "hidden": false
+      },
+      {
+        "enemyId": 22,
+        "x": 387,
+        "y": 115,
+        "hidden": false
+      },
+      {
+        "enemyId": 22,
+        "x": 258,
+        "y": 385,
+        "hidden": false
+      },
+      {
+        "enemyId": 20,
+        "x": 207,
+        "y": 130,
+        "hidden": false
+      },
+      {
+        "enemyId": 20,
+        "x": 105,
+        "y": 262,
+        "hidden": false
+      }
+    ],
+    "name": "Big Mouth, Smart Mouth, Dandy Toads",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 0,
+          "enemyIndex": 0,
+          "enemyValid": true,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 333,
+            "indent": 0,
+            "parameters": [
+              1,
+              0,
+              143
+            ]
+          },
+          {
+            "code": 337,
+            "indent": 0,
+            "parameters": [
+              1,
+              215,
+              false
+            ]
+          },
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      },
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 0,
+          "enemyIndex": 1,
+          "enemyValid": true,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 333,
+            "indent": 0,
+            "parameters": [
+              0,
+              0,
+              143
+            ]
+          },
+          {
+            "code": 337,
+            "indent": 0,
+            "parameters": [
+              0,
+              215,
+              false
+            ]
+          },
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 130,
+    "members": [
+      {
+        "enemyId": 75,
+        "x": 399,
+        "y": 175,
+        "hidden": false
+      },
+      {
+        "enemyId": 75,
+        "x": 351,
+        "y": 340,
+        "hidden": false
+      },
+      {
+        "enemyId": 75,
+        "x": 231,
+        "y": 166,
+        "hidden": false
+      },
+      {
+        "enemyId": 75,
+        "x": 177,
+        "y": 331,
+        "hidden": false
+      }
+    ],
+    "name": "Catalyst x4",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": true
+        },
+        "list": [
+          {
+            "code": 111,
+            "indent": 0,
+            "parameters": [
+              12,
+              "$gameActors.actor(4).bloodlustEquipped()"
+            ]
+          },
+          {
+            "code": 355,
+            "indent": 1,
+            "parameters": [
+              "$gameParty.members()[0].startAnimation(132, true, 0)"
+            ]
+          },
+          {
+            "code": 313,
+            "indent": 1,
+            "parameters": [
+              0,
+              4,
+              0,
+              60
+            ]
+          },
+          {
+            "code": 311,
+            "indent": 1,
+            "parameters": [
+              0,
+              4,
+              0,
+              0,
+              9999,
+              false
+            ]
+          },
+          {
+            "code": 312,
+            "indent": 1,
+            "parameters": [
+              0,
+              4,
+              0,
+              0,
+              9999
+            ]
+          },
+          {
+            "code": 311,
+            "indent": 1,
+            "parameters": [
+              0,
+              21,
+              0,
+              0,
+              9999,
+              false
+            ]
+          },
+          {
+            "code": 312,
+            "indent": 1,
+            "parameters": [
+              0,
+              21,
+              0,
+              0,
+              9999
+            ]
+          },
+          {
+            "code": 101,
+            "indent": 1,
+            "parameters": [
+              "",
+              0,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 1,
+            "parameters": [
+              "The bloody dagger glows a bright red."
+            ]
+          },
+          {
+            "code": 0,
+            "indent": 1,
+            "parameters": []
+          },
+          {
+            "code": 412,
+            "indent": 0,
+            "parameters": []
+          },
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 131,
+    "members": [
+      {
+        "enemyId": 99,
+        "x": 396,
+        "y": 241,
+        "hidden": false
+      },
+      {
+        "enemyId": 75,
+        "x": 251,
+        "y": 151,
+        "hidden": false
+      },
+      {
+        "enemyId": 75,
+        "x": 242,
+        "y": 337,
+        "hidden": false
+      }
+    ],
+    "name": "Terry, Catalyst x2",
+    "pages": [
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": false,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": true
+        },
+        "list": [
+          {
+            "code": 111,
+            "indent": 0,
+            "parameters": [
+              12,
+              "$gameActors.actor(4).bloodlustEquipped()"
+            ]
+          },
+          {
+            "code": 355,
+            "indent": 1,
+            "parameters": [
+              "$gameParty.members()[0].startAnimation(132, true, 0)"
+            ]
+          },
+          {
+            "code": 313,
+            "indent": 1,
+            "parameters": [
+              0,
+              4,
+              0,
+              60
+            ]
+          },
+          {
+            "code": 311,
+            "indent": 1,
+            "parameters": [
+              0,
+              4,
+              0,
+              0,
+              9999,
+              false
+            ]
+          },
+          {
+            "code": 312,
+            "indent": 1,
+            "parameters": [
+              0,
+              4,
+              0,
+              0,
+              9999
+            ]
+          },
+          {
+            "code": 311,
+            "indent": 1,
+            "parameters": [
+              0,
+              21,
+              0,
+              0,
+              9999,
+              false
+            ]
+          },
+          {
+            "code": 312,
+            "indent": 1,
+            "parameters": [
+              0,
+              21,
+              0,
+              0,
+              9999
+            ]
+          },
+          {
+            "code": 101,
+            "indent": 1,
+            "parameters": [
+              "",
+              0,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 1,
+            "parameters": [
+              "The bloody dagger glows a bright red."
+            ]
+          },
+          {
+            "code": 0,
+            "indent": 1,
+            "parameters": []
+          },
+          {
+            "code": 412,
+            "indent": 0,
+            "parameters": []
+          },
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      },
+      {
+        "conditions": {
+          "actorHp": 50,
+          "actorId": 1,
+          "actorValid": false,
+          "enemyHp": 50,
+          "enemyIndex": 0,
+          "enemyValid": true,
+          "switchId": 1,
+          "switchValid": false,
+          "turnA": 0,
+          "turnB": 0,
+          "turnEnding": false,
+          "turnValid": false
+        },
+        "list": [
+          {
+            "code": 101,
+            "indent": 0,
+            "parameters": [
+              "Evil2",
+              1,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "\\terryWhat is this..."
+            ]
+          },
+          {
+            "code": 101,
+            "indent": 0,
+            "parameters": [
+              "Evil2",
+              1,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "\\terrySo you've grown stronger since our last battle?"
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "And you've still got that bloody dagger..."
+            ]
+          },
+          {
+            "code": 101,
+            "indent": 0,
+            "parameters": [
+              "Evil2",
+              1,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "\\terryI'd love to take it from you, but that's not"
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "what I'm here for. In fact, the two of you"
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "are much too late to do anything."
+            ]
+          },
+          {
+            "code": 101,
+            "indent": 0,
+            "parameters": [
+              "Evil2",
+              1,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "\\terryI've already gotten 10 shipments of repeating firearms."
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "That's more than enough to equip all my Catalysts"
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "for years to come!"
+            ]
+          },
+          {
+            "code": 101,
+            "indent": 0,
+            "parameters": [
+              "Evil2",
+              1,
+              0,
+              2
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "\\terryYour resistance is futile. It's been fun,"
+            ]
+          },
+          {
+            "code": 401,
+            "indent": 0,
+            "parameters": [
+              "but I think I'm going to take my leave."
+            ]
+          },
+          {
+            "code": 333,
+            "indent": 0,
+            "parameters": [
+              0,
+              1,
+              23
+            ]
+          },
+          {
+            "code": 339,
+            "indent": 0,
+            "parameters": [
+              0,
+              0,
+              39,
+              0
+            ]
+          },
+          {
+            "code": 0,
+            "indent": 0,
+            "parameters": []
+          }
+        ],
+        "span": 0
+      }
+    ]
+  },
+  {
+    "id": 132,
+    "members": [
+      {
+        "enemyId": 100,
+        "x": 398,
+        "y": 274,
+        "hidden": false
+      },
+      {
+        "enemyId": 100,
+        "x": 261,
+        "y": 169,
+        "hidden": false
+      },
+      {
+        "enemyId": 100,
+        "x": 235,
+        "y": 361,
+        "hidden": false
+      }
+    ],
+    "name": "Fungaloid x3",
     "pages": [
       {
         "conditions": {

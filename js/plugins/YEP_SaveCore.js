@@ -651,7 +651,8 @@ StorageManager.localFilePath = function(savefileId) {
   } else {
     name = Yanfly.Param.SaveTechLocalSave.format(savefileId);
   }
-  return this.localFileDirectoryPath() + name;
+  var path = require('path');
+  return path.join(this.localFileDirectoryPath(), name);
 };
 
 Yanfly.Save.StorageManager_webStorageKey = StorageManager.webStorageKey;

@@ -1,0 +1,139 @@
+name: Steam pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_to_steam:
+        description: Upload the built depots to Steam
+        type: boolean
+        default: true
+      steam_branch:
+        description: Steam branch to set live after upload
+        type: string
+        default: unstable
+
+permissions:
+  contents: read
+
+concurrency:
+  group: steam-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            os: windows-latest
+          - platform: mac
+            os: macos-latest
+          - platform: linux
+            os: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache NW.js downloads
+        uses: actions/cache@v4
+        with:
+          path: .nwcache
+          key: nwjs-${{ matrix.platform }}-v0.94.0-v2
+
+      - name: Build ${{ matrix.platform }}
+        run: npm run ${{ matrix.platform }}
+
+      - name: Package build
+        shell: bash
+        run: |
+          folder="$(find out -mindepth 1 -maxdepth 1 -type d -name '${{ matrix.platform }}*' | head -n 1)"
+          if [ -z "$folder" ]; then
+            echo "No ${{ matrix.platform }} build folder found in out/"
+            ls -la out || true
+            exit 1
+          fi
+          tar_flags="-czf"
+          if [ "${{ matrix.platform }}" = "mac" ]; then
+            # Windows SteamCMD cannot recreate the Mac app bundle's Unix symlinks.
+            # Store the linked framework files directly, matching the local zip deploy.
+            tar_flags="-czhf"
+          fi
+          tar $tar_flags "${{ matrix.platform }}-build.tar.gz" -C out "$(basename "$folder")"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.platform }}-build
+          path: ${{ matrix.platform }}-build.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  steam:
+    name: Upload to Steam
+    needs: build
+    if: inputs.upload_to_steam
+    runs-on: windows-latest
+    env:
+      STEAM_USERNAME: ${{ secrets.STEAM_USERNAME }}
+      STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
+      STEAM_BRANCH: ${{ inputs.steam_branch }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check Steam secrets
+        shell: bash
+        run: |
+          if [ -z "$STEAM_USERNAME" ] || [ -z "$STEAM_CONFIG_VDF" ]; then
+            echo "Set STEAM_USERNAME and STEAM_CONFIG_VDF repository secrets before uploading."
+            exit 1
+          fi
+
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-build
+
+      - name: Download Mac build
+        uses: actions/download-artifact@v4
+        with:
+          name: mac-build
+
+      - name: Download Linux build
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-build
+
+      - name: Extract builds
+        shell: bash
+        run: |
+          mkdir -p out
+          tar -xzf windows-build.tar.gz -C out
+          tar -xzf mac-build.tar.gz -C out
+          tar -xzf linux-build.tar.gz -C out
+          ls -la out
+
+      - name: Install SteamCMD
+        shell: bash
+        run: |
+          steam_dir="$RUNNER_TEMP/steamcmd"
+          mkdir -p "$steam_dir"
+          curl -sqL "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -o "$RUNNER_TEMP/steamcmd.zip"
+          tar -xf "$RUNNER_TEMP/steamcmd.zip" -C "$steam_dir"
+          echo "STEAMCMD=$steam_dir/steamcmd.exe" >> "$GITHUB_ENV"
+
+      - name: Upload depots and set live
+        shell: bash
+        run: python scripts/generate_vdf.py -p -u -l "$STEAM_BRANCH"

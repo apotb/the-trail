@@ -13,6 +13,50 @@ const execPromise = util.promisify(exec);
 const DEMO = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'))).demo;
 const PLAYTEST = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'config.json'))).playtest;
 
+function archiveLooksValid(archivePath, extension) {
+    if (!fs.existsSync(archivePath)) return false;
+    if (fs.statSync(archivePath).size < 1024 * 1024) return false;
+
+    const fd = fs.openSync(archivePath, "r");
+    const header = Buffer.alloc(4);
+    fs.readSync(fd, header, 0, 4, 0);
+    fs.closeSync(fd);
+
+    if (extension === "zip") return header[0] === 0x50 && header[1] === 0x4b;
+    if (extension === "tar.gz") return header[0] === 0x1f && header[1] === 0x8b;
+    return false;
+}
+
+function downloadFile(url, dest, redirectsLeft = 5) {
+    return new Promise((resolve, reject) => {
+        https.get(url, (response) => {
+            const status = response.statusCode;
+            if (status >= 300 && status < 400 && response.headers.location) {
+                response.resume();
+                if (redirectsLeft <= 0) {
+                    reject(new Error(`Too many redirects while downloading ${url}`));
+                    return;
+                }
+                const nextUrl = new URL(response.headers.location, url).toString();
+                resolve(downloadFile(nextUrl, dest, redirectsLeft - 1));
+                return;
+            }
+
+            if (status !== 200) {
+                response.resume();
+                reject(new Error(`Failed to download ${url}: HTTP ${status}`));
+                return;
+            }
+
+            const file = fs.createWriteStream(dest);
+            response.pipe(file);
+            file.on("finish", () => file.close(resolve));
+            file.on("error", reject);
+            response.on("error", reject);
+        }).on("error", reject);
+    });
+}
+
 function dlNwjs(platform, directory, extract=".", extension="zip") {
     const versionName = `nwjs-v0.94.0-${platform}`;
     const archiveName = `${versionName}.${extension}`;
@@ -24,12 +68,15 @@ function dlNwjs(platform, directory, extract=".", extension="zip") {
     fs.mkdirSync(cachePath, { recursive: true });
 
     const extractArchive = async () => {
+        if (!archiveLooksValid(archivePath, extension)) {
+            throw new Error(`NW.js archive is missing or invalid: ${archivePath}`);
+        }
+
         if (extension === "zip") {
             if (process.platform === "win32") {
                 console.log("Extracting with tar...");
                 await fsp.mkdir(extractPath, { recursive: true });
                 await execPromise(`tar -xf "${archivePath}" -C "${extractPath}"`);
-                return;
             } else {
                 console.log("Extracting with system unzip...");
                 await execPromise(`unzip -q "${archivePath}" -d "${extractPath}"`);
@@ -42,6 +89,10 @@ function dlNwjs(platform, directory, extract=".", extension="zip") {
                 cwd: extractPath,
             });
         } else throw new Error(`Unsupported extension: ${extension}`);
+
+        if (!fs.existsSync(finalPath)) {
+            throw new Error(`NW.js extraction did not create ${finalPath}`);
+        }
     }
 
     return new Promise(async (resolve, reject) => {
@@ -57,23 +108,16 @@ function dlNwjs(platform, directory, extract=".", extension="zip") {
         }
 
         const url = `https://dl.nwjs.io/v0.94.0/${archiveName}`;
-        const file = fs.createWriteStream(archivePath);
-        https.get(url, (response) => {
+        try {
             console.log("Downloading...");
-            response.pipe(file);
-            file.on("finish", () => {
-                file.close(async () => {
-                    console.log("Download finished!");
-                    try {
-                        await extractArchive();
-                        resolve(finalPath);
-                    } catch (err) {
-                        reject(err);
-                    }
-                });
-            });
-            file.on("error", reject);
-        }).on("error", reject);
+            await downloadFile(url, archivePath);
+            console.log("Download finished!");
+            await extractArchive();
+            resolve(finalPath);
+        } catch (err) {
+            if (fs.existsSync(archivePath)) fs.unlinkSync(archivePath);
+            reject(err);
+        }
     });
 }
 
@@ -219,7 +263,9 @@ async function deployment(directory, platform) {
     }
 
     await deployment(path.join(scriptsPath, "deployment"), platform);
-    require(path.join(scriptsPath, "pre-commit.js"));
+    await execPromise(`"${process.execPath}" pre-commit.js`, {
+        cwd: scriptsPath,
+    });
 
     fs.rmSync(scriptsPath, { recursive: true, force: true });
     if (config.nwBinary) fs.rmSync(path.join(nwjsPath, config.nwBinary), { force: true });

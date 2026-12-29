@@ -481,8 +481,8 @@ var CGMV_Core_localFilePath = StorageManager.localFilePath;
 StorageManager.localFilePath = function(savefileId) {
 	var name;
 	if(savefileId === -667) {
-		name = 'cgmv.thetrail2';
-		return this.localFileDirectoryPath() + name;
+		name = 'cgmv.thetrail';
+		return require('path').join(this.localFileDirectoryPath(), name);
 	}
 	return CGMV_Core_localFilePath.call(this, savefileId);
 };

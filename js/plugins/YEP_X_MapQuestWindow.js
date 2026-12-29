@@ -761,12 +761,15 @@ Window_MapActiveQuest.prototype.initialize = function() {
   width = Math.ceil(width / scale);
   this._allTextHeight = 0;
   this._requestRefresh = false;
-  this._visibleCounter = 0;
   Window_Base.prototype.initialize.call(this, x, y, width, height);
   this.scale.x = scale;
   this.scale.y = scale;
   this.refresh();
-  if (!this.activeQuest()) this.visible = false;
+  if (!this.isWindowVisible()) {
+    this.visible = false;
+    this.opacity = 0;
+    this.contentsOpacity = 0;
+  }
 };
 
 Window_MapActiveQuest.prototype.settings = function(key) {
@@ -948,19 +951,23 @@ Window_MapActiveQuest.prototype.updateRefresh = function() {
 };
 
 Window_MapActiveQuest.prototype.updateVisible = function() {
-  var visible = this.isWindowVisible();
-  if (visible && this._visibleCounter <= 0) {
+  if (this.isWindowVisible()) {
     this.visible = true;
-  } else if (visible) {
-    this._visibleCounter -= 1;
+    this.opacity = Math.min(255, this.opacity + 10);
+    this.contentsOpacity = Math.min(255, this.contentsOpacity + 10);
+  } else if ($gameTemp._instantQuestHudHide) {
+    this.opacity = 0;
+    this.contentsOpacity = 0;
     this.visible = false;
   } else {
-    this._visibleCounter = 10;
-    this.visible = false;
+    this.opacity = Math.max(0, this.opacity - 10);
+    this.contentsOpacity = Math.max(0, this.contentsOpacity - 10);
+    if (this.opacity <= 0) this.visible = false;
   }
 };
 
 Window_MapActiveQuest.prototype.isWindowVisible = function() {
+  if ($gameTemp._instantQuestHudHide) return false;
   if (!ConfigManager.mapQuestWindow) return false;
   if (!this.activeQuest()) return false;
   return $gameSystem.isShowMapQuestWindow();

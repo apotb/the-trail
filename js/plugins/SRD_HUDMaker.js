@@ -1700,6 +1700,55 @@ Scene_Map.prototype.endHud = function() {
 };
 
 //-----------------------------------------------------------------------------
+// SceneManager
+//-----------------------------------------------------------------------------
+
+_.hideMapHudForBackgroundSnap = function() {
+	const scene = SceneManager._scene;
+	if (!(scene instanceof Scene_Map)) return null;
+	const state = {
+		scene: scene,
+		hudVisible: scene._hud ? scene._hud.visible : null,
+		quest: null
+	};
+	if (scene._hud) scene._hud.visible = false;
+	if (scene._activeQuestWindow) {
+		const win = scene._activeQuestWindow;
+		state.quest = {
+			visible: win.visible,
+			opacity: win.opacity,
+			contentsOpacity: win.contentsOpacity
+		};
+		win.visible = false;
+		win.opacity = 0;
+		win.contentsOpacity = 0;
+	}
+	return state;
+};
+
+_.restoreMapHudAfterBackgroundSnap = function(state) {
+	if (!state) return;
+	const scene = state.scene;
+	if (scene._hud && state.hudVisible !== null) scene._hud.visible = state.hudVisible;
+	if (scene._activeQuestWindow && state.quest) {
+		const win = scene._activeQuestWindow;
+		win.visible = state.quest.visible;
+		win.opacity = state.quest.opacity;
+		win.contentsOpacity = state.quest.contentsOpacity;
+	}
+};
+
+_.SceneManager_snapForBackground = SceneManager.snapForBackground;
+SceneManager.snapForBackground = function() {
+	const state = _.hideMapHudForBackgroundSnap();
+	try {
+		_.SceneManager_snapForBackground.call(this);
+	} finally {
+		_.restoreMapHudAfterBackgroundSnap(state);
+	}
+};
+
+//-----------------------------------------------------------------------------
 // Scene_Battle
 //-----------------------------------------------------------------------------
 
@@ -2126,13 +2175,16 @@ Sprite_HUDObject.prototype.updateAnimations = function() {
 
 Sprite_HUDObject.prototype.updateCondition = function() {
 	if(this._condition) {
-		this._isVisible = this._isActive || ($gameTemp.isManipulatingHud && HUDManager.showPiecesType);
-		if(this.opacity > 0 && !this._isVisible) {
-			this._originalOpacity = this.opacity;
+		this._isVisible = (this._isActive && !$gameTemp._instantQuestHudHide) || ($gameTemp.isManipulatingHud && HUDManager.showPiecesType);
+		if(!this._conditionReady) {
+			this._conditionReady = true;
+			if(!this._isVisible) this.opacity = 0;
+		} else if(!this._isVisible && $gameTemp._instantQuestHudHide) {
 			this.opacity = 0;
-		} else if(this.opacity <= 0 && this._isVisible) {
-			this.opacity = this._originalOpacity;
-			this.refresh(true);
+		} else {
+			var fadingIn = this._isVisible && this.opacity < 255;
+			this.opacity += this._isVisible ? 10 : -10;
+			if(fadingIn && this.opacity >= 255) this.refresh(true);
 		}
 	}
 };

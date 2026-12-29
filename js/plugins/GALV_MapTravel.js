@@ -920,11 +920,11 @@ Window_MapTravelList.prototype.makeItemList = function() {
 		"Verdin Village",
 		"Campsite",
 		"Haven Harbor",
-		"Laeryidyean's Forest",
 		"Solus Valley",
 		"Bladesville",
 		"Telluria Castle",
-		"Frozen Labyrinth"
+		"Frozen Labyrinth",
+		"Relic Woods"
 	];
 	var maxOrder = Number.MAX_SAFE_INTEGER;
 	this._data.sort(function(a, b) {

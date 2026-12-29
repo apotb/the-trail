@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Trail Quest Editor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Quest Editor</h1>
+      <p class="subtitle">Edits <code>data/Quests.json</code> for The Trail</p>
+    </div>
+    <div class="top-actions">
+      <span id="status" class="status">Loading...</span>
+      <button id="reloadBtn" type="button">Reload</button>
+      <button id="saveBtn" type="button" class="primary" disabled>Save</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-tools">
+        <input id="searchInput" type="search" placeholder="Search quests, descriptions, objectives">
+        <select id="typeFilter">
+          <option value="all">All types</option>
+          <option value="Main Quests">Main Quests</option>
+          <option value="Side Quests">Side Quests</option>
+          <option value="Side Stories">Side Stories</option>
+          <option value="incomplete">Incomplete</option>
+          <option value="wiring">Wiring issues</option>
+        </select>
+        <button id="addBtn" type="button">New Quest</button>
+      </div>
+      <div id="questList" class="quest-list"></div>
+    </aside>
+
+    <section class="editor" id="editorEmpty">
+      <p>Select a quest to edit it.</p>
+    </section>
+
+    <section class="editor hidden" id="editorPanel">
+      <div class="editor-head">
+        <h2 id="editorTitle">Quest</h2>
+        <div class="row-actions">
+          <button id="dupBtn" type="button">Duplicate</button>
+          <button id="deleteBtn" type="button" class="danger">Delete</button>
+        </div>
+      </div>
+
+      <div class="editor-layout">
+        <div class="editor-main">
+          <div class="grid-2">
+            <label>ID
+              <input id="fieldId" type="number" min="1" step="1">
+            </label>
+            <label>Type
+              <select id="fieldType">
+                <option>Main Quests</option>
+                <option>Side Quests</option>
+                <option>Side Stories</option>
+              </select>
+            </label>
+          </div>
+          <p id="idWarning" class="id-warning hidden"></p>
+
+          <label>Title
+            <div class="code-row">
+              <input id="fieldTitle" type="text">
+            </div>
+            <div class="insert-tools" data-insert-for="fieldTitle"></div>
+          </label>
+
+          <label>Difficulty
+            <select id="fieldDifficulty"></select>
+          </label>
+
+          <div class="grid-2">
+            <label>From
+              <input id="fieldFrom" type="text">
+              <div class="insert-tools" data-insert-for="fieldFrom"></div>
+            </label>
+            <label>Location
+              <input id="fieldLocation" type="text">
+              <div class="insert-tools" data-insert-for="fieldLocation"></div>
+            </label>
+          </div>
+
+          <div class="section-head">
+            <h3>Description Entries</h3>
+            <button type="button" data-add="Description">Add Entry</button>
+          </div>
+          <div id="descriptionList" class="stack"></div>
+
+          <div class="section-head">
+            <h3>Objectives</h3>
+            <button type="button" data-add="Objectives List">Add Objective</button>
+          </div>
+          <div id="objectiveList" class="stack"></div>
+
+          <div class="section-head">
+            <h3>Rewards</h3>
+            <button type="button" data-add="Rewards List">Add Reward</button>
+          </div>
+          <div id="rewardList" class="stack"></div>
+
+          <div class="section-head">
+            <h3>Subtext</h3>
+            <button type="button" data-add="Subtext">Add Subtext</button>
+          </div>
+          <div id="subtextList" class="stack"></div>
+        </div>
+
+        <aside class="preview-col">
+          <div class="preview-wrap">
+            <h3>Journal Preview</h3>
+            <div class="grid-2">
+              <label>Description entry
+                <select id="previewEntry"></select>
+              </label>
+              <label>Objectives and rewards
+                <select id="previewMode">
+                  <option value="visible">Visible at start</option>
+                  <option value="all">Show all</option>
+                </select>
+              </label>
+            </div>
+            <label id="previewSubtextWrap">Subtext entry
+              <select id="previewSubtext"></select>
+            </label>
+            <article id="preview" class="preview"></article>
+          </div>
+
+          <div class="wiring-wrap">
+            <h3>Map Wiring</h3>
+            <div id="wiringPanel" class="wiring-panel"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div id="iconModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Choose Icon</h3>
+        <button id="closeIconModal" type="button">Close</button>
+      </div>
+      <div class="icon-search-row">
+        <input id="iconSearch" type="number" min="0" placeholder="Icon number, then Enter">
+        <button id="iconSearchPreview" type="button" class="icon-search-preview hidden">
+          <span id="iconSearchPreviewIcon"></span>
+          <span id="iconSearchPreviewLabel"></span>
+        </button>
+      </div>
+      <div id="iconGrid" class="icon-grid"></div>
+    </div>
+  </div>
+
+  <div id="colorModal" class="modal hidden">
+    <div class="modal-card color-card">
+      <div class="modal-head">
+        <h3>Choose Color</h3>
+        <button id="closeColorModal" type="button">Close</button>
+      </div>
+      <div id="colorGrid" class="color-grid"></div>
+    </div>
+  </div>
+
+  <div id="dbModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="dbModalTitle">Choose Entry</h3>
+        <button id="closeDbModal" type="button">Close</button>
+      </div>
+      <input id="dbSearch" type="search" placeholder="Search by name or ID">
+      <div id="dbList" class="db-list"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

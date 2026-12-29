@@ -41,6 +41,11 @@
       },
       {
         "code": 51,
+        "dataId": 14,
+        "value": 1
+      },
+      {
+        "code": 51,
         "dataId": 2,
         "value": 1
       },
@@ -52,6 +57,11 @@
       {
         "code": 51,
         "dataId": 11,
+        "value": 1
+      },
+      {
+        "code": 51,
+        "dataId": 13,
         "value": 1
       },
       {
@@ -1060,6 +1070,11 @@
       {
         "code": 51,
         "dataId": 6,
+        "value": 1
+      },
+      {
+        "code": 51,
+        "dataId": 14,
         "value": 1
       },
       {
@@ -2077,6 +2092,11 @@
       },
       {
         "code": 51,
+        "dataId": 14,
+        "value": 1
+      },
+      {
+        "code": 51,
         "dataId": 4,
         "value": 1
       },
@@ -2229,7 +2249,7 @@
       }
     ],
     "name": "Cleric",
-    "note": "<Icon: 463>\n\n<Equip Slot>\nWeapon\nOffhand\nHead\nBody\nFeet\nAccessory\nAccessory\nAccessory\nM. Equip\nPower\nVanity\n</Equip Slot>\n\n<AI Priority>\nHP% param <= 30%: Cure II, Lowest HP%\nHP% param <= 60%: Cure I, Lowest HP%\nRandom 50%: Shield of Faith, Lowest HP\nAlways: Channel Divinity I, Lowest MDF\nAlways: Mana Wisp, Lowest MDF\n</AI Priority>\n\n<Custom LUK Formula>\nvalue = 56 + Math.floor(level / 5);\n</Custom LUK Formula>",
+    "note": "<Icon: 463>\n\n<Equip Slot>\nWeapon\nOffhand\nHead\nBody\nFeet\nAccessory\nAccessory\nAccessory\nM. Equip\nPower\nVanity\n</Equip Slot>\n\n<AI Priority>\nHP% param <= 60%: Cure II, Lowest HP%\nHP% param <= 80%: Cure I, Lowest HP%\nRandom 50%: Shield of Faith, Lowest HP\nAlways: Channel Divinity I, Lowest MDF\nAlways: Mana Wisp, Lowest MDF\n</AI Priority>\n\n<Custom LUK Formula>\nvalue = 56 + Math.floor(level / 5);\n</Custom LUK Formula>",
     "params": [
       [
         1,
@@ -3090,6 +3110,11 @@
       },
       {
         "code": 51,
+        "dataId": 14,
+        "value": 1
+      },
+      {
+        "code": 51,
         "dataId": 5,
         "value": 1
       },
@@ -3229,10 +3254,15 @@
         "level": 35,
         "note": "",
         "skillId": 156
+      },
+      {
+        "level": 50,
+        "note": "",
+        "skillId": 107
       }
     ],
     "name": "Rogue",
-    "note": "<Icon: 466>\n\n<Equip Slot>\nWeapon\nOffhand\nHead\nBody\nFeet\nAccessory\nAccessory\nAccessory\nM. Equip\nPower\nVanity\n</Equip Slot>\n\n<AI Priority>\nState !== Sharpened Dagger +++ User HP% param >= 30%: Sharpen Dagger, User\nAlways: Attack, Lowest HP\n</AI Priority>\n\n<Custom LUK Formula>\nvalue = 52 + Math.floor(level / 5);\n</Custom LUK Formula>",
+    "note": "<Icon: 466>\n\n<Equip Slot>\nWeapon\nOffhand\nHead\nBody\nFeet\nAccessory\nAccessory\nAccessory\nM. Equip\nPower\nVanity\n</Equip Slot>\n\n<AI Priority>\nUser HP% param < 25% +++ User MP% param > 50%: Change of Heart, User\nEval user.weapons().some(w => w.wtypeId === 14) && !user.isStateAffected(242): Load, User\nEval user.weapons().some(w => w.wtypeId === 14) && user.isStateAffected(242): Fire, Highest HP\nState !== Sharpened Dagger +++ User HP% param >= 30%: Sharpen Dagger, User\nAlways: Attack, Lowest HP\n</AI Priority>\n\n<Custom LUK Formula>\nvalue = 52 + Math.floor(level / 5);\n</Custom LUK Formula>",
     "params": [
       [
         0,
@@ -4089,6 +4119,11 @@
       {
         "code": 51,
         "dataId": 6,
+        "value": 1
+      },
+      {
+        "code": 51,
+        "dataId": 14,
         "value": 1
       },
       {
@@ -5001,6 +5036,11 @@
       {
         "code": 51,
         "dataId": 6,
+        "value": 1
+      },
+      {
+        "code": 51,
+        "dataId": 14,
         "value": 1
       },
       {
@@ -5939,6 +5979,11 @@
       {
         "code": 51,
         "dataId": 6,
+        "value": 1
+      },
+      {
+        "code": 51,
+        "dataId": 14,
         "value": 1
       },
       {
@@ -6926,6 +6971,11 @@
       },
       {
         "code": 51,
+        "dataId": 14,
+        "value": 1
+      },
+      {
+        "code": 51,
         "dataId": 2,
         "value": 1
       },
@@ -7905,6 +7955,11 @@
       {
         "code": 51,
         "dataId": 6,
+        "value": 1
+      },
+      {
+        "code": 51,
+        "dataId": 14,
         "value": 1
       },
       {

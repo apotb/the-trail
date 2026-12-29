@@ -1,13 +1,13 @@
 git switch master
 git pull
-npm run deploy
+call npm run deploy
 
-git switch demo
+git switch build/demo
 git pull
-npm run deploy
+call npm run deploy
 
-git switch playtest
+git switch build/playtest
 git pull
-npm run deploy
+call npm run deploy
 
 git switch master

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Trail Bestiary Editor</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Bestiary Editor</h1>
+      <p class="subtitle">Edits bestiary notetags in <code>data/Enemies.json</code> and immune display in <code>data/BestiaryImmuneStates.json</code></p>
+    </div>
+    <div class="top-actions">
+      <span id="status" class="status">Loading...</span>
+      <button id="reloadBtn" type="button">Reload</button>
+      <button id="saveBtn" type="button" class="primary" disabled>Save</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button id="tabEnemies" class="tab active" type="button">Enemies</button>
+    <button id="tabImmune" class="tab" type="button">Immune States</button>
+  </nav>
+
+  <main class="layout" id="enemyLayout">
+    <aside class="sidebar">
+      <div class="sidebar-tools">
+        <input id="searchInput" type="search" placeholder="Search enemies, locations, lore">
+        <select id="typeFilter">
+          <option value="all">All enemies</option>
+          <option value="errors">Errors</option>
+          <option value="missing-location">Missing location</option>
+          <option value="missing-lore">Missing lore</option>
+          <option value="hidden">Hidden</option>
+          <option value="unnamed">Unnamed ???</option>
+          <option value="unordered">New / unordered</option>
+          <option value="conditional-drops">Conditional drops</option>
+          <option value="unconfigured-drops">Unconfigured drops</option>
+        </select>
+      </div>
+      <p class="hint">Drag rows to set bestiary order. Hidden enemies stay in this list, but are omitted in-game.</p>
+      <div id="enemyList" class="quest-list"></div>
+    </aside>
+
+    <section class="editor" id="editorEmpty">
+      <p>Select an enemy to edit it.</p>
+    </section>
+
+    <section class="editor hidden" id="editorPanel">
+      <div class="editor-head">
+        <h2 id="editorTitle">Enemy</h2>
+        <label class="hide-toggle">
+          <input id="fieldHidden" type="checkbox">
+          Hidden
+        </label>
+      </div>
+
+      <div class="editor-layout">
+        <div class="editor-main">
+          <div class="grid-2">
+            <label>Database ID
+              <input id="fieldId" type="text" disabled>
+            </label>
+            <label>Database Name
+              <input id="fieldName" type="text" disabled>
+            </label>
+          </div>
+          <div class="grid-2">
+            <label>Reveal Name
+              <input id="fieldReveal" type="text" placeholder="Used after defeat if the battle name is ???">
+            </label>
+            <label>Name Color
+              <input id="fieldColor" type="text" placeholder="Window color 0-31, or red">
+            </label>
+          </div>
+          <label>Location
+            <input id="fieldLocation" type="text" placeholder="Telluria Field, Relic Woods">
+          </label>
+          <label>Lore
+            <input id="fieldLore" type="text" maxlength="140" placeholder="One flavor sentence.">
+          </label>
+          <label>Kills to Reveal
+            <input id="fieldRevealKills" type="number" min="1" step="1" placeholder="Required">
+          </label>
+          <section id="dropOverrides" class="drop-overrides hidden">
+            <h3>Conditional Drop Overrides</h3>
+            <p class="hint">Choose Live rate, Fixed %, Eval, or ??% for each conditional drop. Not set leaves the drop unconfigured. Live rate and Eval can hide the drop from the bestiary while the rate is 0%. Fixed rates are percentages. ??% shows ??% instead of a rate. Evals must return a 0-1 rate and can use user, enemy, a, s, and v.</p>
+            <div id="dropOverrideList"></div>
+          </section>
+        </div>
+
+        <aside class="preview-col">
+          <div class="preview-wrap">
+            <h3>Bestiary Preview</h3>
+            <article id="preview" class="preview">
+              <div class="sprite-stage">
+                <canvas id="spriteCanvas" width="320" height="220"></canvas>
+              </div>
+              <div id="previewBody"></div>
+            </article>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <main class="immune-layout hidden" id="immuneLayout">
+    <section class="immune-panel">
+      <div class="immune-head">
+        <div>
+          <h2>Immune States</h2>
+          <p class="hint">Only icon states that at least one enemy is immune to are listed, including immunities from element passives and category resists. Unchecked states stay hidden on the bestiary Immune line.</p>
+        </div>
+        <input id="immuneSearch" type="search" placeholder="Search states">
+      </div>
+      <div id="immuneList" class="immune-list"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
