@@ -64,7 +64,6 @@ A bestiary, new bosses, balance changes, progression improvements, and more awai
   - Bone
   - Terry's Plans
   - Illegally Manufactured Parts
-  - Inscribed Mechanical Plating
 - Added 5 enemies:
   - Sea Serpent
   - Sunken Sailor
