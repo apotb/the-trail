@@ -280,19 +280,8 @@ Scene_Online.prototype.mainServerCommand = function() {
 };
 
 Scene_Online.prototype.connectCommand = function() {
-    const input = window.prompt('Enter the server address (host, host:port, or wss://host):');
-    if (input && input.trim()) {
-        if (parseServerAddress(input)) {
-            $gameTemp._inParty = false;
-            $gameTemp._forceDisconnect = false;
-            SceneManager.push(Scene_Map);
-            startMultiplayerConnection(input);
-        } else {
-            SoundManager.playBuzzer();
-            window.alert('That is not a valid server address.');
-        }
-    }
-    this._commandWindow.activate();
+    SceneManager.push(Scene_ConnectAddress);
+    SceneManager.prepareNextScene();
 };
 
 Scene_Online.prototype.lobbyCommand = function() {
@@ -1716,6 +1705,106 @@ Scene_Map.prototype.update = function() {
         $gameTemp._pendingPartyJoin = null;
         _lobbyMenu.finishJoin(pending.partyId, pending.password);
     }
+};
+
+//=============================================================================
+// Connect to IP
+//=============================================================================
+
+const CONNECT_ADDRESS_MAX = 48;
+const CONNECT_ADDRESS_HELP = 'Enter host, host:port, or wss://host';
+
+function Scene_ConnectAddress() {
+    this.initialize.apply(this, arguments);
+}
+
+window.Scene_ConnectAddress = Scene_ConnectAddress;
+Scene_ConnectAddress.prototype = Object.create(Scene_Name.prototype);
+Scene_ConnectAddress.prototype.constructor = Scene_ConnectAddress;
+
+Scene_ConnectAddress.prototype.initialize = function() {
+    Scene_Name.prototype.initialize.call(this);
+};
+
+Scene_ConnectAddress.prototype.prepare = function() {
+    this._maxLength = CONNECT_ADDRESS_MAX;
+};
+
+Scene_ConnectAddress.prototype.create = function() {
+    this._maxLength = this._maxLength || CONNECT_ADDRESS_MAX;
+    Scene_MenuBase.prototype.create.call(this);
+    this.createEditWindow();
+    this.createInputWindow();
+};
+
+Scene_ConnectAddress.prototype.createEditWindow = function() {
+    this._editWindow = new Window_ConnectAddressEdit(this._maxLength);
+    this.addWindow(this._editWindow);
+};
+
+Scene_ConnectAddress.prototype.createInputWindow = function() {
+    this._inputWindow = new Window_PartyNameInput(this._editWindow, 'connect');
+    this._inputWindow.setHandler('ok', this.onInputOk.bind(this));
+    this._inputWindow.setHandler('cancel', this.onInputCancel.bind(this));
+    this.addWindow(this._inputWindow);
+};
+
+Scene_ConnectAddress.prototype.onInputOk = function() {
+    const value = this._editWindow.name().trim();
+    if (!parseServerAddress(value)) {
+        SoundManager.playBuzzer();
+        this._editWindow.setError('That is not a valid server address.');
+        this._inputWindow.activate();
+        return;
+    }
+    $gameTemp._lastServerAddress = value;
+    $gameTemp._inParty = false;
+    $gameTemp._forceDisconnect = false;
+    SceneManager.push(Scene_Map);
+    startMultiplayerConnection(value);
+};
+
+Scene_ConnectAddress.prototype.onInputCancel = function() {
+    Input.clear();
+    this.popScene();
+};
+
+function Window_ConnectAddressEdit() {
+    this.initialize.apply(this, arguments);
+}
+
+Window_ConnectAddressEdit.prototype = Object.create(Window_PartyNameEdit.prototype);
+Window_ConnectAddressEdit.prototype.constructor = Window_ConnectAddressEdit;
+
+Window_ConnectAddressEdit.prototype.initialize = function(maxLength) {
+    Window_PartyNameEdit.prototype.initialize.call(this, {
+        current: $gameTemp._lastServerAddress || '',
+        header: 'Connect to IP',
+        help: CONNECT_ADDRESS_HELP
+    }, maxLength);
+};
+
+Window_ConnectAddressEdit.prototype.windowWidth = function() {
+    return Math.min(Graphics.boxWidth - 48, CONNECT_ADDRESS_MAX * 22.5);
+};
+
+Window_ConnectAddressEdit.prototype.helpText = function() {
+    return this._error || CONNECT_ADDRESS_HELP;
+};
+
+Window_ConnectAddressEdit.prototype.setError = function(message) {
+    this._error = message;
+    this.refresh();
+};
+
+Window_ConnectAddressEdit.prototype.add = function(ch) {
+    this._error = '';
+    return Window_PartyNameEdit.prototype.add.call(this, ch);
+};
+
+Window_ConnectAddressEdit.prototype.back = function() {
+    this._error = '';
+    return Window_PartyNameEdit.prototype.back.call(this);
 };
 
 //=============================================================================
