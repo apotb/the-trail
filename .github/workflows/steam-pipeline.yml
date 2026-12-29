@@ -64,7 +64,13 @@ jobs:
             ls -la out || true
             exit 1
           fi
-          tar -czf "${{ matrix.platform }}-build.tar.gz" -C out "$(basename "$folder")"
+          tar_flags="-czf"
+          if [ "${{ matrix.platform }}" = "mac" ]; then
+            # Windows SteamCMD cannot recreate the Mac app bundle's Unix symlinks.
+            # Store the linked framework files directly, matching the local zip deploy.
+            tar_flags="-czhf"
+          fi
+          tar $tar_flags "${{ matrix.platform }}-build.tar.gz" -C out "$(basename "$folder")"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
