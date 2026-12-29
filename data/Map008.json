@@ -121140,8 +121140,8 @@
           "walkAnime": false
         }
       ],
-      "x": 86,
-      "y": 8
+      "x": 80,
+      "y": 15
     },
     {
       "id": 32,
@@ -122210,7 +122210,7 @@
     {
       "id": 39,
       "name": "EV039",
-      "note": "Fire 25 #ffc87c",
+      "note": "",
       "pages": [
         {
           "conditions": {
@@ -122395,86 +122395,6 @@
               "code": 412,
               "indent": 0,
               "parameters": []
-            },
-            {
-              "code": 0,
-              "indent": 0,
-              "parameters": []
-            }
-          ]
-        },
-        {
-          "conditions": {
-            "actorId": 1,
-            "actorValid": false,
-            "itemId": 1,
-            "itemValid": false,
-            "selfSwitchCh": "A",
-            "selfSwitchValid": false,
-            "switch1Id": 1,
-            "switch1Valid": false,
-            "switch2Id": 1,
-            "switch2Valid": false,
-            "variableId": 12,
-            "variableValid": true,
-            "variableValue": 10
-          },
-          "directionFix": false,
-          "image": {
-            "tileId": 0,
-            "characterName": "",
-            "direction": 2,
-            "pattern": 0,
-            "characterIndex": 0
-          },
-          "moveFrequency": 3,
-          "moveRoute": {
-            "list": [
-              {
-                "code": 0,
-                "indent": null,
-                "parameters": []
-              }
-            ],
-            "repeat": true,
-            "skippable": false,
-            "wait": false
-          },
-          "moveSpeed": 3,
-          "moveType": 0,
-          "priorityType": 0,
-          "stepAnime": false,
-          "through": false,
-          "trigger": 1,
-          "walkAnime": true,
-          "list": [
-            {
-              "code": 108,
-              "indent": 0,
-              "parameters": [
-                "<Region Trigger: 108>"
-              ]
-            },
-            {
-              "code": 108,
-              "indent": 0,
-              "parameters": [
-                "<Icon on Event: 608>"
-              ]
-            },
-            {
-              "code": 108,
-              "indent": 0,
-              "parameters": [
-                "<Icon on Event Buffer Y: +12>"
-              ]
-            },
-            {
-              "code": 356,
-              "indent": 0,
-              "parameters": [
-                "CallEvent 58"
-              ]
             },
             {
               "code": 0,
@@ -123371,9 +123291,9 @@
               "parameters": [
                 0,
                 43,
+                56,
                 19,
                 4,
-                2,
                 0
               ]
             },
@@ -123389,7 +123309,7 @@
               "code": 355,
               "indent": 1,
               "parameters": [
-                "Galv.MAPT.setLocation(0,\"Haven Harbor\",\"loc_haven_harbor\",2472,1356,43,11,39,\"Biggest city in Adon. Trade capital of the world.\",1,102,58);"
+                "Galv.MAPT.setLocation(0,\"Haven Harbor\",\"loc_haven_harbor\",2472,1356,43,6,16,\"Biggest city in Adon. Trade capital of the world.\",1,102,58);"
               ]
             },
             {
@@ -125427,7 +125347,7 @@
               "code": 126,
               "indent": 0,
               "parameters": [
-                14,
+                33,
                 0,
                 0,
                 5
@@ -128007,7 +127927,7 @@
             "switch2Valid": false,
             "variableId": 2,
             "variableValid": true,
-            "variableValue": 15
+            "variableValue": 16
           },
           "directionFix": false,
           "image": {
@@ -128118,7 +128038,7 @@
             "switch2Valid": false,
             "variableId": 2,
             "variableValid": true,
-            "variableValue": 15
+            "variableValue": 16
           },
           "directionFix": false,
           "image": {
@@ -128229,7 +128149,7 @@
             "switch2Valid": false,
             "variableId": 2,
             "variableValid": true,
-            "variableValue": 15
+            "variableValue": 16
           },
           "directionFix": false,
           "image": {
@@ -130141,6 +130061,13 @@
                 76,
                 8,
                 0
+              ]
+            },
+            {
+              "code": 355,
+              "indent": 0,
+              "parameters": [
+                "$gameSystem._failedRush2 = true;"
               ]
             },
             {
@@ -154208,14 +154135,21 @@
               "code": 408,
               "indent": 0,
               "parameters": [
-                "Thanks for playing Alpha 18!"
+                "Thanks for playing Alpha 19!"
               ]
             },
             {
               "code": 408,
               "indent": 0,
               "parameters": [
-                "This is the end of the new content. Alpha 19 is coming soon!"
+                "This is the end of the new content."
+              ]
+            },
+            {
+              "code": 408,
+              "indent": 0,
+              "parameters": [
+                "The Devil's Palm is coming soon!"
               ]
             },
             {
@@ -155456,9 +155390,9 @@
               "parameters": [
                 0,
                 43,
+                56,
                 19,
                 4,
-                2,
                 0
               ]
             },
@@ -155474,7 +155408,7 @@
               "code": 355,
               "indent": 1,
               "parameters": [
-                "Galv.MAPT.setLocation(0,\"Haven Harbor\",\"loc_haven_harbor\",2472,1356,43,11,39,\"Biggest city in Adon. Trade capital of the world.\",1,102,58);"
+                "Galv.MAPT.setLocation(0,\"Haven Harbor\",\"loc_haven_harbor\",2472,1356,43,6,16,\"Biggest city in Adon. Trade capital of the world.\",1,102,58);"
               ]
             },
             {

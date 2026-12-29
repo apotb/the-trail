@@ -321,8 +321,14 @@ Window_Base.prototype.processCharacter = function(textState) {
     }
 };
 
+Window_Base.prototype.nextTextCharacter = function(text, i) {
+    var c = String.fromCodePoint(text.codePointAt(i));
+    return text.charCodeAt(i + c.length) === 0xFE0F ? c + "\uFE0F" : c;
+};
+
 Window_Base.prototype.processNormalCharacter = function(textState) {
-    var c = textState.text[textState.index++];
+    var c = this.nextTextCharacter(textState.text, textState.index);
+    textState.index += c.length;
     var w = this.textWidth(c);
     this.contents.drawText(c, textState.x, textState.y, w * 2, textState.height);
     textState.x += w;

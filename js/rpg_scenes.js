@@ -580,11 +580,47 @@ Scene_Map.prototype.isReady = function() {
     return this._mapLoaded && Scene_Base.prototype.isReady.call(this);
 };
 
+Scene_Map.prototype.applyMapReplace = function() {
+    var replaced = false;
+    if ($dataMap.displayName === "Solus Town" && $gameSwitches.value(81)) {
+        $dataMap.data = $dataMapReplace['Solus Town']['Snow'];
+        replaced = true;
+    }
+    if ($dataMap.displayName === "Oasis") {
+        if ($gameSwitches.value(142)) {
+            $dataMap.data = $dataMapReplace['Oasis']['Sinkhole'];
+            replaced = true;
+        } else if ($gameSwitches.value(141)) {
+            $dataMap.data = $dataMapReplace['Oasis']['Drill'];
+            replaced = true;
+        }
+    }
+    return replaced;
+};
+
+Scene_Map.prototype.refreshCharacterBushDepths = function() {
+    $gamePlayer.refreshBushDepth();
+    $gamePlayer.followers().forEach(function(follower) {
+        follower.refreshBushDepth();
+    });
+    $gameMap.events().forEach(function(event) {
+        event.refreshBushDepth();
+    });
+    $gameMap.vehicles().forEach(function(vehicle) {
+        if (vehicle) {
+            vehicle.refreshBushDepth();
+        }
+    });
+};
+
 Scene_Map.prototype.onMapLoaded = function() {
+    var replaced = this.applyMapReplace();
     if (this._transfer) {
         $gamePlayer.performTransfer();
     }
-    if ($dataMap.displayName == "Solus Town" && $gameSwitches.value(81)) $dataMap.data = $dataMapReplace['Solus Town']['Snow'];
+    if (replaced) {
+        this.refreshCharacterBushDepths();
+    }
     this.createDisplayObjects();
 };
 

@@ -12,7 +12,10 @@
     "deploy": "scripts\\deployment\\deploy.bat",
     "deploy-windows": "npm run windows && npm run linux && npm run vdf",
     "deploy-mac": "npm run mac && npm run vdf",
-    "compress-bgm": "node scripts/compress-bgm.js"
+    "compress-bgm": "node scripts/compress-bgm.js",
+    "png": "oxipng -r --strip all -o 4 img icon/icon.png",
+    "quest-editor": "node tools/quest-editor/server.js",
+    "bestiary-editor": "node tools/bestiary-editor/server.js"
   },
   "window": {
     "position": "center",

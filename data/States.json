@@ -7054,11 +7054,6 @@
         "code": 61,
         "dataId": 0,
         "value": 1
-      },
-      {
-        "code": 61,
-        "dataId": 0,
-        "value": 1
       }
     ],
     "iconIndex": 0,
@@ -7069,7 +7064,7 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "Mimic +2 Turns",
+    "name": "Mimic +1 Turn #1",
     "note": "<Custom Passive Condition>\ncondition = !$gameMap.inRuinedFort();\n</Custom Passive Condition>",
     "overlay": 0,
     "priority": 0,
@@ -7836,123 +7831,144 @@
   },
   {
     "id": 230,
-    "autoRemovalTiming": 0,
+    "autoRemovalTiming": 2,
     "chanceByDamage": 100,
-    "traits": [],
-    "iconIndex": 0,
-    "maxTurns": 1,
+    "traits": [
+      {
+        "code": 21,
+        "dataId": 6,
+        "value": 1.1
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 0.1
+      },
+      {
+        "code": 22,
+        "dataId": 1,
+        "value": 0.05
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 0.1
+      }
+    ],
+    "iconIndex": 860,
+    "maxTurns": 5,
     "message1": "",
     "message2": "",
     "message3": "",
     "message4": "",
-    "minTurns": 1,
+    "minTurns": 4,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Buzzed",
+    "note": "<Category: Bypass Death Removal>\n<Category: buff>\n\n<Help Description>\nI feel a little tingly. +10% AGI/EVA, -1% HP/turn.\n</Help Description>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 30,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
-    "removeByWalking": false,
+    "removeByWalking": true,
     "restriction": 0,
-    "stepsToRemove": 100
+    "stepsToRemove": 1000
   },
   {
     "id": 231,
-    "autoRemovalTiming": 0,
+    "autoRemovalTiming": 2,
     "chanceByDamage": 100,
     "traits": [],
     "iconIndex": 0,
-    "maxTurns": 1,
+    "maxTurns": 5,
     "message1": "",
     "message2": "",
     "message3": "",
     "message4": "",
-    "minTurns": 1,
+    "minTurns": 4,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Tipsy",
+    "note": "<Category: Bypass Death Removal>\n<Category: buff>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 30,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
-    "removeByWalking": false,
+    "removeByWalking": true,
     "restriction": 0,
-    "stepsToRemove": 100
+    "stepsToRemove": 1000
   },
   {
     "id": 232,
-    "autoRemovalTiming": 0,
+    "autoRemovalTiming": 2,
     "chanceByDamage": 100,
     "traits": [],
     "iconIndex": 0,
-    "maxTurns": 1,
+    "maxTurns": 5,
     "message1": "",
     "message2": "",
     "message3": "",
     "message4": "",
-    "minTurns": 1,
+    "minTurns": 4,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Drunk",
+    "note": "<Category: Bypass Death Removal>\n<Category: debuff>\n<Category: weak debuff>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 48,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
-    "removeByWalking": false,
+    "removeByWalking": true,
     "restriction": 0,
-    "stepsToRemove": 100
+    "stepsToRemove": 1000
   },
   {
     "id": 233,
-    "autoRemovalTiming": 0,
+    "autoRemovalTiming": 2,
     "chanceByDamage": 100,
     "traits": [],
     "iconIndex": 0,
-    "maxTurns": 1,
+    "maxTurns": 5,
     "message1": "",
     "message2": "",
     "message3": "",
     "message4": "",
-    "minTurns": 1,
+    "minTurns": 4,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Hammered",
+    "note": "<Category: Bypass Death Removal>\n<Category: debuff>\n<Category: moderate debuff>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 68,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
-    "removeByWalking": false,
+    "removeByWalking": true,
     "restriction": 0,
-    "stepsToRemove": 100
+    "stepsToRemove": 1000
   },
   {
     "id": 234,
-    "autoRemovalTiming": 0,
+    "autoRemovalTiming": 2,
     "chanceByDamage": 100,
     "traits": [],
     "iconIndex": 0,
-    "maxTurns": 1,
+    "maxTurns": 5,
     "message1": "",
     "message2": "",
     "message3": "",
     "message4": "",
-    "minTurns": 1,
-    "motion": 0,
-    "name": "",
-    "note": "",
+    "minTurns": 4,
+    "motion": 3,
+    "name": "Blackout",
+    "note": "<Category: Bypass Death Removal>\n<Category: Group Defeat>\n<Category: debuff>\n<Category: severe debuff>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 95,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
-    "removeByWalking": false,
-    "restriction": 0,
-    "stepsToRemove": 100
+    "removeByWalking": true,
+    "restriction": 4,
+    "stepsToRemove": 1000
   },
   {
     "id": 235,
@@ -7967,16 +7983,16 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Flow State",
+    "note": "<Category: Bypass Death Removal>\n<Category: buff>\n\n<Help Description>\nI'm chillin' out, man.\n</Help Description>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 30,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
-    "removeByWalking": false,
+    "removeByWalking": true,
     "restriction": 0,
-    "stepsToRemove": 100
+    "stepsToRemove": 3000
   },
   {
     "id": 236,
@@ -7991,16 +8007,16 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Rush",
+    "note": "<Category: Bypass Death Removal>\n<Category: buff>\n\n<Help Description>\nI CAN DO ANYTHING!!!!!!\n</Help Description>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 30,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
-    "removeByWalking": false,
+    "removeByWalking": true,
     "restriction": 0,
-    "stepsToRemove": 100
+    "stepsToRemove": 250
   },
   {
     "id": 237,
@@ -8015,40 +8031,61 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Crash",
+    "note": "<Category: Bypass Death Removal>\n<Category: debuff>\n<Category: severe debuff>\n\n<Help Description>\nLife is so bleak and miserable...\n</Help Description>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 75,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
-    "removeByWalking": false,
+    "removeByWalking": true,
     "restriction": 0,
-    "stepsToRemove": 100
+    "stepsToRemove": 3000
   },
   {
     "id": 238,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
-    "traits": [],
-    "iconIndex": 0,
-    "maxTurns": 1,
+    "traits": [
+      {
+        "code": 21,
+        "dataId": 6,
+        "value": 4
+      },
+      {
+        "code": 22,
+        "dataId": 1,
+        "value": 0.4
+      },
+      {
+        "code": 11,
+        "dataId": 3,
+        "value": 0.5
+      },
+      {
+        "code": 11,
+        "dataId": 4,
+        "value": 0.5
+      }
+    ],
+    "iconIndex": 862,
+    "maxTurns": 7,
     "message1": "",
     "message2": "",
     "message3": "",
     "message4": "",
-    "minTurns": 1,
+    "minTurns": 5,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Sunken Crest",
+    "note": "<Category: Bypass Death Removal>\n\n<Custom Passive Condition>\ncondition = user.hasState(33);\n</Custom Passive Condition>\n\n<Help Description>\nQuadruples AGI and grants +40% EVA while \\it[33]\\c[0]. Removes weakness to \\nl[3] and \\nl[4] attacks.\n</Help Description>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 10,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
     "removeByWalking": false,
     "restriction": 0,
-    "stepsToRemove": 100
+    "stepsToRemove": 800
   },
   {
     "id": 239,
@@ -8063,10 +8100,10 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Pressure Charm",
+    "note": "<Category: Bypass Death Removal>\n<Category: Bypass Recover All Removal>\n\n<Custom Confirm Effect>\nvar boost = 0.15;\nvar multiplier = boost * (1 - target.hpRate()) + 1;\nvalue = Math.ceil(value * multiplier);\n</Custom Confirm Effect>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 0,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
@@ -8078,7 +8115,28 @@
     "id": 240,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
-    "traits": [],
+    "traits": [
+      {
+        "code": 21,
+        "dataId": 2,
+        "value": 1.1
+      },
+      {
+        "code": 21,
+        "dataId": 4,
+        "value": 1.1
+      },
+      {
+        "code": 21,
+        "dataId": 3,
+        "value": 0.9
+      },
+      {
+        "code": 21,
+        "dataId": 5,
+        "value": 0.9
+      }
+    ],
     "iconIndex": 0,
     "maxTurns": 1,
     "message1": "",
@@ -8087,10 +8145,10 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Sunken Captain's Tide - Night",
+    "note": "<Category: Bypass Death Removal>\n<Category: Bypass Recover All Removal>\n\n<Custom Passive Condition>\ncondition = $gameSwitches.value(69);\n</Custom Passive Condition>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 0,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
@@ -8102,7 +8160,28 @@
     "id": 241,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
-    "traits": [],
+    "traits": [
+      {
+        "code": 21,
+        "dataId": 2,
+        "value": 0.9
+      },
+      {
+        "code": 21,
+        "dataId": 4,
+        "value": 0.9
+      },
+      {
+        "code": 21,
+        "dataId": 3,
+        "value": 1.1
+      },
+      {
+        "code": 21,
+        "dataId": 5,
+        "value": 1.1
+      }
+    ],
     "iconIndex": 0,
     "maxTurns": 1,
     "message1": "",
@@ -8111,10 +8190,10 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Sunken Captain's Tide - Day",
+    "note": "<Category: Bypass Death Removal>\n<Category: Bypass Recover All Removal>\n\n<Custom Passive Condition>\ncondition = !$gameSwitches.value(69);\n</Custom Passive Condition>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 0,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
@@ -8127,7 +8206,7 @@
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
     "traits": [],
-    "iconIndex": 0,
+    "iconIndex": 137,
     "maxTurns": 1,
     "message1": "",
     "message2": "",
@@ -8135,11 +8214,11 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Loaded",
+    "note": "<Category: Bypass Death Removal>\n<Category: Bypass Recover All Removal>\n\n<Help Description>\nReady to fire!\n</Help Description>",
     "overlay": 0,
-    "priority": 50,
-    "removeAtBattleEnd": false,
+    "priority": 99,
+    "removeAtBattleEnd": true,
     "removeByDamage": false,
     "removeByRestriction": false,
     "removeByWalking": false,
@@ -8148,22 +8227,33 @@
   },
   {
     "id": 243,
-    "autoRemovalTiming": 0,
+    "autoRemovalTiming": 2,
     "chanceByDamage": 100,
-    "traits": [],
-    "iconIndex": 0,
-    "maxTurns": 1,
-    "message1": "",
+    "traits": [
+      {
+        "code": 21,
+        "dataId": 3,
+        "value": 0
+      },
+      {
+        "code": 21,
+        "dataId": 5,
+        "value": 0
+      }
+    ],
+    "iconIndex": 804,
+    "maxTurns": 2,
+    "message1": " is feeling the pressure!",
     "message2": "",
     "message3": "",
-    "message4": "",
-    "minTurns": 1,
+    "message4": " acclimated.",
+    "minTurns": 2,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Crush",
+    "note": "<Category: debuff>\n<Category: weak debuff>\n\n<Help Description>\nNegates DEF and MDF.\n</Help Description>",
     "overlay": 0,
-    "priority": 50,
-    "removeAtBattleEnd": false,
+    "priority": 48,
+    "removeAtBattleEnd": true,
     "removeByDamage": false,
     "removeByRestriction": false,
     "removeByWalking": false,
@@ -8174,7 +8264,13 @@
     "id": 244,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
-    "traits": [],
+    "traits": [
+      {
+        "code": 61,
+        "dataId": 0,
+        "value": 1
+      }
+    ],
     "iconIndex": 0,
     "maxTurns": 1,
     "message1": "",
@@ -8183,10 +8279,10 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Mimic +1 Turn #2",
+    "note": "<Custom Passive Condition>\ncondition = !$gameMap.inRuinedFort() && $gameMap.mapId() != 203;\n</Custom Passive Condition>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 0,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
@@ -8198,8 +8294,39 @@
     "id": 245,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
-    "traits": [],
-    "iconIndex": 0,
+    "traits": [
+      {
+        "code": 21,
+        "dataId": 0,
+        "value": 4
+      },
+      {
+        "code": 21,
+        "dataId": 2,
+        "value": 2.5
+      },
+      {
+        "code": 21,
+        "dataId": 4,
+        "value": 2.5
+      },
+      {
+        "code": 21,
+        "dataId": 3,
+        "value": 2.5
+      },
+      {
+        "code": 21,
+        "dataId": 5,
+        "value": 3
+      },
+      {
+        "code": 21,
+        "dataId": 6,
+        "value": 2
+      }
+    ],
+    "iconIndex": 25,
     "maxTurns": 1,
     "message1": "",
     "message2": "",
@@ -8207,10 +8334,10 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Forest Blessing",
+    "note": "<Help Description>\nGreatly increases stats.\n</Help Description>\n\n<Custom Passive Condition>\ncondition = $gameMap.inRelicWoods();\n</Custom Passive Condition>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 5,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
@@ -8223,7 +8350,7 @@
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
     "traits": [],
-    "iconIndex": 0,
+    "iconIndex": 1352,
     "maxTurns": 1,
     "message1": "",
     "message2": "",
@@ -8231,10 +8358,10 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "[P] Till Death Do Us Part",
+    "note": "<Custom Turn End Effect>\nif (Math.random() < 0.1) {\n  user.startAnimation(218);\n  target.gainHp(1);\n  target.startDamagePopup();\n}\n</Custom Turn End Effect>\n\n<Custom Passive Condition>\ncondition = user.isDead();\n</Custom Passive Condition>\n\n<Help Description>\nAt the end of each turn, have a 10% chance to revive with 1 HP.\n</Help Description>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 10,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
@@ -8255,10 +8382,10 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "",
-    "note": "",
+    "name": "Ice Skates Leader Bonus",
+    "note": "<Move Speed: +0.35>\n\n<Custom Passive Condition>\ncondition = $gamePlayer.terrainTag() == 6 && $gameParty.leader().actorId() == user.actorId();\n</Custom Passive Condition>",
     "overlay": 0,
-    "priority": 50,
+    "priority": 0,
     "removeAtBattleEnd": false,
     "removeByDamage": false,
     "removeByRestriction": false,
@@ -9667,6 +9794,41 @@
         "code": 11.1,
         "dataId": 8,
         "value": -0.01
+      },
+      {
+        "code": 11.1,
+        "dataId": 5,
+        "value": -0.02
+      }
+    ],
+    "iconIndex": 0,
+    "maxTurns": 1,
+    "message1": "",
+    "message2": "",
+    "message3": "",
+    "message4": "",
+    "minTurns": 1,
+    "motion": 0,
+    "name": "Statue - Skeleton Cove",
+    "note": "<Category: Bypass Death Removal>\n<Category: Bypass Recover All Removal>\n\n<Element Amplify Light: +1%>\n\n<Custom Passive Condition>\ncondition = $gameSystem.statue(198);\n</Custom Passive Condition>\n\n<Statue Icon: 99>\n<Statue Buff: -2% Incoming Water>",
+    "overlay": 0,
+    "priority": 0,
+    "removeAtBattleEnd": false,
+    "removeByDamage": false,
+    "removeByRestriction": false,
+    "removeByWalking": false,
+    "restriction": 0,
+    "stepsToRemove": 100
+  },
+  {
+    "id": 306,
+    "autoRemovalTiming": 0,
+    "chanceByDamage": 100,
+    "traits": [
+      {
+        "code": 11.1,
+        "dataId": 8,
+        "value": -0.01
       }
     ],
     "iconIndex": 0,
@@ -9689,7 +9851,7 @@
     "stepsToRemove": 100
   },
   {
-    "id": 306,
+    "id": 307,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
     "traits": [
@@ -9719,7 +9881,7 @@
     "stepsToRemove": 100
   },
   {
-    "id": 307,
+    "id": 308,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
     "traits": [
@@ -9749,7 +9911,7 @@
     "stepsToRemove": 100
   },
   {
-    "id": 308,
+    "id": 309,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
     "traits": [
@@ -9779,7 +9941,7 @@
     "stepsToRemove": 100
   },
   {
-    "id": 309,
+    "id": 310,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
     "traits": [
@@ -9809,7 +9971,7 @@
     "stepsToRemove": 100
   },
   {
-    "id": 310,
+    "id": 311,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
     "traits": [
@@ -9839,7 +10001,7 @@
     "stepsToRemove": 100
   },
   {
-    "id": 311,
+    "id": 312,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
     "traits": [
@@ -9869,7 +10031,7 @@
     "stepsToRemove": 100
   },
   {
-    "id": 312,
+    "id": 313,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
     "traits": [
@@ -9899,7 +10061,7 @@
     "stepsToRemove": 100
   },
   {
-    "id": 313,
+    "id": 314,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
     "traits": [
@@ -9934,7 +10096,7 @@
     "stepsToRemove": 100
   },
   {
-    "id": 314,
+    "id": 315,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
     "traits": [
@@ -9969,7 +10131,7 @@
     "stepsToRemove": 100
   },
   {
-    "id": 315,
+    "id": 316,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
     "traits": [
@@ -10004,36 +10166,6 @@
     "stepsToRemove": 100
   },
   {
-    "id": 316,
-    "autoRemovalTiming": 0,
-    "chanceByDamage": 100,
-    "traits": [
-      {
-        "code": 11.1,
-        "dataId": 8,
-        "value": -0.01
-      }
-    ],
-    "iconIndex": 0,
-    "maxTurns": 1,
-    "message1": "",
-    "message2": "",
-    "message3": "",
-    "message4": "",
-    "minTurns": 1,
-    "motion": 0,
-    "name": "Statue - ?",
-    "note": "<Category: Bypass Death Removal>\n<Category: Bypass Recover All Removal>\n\n<Element Amplify Light: +1%>\n\n<Custom Passive Condition>\ncondition = $gameSystem.statue(0);\n</Custom Passive Condition>",
-    "overlay": 0,
-    "priority": 0,
-    "removeAtBattleEnd": false,
-    "removeByDamage": false,
-    "removeByRestriction": false,
-    "removeByWalking": false,
-    "restriction": 0,
-    "stepsToRemove": 100
-  },
-  {
     "id": 317,
     "autoRemovalTiming": 0,
     "chanceByDamage": 100,
@@ -10042,6 +10174,11 @@
         "code": 11.1,
         "dataId": 8,
         "value": -0.01
+      },
+      {
+        "code": 11.1,
+        "dataId": 6,
+        "value": -0.02
       }
     ],
     "iconIndex": 0,
@@ -10052,8 +10189,8 @@
     "message4": "",
     "minTurns": 1,
     "motion": 0,
-    "name": "Statue - ?",
-    "note": "<Category: Bypass Death Removal>\n<Category: Bypass Recover All Removal>\n\n<Element Amplify Light: +1%>\n\n<Custom Passive Condition>\ncondition = $gameSystem.statue(0);\n</Custom Passive Condition>",
+    "name": "Statue - Quicksand Cave",
+    "note": "<Category: Bypass Death Removal>\n<Category: Bypass Recover All Removal>\n\n<Element Amplify Light: +1%>\n\n<Custom Passive Condition>\ncondition = $gameSystem.statue(236);\n</Custom Passive Condition>\n\n<Statue Icon: 100>\n<Statue Buff: -2% Incoming Earth>",
     "overlay": 0,
     "priority": 0,
     "removeAtBattleEnd": false,
@@ -10804,6 +10941,30 @@
     "motion": 0,
     "name": "Skill - Cut Down",
     "note": "<Category: Bypass Death Removal>\n<Category: Bypass Recover All Removal>\n\n<Custom Passive Condition>\ncondition = user.isWtypeEquipped(7);\n</Custom Passive Condition>",
+    "overlay": 0,
+    "priority": 0,
+    "removeAtBattleEnd": false,
+    "removeByDamage": false,
+    "removeByRestriction": false,
+    "removeByWalking": false,
+    "restriction": 0,
+    "stepsToRemove": 100
+  },
+  {
+    "id": 343,
+    "autoRemovalTiming": 0,
+    "chanceByDamage": 100,
+    "traits": [],
+    "iconIndex": 0,
+    "maxTurns": 1,
+    "message1": "",
+    "message2": "",
+    "message3": "",
+    "message4": "",
+    "minTurns": 1,
+    "motion": 0,
+    "name": "Skill - Load",
+    "note": "<Category: Bypass Death Removal>\n<Category: Bypass Recover All Removal>\n\n<Replace Attack: Load>\n\n<Custom Passive Condition>\ncondition = user.isWtypeEquipped(14) && !user.hasState(242) && $gameParty.inBattle();\n</Custom Passive Condition>",
     "overlay": 0,
     "priority": 0,
     "removeAtBattleEnd": false,

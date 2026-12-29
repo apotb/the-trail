@@ -21,12 +21,14 @@ Window_SkillList.prototype.drawItem = function(index) {
 Window_SkillList.prototype.drawSkillName = function(item, x, y, width) {
     width = width || 312;
     if (item) {
+        var showMastery = this._actor && !this._actor.hasState(196);
         this._gaugeH = 4;
-        this.drawSkillMasteryGauge(item, x, y, width + 48);
+        if (showMastery) this.drawSkillMasteryGauge(item, x, y, width + 48);
         var iconBoxWidth = Window_Base._iconWidth + 4;
         this.resetTextColor();
         this.drawIcon(item.iconIndex, x + 2, y + 2);
         this.drawText(item.name, x + iconBoxWidth, y, width - iconBoxWidth);
+        if (!showMastery) return;
         var offset = this.contents.measureTextWidth(item.name);
         if (this._actor.skillMasteryLevel(item) == 0 && this._actor.isMaxedSkillMasteryLevel(item)) return;
         this.changeTextColor(this.textColor(this._actor.isMaxedSkillMasteryLevel(item) ? 14 : 29));
@@ -44,6 +46,7 @@ Window_BattleSkill.prototype.drawSkillName = function(item, x, y, width) {
         this.resetTextColor();
         this.drawIcon(item.iconIndex, x + 2, y + 2);
         this.drawText(item.name, x + iconBoxWidth, y, width - iconBoxWidth);
+        if (this._actor && this._actor.hasState(196)) return;
         var offset = this.contents.measureTextWidth(item.name);
         if (this._actor.skillMasteryLevel(item) == 0 && this._actor.isMaxedSkillMasteryLevel(item)) return;
         this.changeTextColor(this.textColor(this._actor.isMaxedSkillMasteryLevel(item) ? 14 : 29));

@@ -29,6 +29,9 @@ All configurations are edited within the `scripts/config.json` file.
 #### Minify
 Determines whether .json files are readable (`false`) or condensed (`true`). Default is `false`.
 
+#### Bestiary warnings
+When `bestiaryWarnings` is `true` (the default), the hook prints a red warning after Git's status output if any non-hidden bestiary entry is missing a location, lore, or reveal name, or still has unconfigured conditional drops. Hidden entries are ignored. Set it to `false` to skip the check.
+
 ### The hook
 ```
 #!/usr/bin/env node
