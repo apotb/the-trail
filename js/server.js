@@ -20,8 +20,9 @@ const SERVER_DIR = path.join(ROOT_DIR, 'server');
 const DEV_MODE = process.argv.includes('--dev');
 // Set by tools/host/host.js, which drives the console over a pipe.
 const HOSTED = process.argv.includes('--host');
-const STORE_DIR = path.join(SERVER_DIR, DEV_MODE ? 'dev' : 'data');
-const BACKUP_DIR = DEV_MODE ? path.join(STORE_DIR, 'backup') : path.join(SERVER_DIR, 'backup');
+const ENV_DIR = DEV_MODE ? path.join(SERVER_DIR, 'dev') : SERVER_DIR;
+const STORE_DIR = path.join(ENV_DIR, 'data');
+const BACKUP_DIR = path.join(ENV_DIR, 'backup');
 const CONFIG_FILE = path.join(SERVER_DIR, 'server.properties');
 const STEAM_APP_IDS = [3544920, 4481480];
 
@@ -132,7 +133,7 @@ function loadServerVersion() {
 const SERVER_VERSION = loadServerVersion();
 
 console.log(`! Server running on ${CONFIG.host || '*'}:${CONFIG.port} (${SERVER_VERSION.name || SERVER_VERSION.id || "unknown"}, release ${SERVER_VERSION.release})`);
-if (DEV_MODE) console.warn("! DEV MODE: Steam verification is off and debug submissions are allowed. Data is stored in server/dev.");
+if (DEV_MODE) console.warn("! DEV MODE: Steam verification is off and debug submissions are allowed. Data is stored in server/dev/data.");
 else if (!CONFIG.onlineMode) console.warn("! WARNING: online-mode=false. Players are not verified with Steam.");
 else console.log("! online-mode=true: players are verified with Steam.");
 
