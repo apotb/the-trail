@@ -138,7 +138,7 @@ async function copy(src, dest) {
     }
 
     try {
-        await fsp.cp(src, dest, { recursive: true, force: true });
+        await fsp.cp(src, dest, { recursive: true, force: true, verbatimSymlinks: true });
         console.log(`${src} copied to ${dest} successfully.`);
     } catch (err) {
         console.error(`Failed to copy ${src} → ${dest}:`, err);
@@ -266,6 +266,13 @@ async function deployment(directory, platform) {
     await execPromise(`"${process.execPath}" pre-commit.js`, {
         cwd: scriptsPath,
     });
+
+    // npm prune recreates node_modules/.bin. Those CLI shims are unused at runtime
+    // and become Steam install failures when they are stored as symlinks.
+    const nodeModulesPath = platform !== "mac"
+        ? path.join(nwjsPath, "node_modules")
+        : path.join(wwwPath, "node_modules");
+    fs.rmSync(path.join(nodeModulesPath, ".bin"), { recursive: true, force: true });
 
     fs.rmSync(scriptsPath, { recursive: true, force: true });
     if (config.nwBinary) fs.rmSync(path.join(nwjsPath, config.nwBinary), { force: true });
