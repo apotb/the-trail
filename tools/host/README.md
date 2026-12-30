@@ -45,7 +45,7 @@ If another device cannot connect, allow Node.js through Windows Firewall on priv
 3. Create a webhook, choose the alert channel, and copy the webhook URL.
 4. Paste that URL into `discordWebhook` in `config.json`.
 
-Alerts are sent when the game server or tunnel crashes, when a restart succeeds or fails, and when the public address stops responding.
+Alerts are sent when the game server or tunnel crashes, when a restart fails, and when the public address stops responding. Successful restarts and recoveries are logged on the dashboard only.
 
 The host cannot send an alert if the whole PC or home internet is down. For that, use an outside monitor such as UptimeRobot against `https://play.thetrailrpg.com`. The game server answers plain web requests with HTTP `426`, so configure the monitor to treat `426` as up.
 

@@ -188,7 +188,7 @@ class Service {
       setTimeout(checkPublic, 25000).unref();
       if (this.recovering) {
         this.recovering = false;
-        alert(`${this.label} restarted successfully.`);
+        addLog("host", `${this.label} restarted successfully.`);
       }
     };
 
@@ -243,9 +243,7 @@ class Service {
     this.failures++;
     const delay = Math.min(60000, 2000 * 2 ** (this.failures - 1));
     const now = Date.now();
-    if (this.manualRestart) {
-      this.recovering = true;
-    } else if (this.failures === 1 || now - this.lastAlert > 10 * 60 * 1000) {
+    if (!this.manualRestart && (this.failures === 1 || now - this.lastAlert > 10 * 60 * 1000)) {
       this.lastAlert = now;
       alert(this.failures === 1
         ? `${this.label} stopped unexpectedly (${reason}). Restarting.`
@@ -305,7 +303,7 @@ class Service {
     this.start();
     const ok = await this.waitReady(30000);
     this.manualRestart = false;
-    if (ok) alert(`${this.label} restarted successfully.`);
+    if (ok) addLog("host", `${this.label} restarted successfully.`);
     else {
       alert(`${this.label} restart failed.`);
       this.recovering = this.wanted;
@@ -433,7 +431,7 @@ async function checkPublic() {
     publicFailures = 0;
     if (publicAlerted) {
       publicAlerted = false;
-      alert(`${config.publicUrl} is reachable again.`);
+      addLog("host", `${config.publicUrl} is reachable again.`);
     }
   }
 }
