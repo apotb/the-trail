@@ -93,6 +93,8 @@ def generate_depot_vdf(depot):
     }}
     "FileExclusion" "*.pdb"
     "FileExclusion" ".DS_Store"
+    "FileExclusion" "node_modules/.bin/*"
+    "FileExclusion" "*/node_modules/.bin/*"
 }}'''
 
 
