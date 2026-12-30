@@ -653,7 +653,7 @@ DataManager.createGlobalDrops = function(obj) {
     ];
     DataManager.createConditionalEnemyDrop(obj, item, arr);
 
-    // Present (1/5 drop during December)
+    // Present (1/5 drop during the holiday season)
     var item = $dataItems[156];
     var arr = [
       "Switch 81 ON: +20%",
@@ -661,7 +661,7 @@ DataManager.createGlobalDrops = function(obj) {
     ];
     DataManager.createConditionalEnemyDrop(obj, item, arr);
 
-    // Gingerbread Cookie (1/10 drop during December)
+    // Gingerbread Cookie (1/10 drop during the holiday season)
     var item = $dataItems[190];
     var arr = [
       "Switch 81 ON: +10%",

@@ -14,6 +14,7 @@ INTRO
 - Added Baron Smirnoff EX, a raid-exclusive encounter fought at the Northern Desert Garrison.
 
 ### Changes
+- Changed the Christmas event to run from Dec 15 - Jan 15 instead of just the month of December.
 - Removed Andrew's Guidance and Semi-Automatic Glizzy.
 
 ### Bug Fixes

@@ -39,7 +39,14 @@ Christmas = function() {
     };
 };
 
-if (date.getMonth() === 11) {
+isHolidaySeason = function(d) {
+    d = d || date;
+    var month = d.getMonth();
+    var day = d.getDate();
+    return (month === 11 && day >= 15) || (month === 0 && day <= 15);
+};
+
+if (isHolidaySeason()) {
     Christmas();
 } else {
     Scene_Title.prototype.initialize = function() {
