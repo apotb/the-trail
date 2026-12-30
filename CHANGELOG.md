@@ -1,4 +1,20 @@
-# Alpha 19.1 (??/??/????)
+# Alpha 19.1: Better with Friends (??/??/????)
+INTRO
+
+### Online
+- Added online functionality.
+  - Play on the official server, or host your own if you just want to play with friends.
+    - The official server requires a Steam account and uses an encrypted connection.
+  - Create guilds and work together to achieve the highest Renown in the land.
+    - Use /guild or the Guilds button in the Online menu to create, join, or manage a guild.
+    - Compare your guild against others on the guild leaderboard.
+  - Join together to take down powerful raid bosses in the game's first-ever multiplayer battles!
+  - Chat with other players, and switch to a private party or guild chat if you'd like.
+  - Leaderboards are now hosted on the game server.
+- Added Baron Smirnoff EX, a raid-exclusive encounter fought at the Northern Desert Garrison.
+
+### Changes
+- Removed Andrew's Guidance and Semi-Automatic Glizzy.
 
 <br><br>
 

@@ -105,6 +105,7 @@ Window_Command.prototype.drawItem = function(index) {
     this.changePaintOpacity(this.isCommandEnabled(index));
     if(scenesToDraw.indexOf(SceneManager._scene.constructor) >= 0){
     	var commandName = this.commandName(index);
+        if (!commandIcon[commandName]) commandName = String(commandName || '').replace(/ \(\d+\)$/, '');
 		var commandSymbol = this._list[index].symbol;
 	    if (eval(drawWeaponIcon) && 
 	    	   SceneManager._scene.constructor === Scene_Battle && 

@@ -562,7 +562,7 @@ Scene_Map.prototype.initialize = function() {
     this._mapLoaded = false;
     this._touchCount = 0;
     this._canFastForward = true;
-    $gameTemp._inGame = true
+    $gameTemp._inGame = true;
 };
 
 Scene_Map.prototype.create = function() {
@@ -1915,6 +1915,7 @@ Scene_GameEnd.prototype.createCommandWindow = function() {
 };
 
 Scene_GameEnd.prototype.commandToTitle = function() {
+    disconnectFromServer();
     this.fadeOutAll();
     $gameTemp._inGame = false;
     SceneManager.goto(Scene_Title);
@@ -2802,5 +2803,6 @@ Scene_Gameover.prototype.isTriggered = function() {
 };
 
 Scene_Gameover.prototype.gotoTitle = function() {
+    disconnectFromServer();
     SceneManager.goto(Scene_Title);
 };

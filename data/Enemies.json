@@ -2982,7 +2982,7 @@
     ],
     "gold": 4000,
     "name": "Laeryidyean EX",
-    "note": "<Cannot Select: Item Scroll of Silver Sands>\n\n<Armor Weakness: Bludgeoning>\n<Element: Dark>\n<Passive State: 137, 139, 141>\n<Light Break: 3>\n\n<Sideview Battler: Boss1_6>\n<Weapon Image: 266>\n<Attack Animation: 8>\n<HP Gauge Width: 360>\n<HP Gauge Color 1: 15>\n<HP Gauge Color 2: 14>\n\n<AI Priority>\nState === State 7 +++ User HP% param >= 35%: Bubble\n</AI Priority>\n\n<Enemy Drops>\nBone: 75%\nBone: 75%\nMusic Box: 25%\nPocket Mirror: 25%\nBattle Plan: 25%\nSleepy Hourglass: 25%\nSelfish Candle: 25%\nOrigin Crystal: 1%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\n</Enemy Drops>\n\n<Conditional Laeryidyean's Strength EX Drop>\nEval $gameMap.inRelicWoods(): +100%\n</Conditional Laeryidyean's Strength EX Drop>\n\n<Conditional Ancient Key Drop>\nEval !$gameMap.inRelicWoods(): +100%\n</Conditional Ancient Key Drop>\n<Conditional Semi-Automatic Glizzy Drop>\nEval !$gameMap.inRelicWoods(): +100%\n</Conditional Semi-Automatic Glizzy Drop>\n<Conditional Andrew's Guidance Drop>\nEval !$gameMap.inRelicWoods(): +100%\n</Conditional Andrew's Guidance Drop>\n\n<Bestiary Drop Rate: Laeryidyean's Strength EX: 100%>\n<Bestiary Drop Rate: Ancient Key: ??%>\n<Bestiary Drop Rate: Semi-Automatic Glizzy: ??%>\n<Bestiary Drop Rate: Andrew's Guidance: ??%>\n\n<Bestiary Order: 95>\n\n<Bestiary Location: Relic Woods>\n\n<Bestiary Lore: Back from the dead>\n\n<Bestiary Color: 2>\n\n<Bestiary Kills: 1>",
+    "note": "<Cannot Select: Item Scroll of Silver Sands>\n\n<Armor Weakness: Bludgeoning>\n<Element: Dark>\n<Passive State: 137, 139, 141>\n<Light Break: 3>\n\n<Sideview Battler: Boss1_6>\n<Weapon Image: 266>\n<Attack Animation: 8>\n<HP Gauge Width: 360>\n<HP Gauge Color 1: 15>\n<HP Gauge Color 2: 14>\n\n<AI Priority>\nState === State 7 +++ User HP% param >= 35%: Bubble\n</AI Priority>\n\n<Enemy Drops>\nBone: 75%\nBone: 75%\nMusic Box: 25%\nPocket Mirror: 25%\nBattle Plan: 25%\nSleepy Hourglass: 25%\nSelfish Candle: 25%\nOrigin Crystal: 1%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\nDark Essence: 100%\n</Enemy Drops>\n\n<Conditional Laeryidyean's Strength EX Drop>\nEval $gameMap.inRelicWoods(): +100%\n</Conditional Laeryidyean's Strength EX Drop>\n\n<Conditional Ancient Key Drop>\nEval !$gameMap.inRelicWoods(): +100%\n</Conditional Ancient Key Drop>\n\n<Bestiary Drop Rate: Laeryidyean's Strength EX: 100%>\n<Bestiary Drop Rate: Ancient Key: ??%>\n\n<Bestiary Order: 95>\n\n<Bestiary Location: Relic Woods>\n\n<Bestiary Lore: Back from the dead>\n\n<Bestiary Color: 2>\n\n<Bestiary Kills: 1>",
     "params": [
       120000,
       9999,
@@ -7059,7 +7059,7 @@
       }
     ],
     "battlerHue": 0,
-    "battlerName": "Baron Ripoff",
+    "battlerName": "Baron Projection",
     "dropItems": [],
     "exp": 0,
     "traits": [
@@ -7101,7 +7101,7 @@
     ],
     "gold": 0,
     "name": "Baron Projection",
-    "note": "<Element: Electric>\n<Element Absorb: Electric>\n<Passive State: 150, 227>\n\n<Sideview Battler: NoMatchingSprite/Baron Ripoff>\n<Scale Sprite: 200%>\n<Attack Animation: 5>\n<Sideview Attack Motion: thrust>\n<HP Gauge Width: 180>\n\n<Enemy Drops>\nElectric Essence: 20%\n</Enemy Drops>\n\n<Bestiary Order: 51>\n\n<Bestiary Location: Northern Desert Garrison>\n\n<Bestiary Lore: In his spitting image>\n\n<Bestiary Kills: 1>",
+    "note": "<Element: Electric>\n<Element Absorb: Electric>\n<Passive State: 150, 227>\n\n<Sideview Battler: NoMatchingSprite/Baron Projection>\n<Scale Sprite: 200%>\n<Attack Animation: 5>\n<Sideview Attack Motion: thrust>\n<HP Gauge Width: 180>\n\n<Enemy Drops>\nElectric Essence: 20%\n</Enemy Drops>\n\n<Bestiary Order: 51>\n\n<Bestiary Location: Northern Desert Garrison>\n\n<Bestiary Lore: In his spitting image>\n\n<Bestiary Kills: 1>",
     "params": [
       1500,
       0,
@@ -7110,7 +7110,7 @@
       40,
       50,
       100,
-      60
+      40
     ]
   },
   {
@@ -7601,6 +7601,293 @@
       20,
       18,
       14
+    ]
+  },
+  {
+    "id": 101,
+    "actions": [
+      {
+        "conditionParam1": 0,
+        "conditionParam2": 1,
+        "conditionType": 2,
+        "rating": 5,
+        "skillId": 64
+      },
+      {
+        "conditionParam1": 0,
+        "conditionParam2": 1,
+        "conditionType": 2,
+        "rating": 4,
+        "skillId": 59
+      },
+      {
+        "conditionParam1": 0,
+        "conditionParam2": 1,
+        "conditionType": 2,
+        "rating": 4,
+        "skillId": 117
+      },
+      {
+        "conditionParam1": 0.5,
+        "conditionParam2": 1,
+        "conditionType": 2,
+        "rating": 5,
+        "skillId": 37
+      },
+      {
+        "conditionParam1": 0,
+        "conditionParam2": 0.5,
+        "conditionType": 2,
+        "rating": 5,
+        "skillId": 38
+      },
+      {
+        "conditionParam1": 0.5,
+        "conditionParam2": 1,
+        "conditionType": 2,
+        "rating": 4,
+        "skillId": 121
+      },
+      {
+        "conditionParam1": 0.5,
+        "conditionParam2": 1,
+        "conditionType": 2,
+        "rating": 4,
+        "skillId": 94
+      },
+      {
+        "conditionParam1": 0,
+        "conditionParam2": 0.5,
+        "conditionType": 2,
+        "rating": 4,
+        "skillId": 119
+      },
+      {
+        "conditionParam1": 0,
+        "conditionParam2": 0.5,
+        "conditionType": 2,
+        "rating": 4,
+        "skillId": 103
+      }
+    ],
+    "battlerHue": 0,
+    "battlerName": "Baron Smirnoff EX",
+    "dropItems": [],
+    "exp": 8000,
+    "traits": [
+      {
+        "code": 31,
+        "dataId": 1,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 15,
+        "value": 0
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 1.1
+      },
+      {
+        "code": 22,
+        "dataId": 1,
+        "value": 0.1
+      },
+      {
+        "code": 22,
+        "dataId": 2,
+        "value": 0.05
+      },
+      {
+        "code": 63,
+        "dataId": 1,
+        "value": 1
+      },
+      {
+        "code": 32,
+        "dataId": 52,
+        "value": 0.5
+      },
+      {
+        "code": 61,
+        "dataId": 0,
+        "value": 1
+      }
+    ],
+    "gold": 4000,
+    "name": "Baron Smirnoff EX",
+    "note": "<Cannot Select: Item Scroll of Silver Sands>\n<Passive State: 227>\n\n<Armor Weakness: Slashing>\n\n<Sideview Battler: NoMatchingSprite/Baron Smirnoff EX>\n<Sideview No Collapse>\n<Weapon Image: 146>\n<Attack Animation: 15>\n<Sideview Attack Motion: thrust>\n<HP Gauge Width: 288>\n\n<AI Priority>\nUser HP% param <= 50% +++ Eval !user._storms: Lightning Storm\nUser HP% param <= 25% +++ Eval user._storms === 1: Lightning Storm\n</AI Priority>\n\n<Enemy Drops>\nSmirnoff's Lightning Lance EX: 50%\nFruitcake: 50%\nFruitcake: 50%\nCarrot Cake: 50%\nCarrot Cake: 50%\nFancy Stew: 50%\nMana Fritters: 50%\nTellurian Taste-Bud Tickler: 50%\nWhiskerfish Porridge: 50%\nLarge Potion: 50%\nLarge Potion: 50%\nLarge Ether: 50%\nLarge Ether: 50%\nRecovery Vat: 50%\nRecovery Vat: 50%\nFine-Tuned Combination: 50%\nTellurium Alloy: 50%\n</Enemy Drops>\n\n<Bestiary Order: 96>\n\n<Bestiary Location: Northern Desert Garrison>\n\n<Bestiary Lore: What Baron Smirnoff could have become if he rose to ultimate power>\n\n<Bestiary Color: 16>\n\n<Bestiary Kills: 1>",
+    "params": [
+      100000,
+      0,
+      60,
+      45,
+      75,
+      80,
+      130,
+      70
+    ]
+  },
+  {
+    "id": 102,
+    "actions": [
+      {
+        "conditionParam1": 0,
+        "conditionParam2": 0,
+        "conditionType": 0,
+        "rating": 5,
+        "skillId": 59
+      },
+      {
+        "conditionParam1": 0,
+        "conditionParam2": 0,
+        "conditionType": 0,
+        "rating": 5,
+        "skillId": 41
+      },
+      {
+        "conditionParam1": 0,
+        "conditionParam2": 0,
+        "conditionType": 0,
+        "rating": 5,
+        "skillId": 94
+      }
+    ],
+    "battlerHue": 0,
+    "battlerName": "Fiery Baron",
+    "dropItems": [],
+    "exp": 0,
+    "traits": [
+      {
+        "code": 31,
+        "dataId": 1,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 16,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 2,
+        "value": 0
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 1.05
+      },
+      {
+        "code": 22,
+        "dataId": 1,
+        "value": 0.05
+      },
+      {
+        "code": 22,
+        "dataId": 2,
+        "value": 0.03
+      },
+      {
+        "code": 32,
+        "dataId": 102,
+        "value": 0.5
+      }
+    ],
+    "gold": 0,
+    "name": "Fiery Baron",
+    "note": "<Element: Fire>\n<Element Absorb: Fire>\n<Passive State: 150, 227>\n\n<Sideview Battler: NoMatchingSprite/Fiery Baron>\n<Scale Sprite: 200%>\n<Attack Animation: 5>\n<Sideview Attack Motion: thrust>\n<HP Gauge Width: 180>\n\n<Enemy Drops>\nFire Essence: 20%\n</Enemy Drops>\n\n<Bestiary Order: 97>\n\n<Bestiary Location: Northern Desert Garrison>\n\n<Bestiary Lore: Represents Baron Smirnoff's fiery passion for battle>\n\n<Bestiary Kills: 1>",
+    "params": [
+      12000,
+      0,
+      50,
+      45,
+      65,
+      80,
+      130,
+      60
+    ]
+  },
+  {
+    "id": 103,
+    "actions": [
+      {
+        "conditionParam1": 0,
+        "conditionParam2": 0,
+        "conditionType": 0,
+        "rating": 5,
+        "skillId": 121
+      },
+      {
+        "conditionParam1": 0,
+        "conditionParam2": 0,
+        "conditionType": 0,
+        "rating": 5,
+        "skillId": 41
+      },
+      {
+        "conditionParam1": 0,
+        "conditionParam2": 0,
+        "conditionType": 0,
+        "rating": 5,
+        "skillId": 117
+      }
+    ],
+    "battlerHue": 0,
+    "battlerName": "Icy Baron",
+    "dropItems": [],
+    "exp": 0,
+    "traits": [
+      {
+        "code": 31,
+        "dataId": 1,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 16,
+        "value": 0
+      },
+      {
+        "code": 31,
+        "dataId": 3,
+        "value": 0
+      },
+      {
+        "code": 22,
+        "dataId": 0,
+        "value": 1.05
+      },
+      {
+        "code": 22,
+        "dataId": 1,
+        "value": 0.05
+      },
+      {
+        "code": 22,
+        "dataId": 2,
+        "value": 0.03
+      },
+      {
+        "code": 32,
+        "dataId": 89,
+        "value": 0.5
+      }
+    ],
+    "gold": 0,
+    "name": "Icy Baron",
+    "note": "<Element: Ice>\n<Element Absorb: Ice>\n<Passive State: 150, 227>\n\n<Sideview Battler: NoMatchingSprite/Icy Baron>\n<Scale Sprite: 200%>\n<Attack Animation: 5>\n<Sideview Attack Motion: thrust>\n<HP Gauge Width: 180>\n\n<Enemy Drops>\nIce Essence: 20%\n</Enemy Drops>\n\n<Bestiary Order: 98>\n\n<Bestiary Location: Northern Desert Garrison>\n\n<Bestiary Lore: Represents Baron Smirnoff's icy demeanor in tense situations>\n\n<Bestiary Kills: 1>",
+    "params": [
+      12000,
+      0,
+      50,
+      45,
+      65,
+      80,
+      130,
+      60
     ]
   }
 ]

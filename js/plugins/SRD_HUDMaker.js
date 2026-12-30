@@ -2176,11 +2176,22 @@ Sprite_HUDObject.prototype.updateAnimations = function() {
 Sprite_HUDObject.prototype.updateCondition = function() {
 	if(this._condition) {
 		this._isVisible = (this._isActive && !$gameTemp._instantQuestHudHide) || ($gameTemp.isManipulatingHud && HUDManager.showPiecesType);
+		var chatValue = String(this['Value'] || '');
+		var chatCondition = String(this._condition || '');
+		var isChatHistory = chatValue.includes('getChat()') || chatCondition.includes('getChat()');
+		var isChatInput = chatValue.includes('getChatInputLine()') || chatCondition.includes('isChatInputOpen()');
 		if(!this._conditionReady) {
 			this._conditionReady = true;
 			if(!this._isVisible) this.opacity = 0;
+			else if(isChatHistory || isChatInput) this.opacity = 255;
 		} else if(!this._isVisible && $gameTemp._instantQuestHudHide) {
 			this.opacity = 0;
+		} else if(isChatInput) {
+			this.opacity = this._isVisible ? 255 : 0;
+		} else if(isChatHistory) {
+			if(this._isVisible) this.opacity = 255;
+			else if(typeof chatHistorySnapHide === 'function' && chatHistorySnapHide()) this.opacity = 0;
+			else if(this.opacity > 0) this.opacity -= 10;
 		} else {
 			var fadingIn = this._isVisible && this.opacity < 255;
 			this.opacity += this._isVisible ? 10 : -10;

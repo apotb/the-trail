@@ -13148,6 +13148,20 @@
     "id": 55,
     "list": [
       {
+        "code": 108,
+        "indent": 0,
+        "parameters": [
+          "# ONLINE"
+        ]
+      },
+      {
+        "code": 355,
+        "indent": 0,
+        "parameters": [
+          "$gameSystem._raidMaps = $gameSystem._raidMaps || [];"
+        ]
+      },
+      {
         "code": 0,
         "indent": 0,
         "parameters": []
@@ -15504,12 +15518,33 @@
     "id": 68,
     "list": [
       {
+        "code": 355,
+        "indent": 0,
+        "parameters": [
+          "if (socket && socket.readyState === WebSocket.OPEN) {"
+        ]
+      },
+      {
+        "code": 655,
+        "indent": 0,
+        "parameters": [
+          "  openChatInput();"
+        ]
+      },
+      {
+        "code": 655,
+        "indent": 0,
+        "parameters": [
+          "}"
+        ]
+      },
+      {
         "code": 0,
         "indent": 0,
         "parameters": []
       }
     ],
-    "name": "",
+    "name": "Chat",
     "switchId": 1,
     "trigger": 0
   },
