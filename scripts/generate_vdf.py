@@ -93,6 +93,8 @@ def generate_depot_vdf(depot):
     }}
     "FileExclusion" "*.pdb"
     "FileExclusion" ".DS_Store"
+    "FileExclusion" "node_modules/.bin/*"
+    "FileExclusion" "*/node_modules/.bin/*"
 }}'''
 
 
@@ -149,16 +151,23 @@ def steam_config_vdf():
     return ""
 
 
-def restore_steam_config(steamcmd_path):
+def restore_steam_config(steamcmd_path, home=None):
     encoded = steam_config_vdf()
     if not encoded:
         return
+    data = base64.b64decode(encoded)
     steamcmd_dir = os.path.dirname(os.path.abspath(steamcmd_path)) if os.path.sep in steamcmd_path or (os.path.altsep and os.path.altsep in steamcmd_path) else os.getcwd()
-    config_dir = os.path.join(steamcmd_dir, "config")
-    os.makedirs(config_dir, exist_ok=True)
-    config_path = os.path.join(config_dir, "config.vdf")
-    with open(config_path, "wb") as f:
-        f.write(base64.b64decode(encoded))
+    config_paths = [os.path.join(steamcmd_dir, "config", "config.vdf")]
+    # Linux SteamCMD reads cached credentials from $HOME/Steam/config, not the install dir.
+    if platform.system() != "Windows":
+        steam_home = home or os.environ.get("HOME") or os.path.expanduser("~")
+        config_paths.append(os.path.join(steam_home, "Steam", "config", "config.vdf"))
+        config_paths.append(os.path.join(steam_home, ".steam", "steam", "config", "config.vdf"))
+    for config_path in config_paths:
+        os.makedirs(os.path.dirname(config_path), exist_ok=True)
+        with open(config_path, "wb") as f:
+            f.write(data)
+        os.chmod(config_path, 0o600)
 
 
 def steam_login_args():
@@ -208,7 +217,10 @@ if __name__ == "__main__":
 
         child_env = os.environ.copy()
         child_env["HOME"] = steamcmd_dir
-        restore_steam_config(steamcmd if os.path.isabs(steamcmd) or os.path.exists(steamcmd) else os.path.join(os.getcwd(), steamcmd))
+        restore_steam_config(
+            steamcmd if os.path.isabs(steamcmd) or os.path.exists(steamcmd) else os.path.join(os.getcwd(), steamcmd),
+            home=steamcmd_dir,
+        )
 
         result = subprocess.run(cmd, cwd=OUT_DIR, env=child_env)
         if result.returncode != 0:
