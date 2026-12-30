@@ -18,6 +18,7 @@ INTRO
 
 ### Bug Fixes
 - Fixed enemies counting as seen even if they were not visible yet in a troop and never became visible.
+- Fixed "You don't have the Archaic Hourglass" text showing outside the Ruined Fort.
 
 <br><br>
 
@@ -153,7 +154,6 @@ A bestiary, new bosses, balance changes, progression improvements, and more awai
 - Fixed Mini Green Slime encounter breaking if using Give Up to teleport to Solus Town and approaching it from the right.
 - Fixed the time display on the gold window not updating when opened as part of a message box.
 - Fixed active quest window showing during cutscenes.
-- Fixed "You don't have the Archaic Hourglass" text showing outside the Ruined Fort.
 - Fixed the quest window and time display not fading in/out properly.
 - Fixed Kevin's doorway.
 - Fixed sleeping in Telluria Castle resetting exhaustion and applying Well Rested AFTER already recovering.
