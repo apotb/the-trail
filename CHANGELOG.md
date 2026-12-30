@@ -1,5 +1,5 @@
 # Alpha 19.1: Better with Friends (??/??/????)
-INTRO
+Grab a friend and play The Trail together for the first time! Play on the official server, where you can chat with friends and adventurers from around the world. Form a guild, climb the Renown leaderboard, and reap the rewards of your fame. Take down powerful raid bosses such as Laeryidyean EX and Baron Smirnoff EX in the game's first-ever co-op battles. Play with everyone as you adventure throughout the Overworld, or host your own server if you just want a private game with friends.
 
 ### Online
 - Added online functionality.
