@@ -336,10 +336,15 @@ Bestiary.seedObtainedFromParty = function() {
     });
 };
 
+Bestiary.markEnemySeen = function(enemy) {
+    if (!enemy || enemy.isHidden()) return;
+    this.markSeen(enemy.enemyId());
+};
+
 Bestiary.markTroopSeen = function() {
     if (!$gameTroop) return;
     $gameTroop.members().forEach(function(enemy) {
-        if (enemy) Bestiary.markSeen(enemy.enemyId());
+        Bestiary.markEnemySeen(enemy);
     });
 };
 
@@ -806,18 +811,42 @@ BattleManager.startBattle = function() {
     Bestiary.markTroopSeen();
 };
 
+Bestiary.BattleManager_update = BattleManager.update;
+BattleManager.update = function() {
+    Bestiary.BattleManager_update.call(this);
+    if ($gameParty && $gameParty.inBattle && $gameParty.inBattle()) {
+        Bestiary.markTroopSeen();
+    }
+};
+
 Bestiary.Game_Enemy_setup = Game_Enemy.prototype.setup;
 Game_Enemy.prototype.setup = function(enemyId, x, y) {
     Bestiary.Game_Enemy_setup.call(this, enemyId, x, y);
     if ($gameParty && $gameParty.inBattle && $gameParty.inBattle()) {
-        Bestiary.markSeen(enemyId);
+        Bestiary.markEnemySeen(this);
+    }
+};
+
+Bestiary.Game_Enemy_transform = Game_Enemy.prototype.transform;
+Game_Enemy.prototype.transform = function(enemyId) {
+    Bestiary.Game_Enemy_transform.call(this, enemyId);
+    if ($gameParty && $gameParty.inBattle && $gameParty.inBattle()) {
+        Bestiary.markEnemySeen(this);
+    }
+};
+
+Bestiary.Game_BattlerBase_appear = Game_BattlerBase.prototype.appear;
+Game_BattlerBase.prototype.appear = function() {
+    Bestiary.Game_BattlerBase_appear.call(this);
+    if (this.isEnemy() && $gameParty && $gameParty.inBattle && $gameParty.inBattle()) {
+        Bestiary.markEnemySeen(this);
     }
 };
 
 Bestiary.Game_BattlerBase_die = Game_BattlerBase.prototype.die;
 Game_BattlerBase.prototype.die = function() {
     Bestiary.Game_BattlerBase_die.call(this);
-    if (this.isEnemy()) Bestiary.markDefeated(this.enemyId());
+    if (this.isEnemy() && !this.isHidden()) Bestiary.markDefeated(this.enemyId());
 };
 
 Bestiary.Game_Party_gainItem = Game_Party.prototype.gainItem;

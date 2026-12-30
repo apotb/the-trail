@@ -16,6 +16,9 @@ INTRO
 ### Changes
 - Removed Andrew's Guidance and Semi-Automatic Glizzy.
 
+### Bug Fixes
+- Fixed enemies counting as seen even if they were not visible yet in a troop and never became visible.
+
 <br><br>
 
 # Alpha 19: Laeryidyean's Forest 3.0 (12/28/2026)
