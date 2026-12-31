@@ -6,6 +6,10 @@ let steamTicket = null;
 
 const OFFICIAL_HOST = "play.thetrailrpg.com";
 const OFFICIAL_SERVER_URL = `wss://${OFFICIAL_HOST}`;
+// Matches js/server.js --dev: loopback only, Steam verification off, port 8081.
+const DEV_HOST = "127.0.0.1";
+const DEV_PORT = 8081;
+const DEV_SERVER_URL = `ws://${DEV_HOST}:${DEV_PORT}`;
 // Increase this when docs/privacy.html or docs/terms.html changes to ask players to accept again.
 const ONLINE_TERMS_VERSION = 1;
 const PRIVACY_POLICY_URL = "https://docs.thetrailrpg.com/privacy.html";
@@ -55,6 +59,16 @@ function sendPacket(data) {
 
 function isDebugSession() {
     return !!($gameTemp && $gameTemp.isPlaytest());
+}
+
+function usesDevServer() {
+    if ($gameTemp) return $gameTemp.isPlaytest();
+    return typeof Utils !== "undefined" && !!Utils.isOptionValid("test");
+}
+
+function defaultServer() {
+    if (usesDevServer()) return { url: DEV_SERVER_URL, host: DEV_HOST, official: false };
+    return { url: OFFICIAL_SERVER_URL, host: OFFICIAL_HOST, official: true };
 }
 
 function skipsOnlineRecords() {
@@ -118,7 +132,7 @@ function saveOnlineTerms(accepted) {
 function startMultiplayerConnection(address) {
     if (!hasAcceptedOnlineTerms()) return false;
     if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return false; // prevent duplicates
-    const server = address ? parseServerAddress(address) : { url: OFFICIAL_SERVER_URL, host: OFFICIAL_HOST, official: true };
+    const server = address ? parseServerAddress(address) : defaultServer();
     if (!server) return false;
 
     console.log(`🔌 Attempting to connect to ${server.url}...`);
@@ -1043,7 +1057,7 @@ function sendGuildRenown(troop, enemies, exr) {
     sendPacket({ type: "guild-renown", troop, enemies, exr });
 }
 
-// A lookup-only connection to the official server that never logs in.
+// A lookup-only connection to the default server that never logs in.
 function lookupRequest(type, payload={}) {
     return new Promise((resolve) => {
         let lookup = null;
@@ -1057,7 +1071,7 @@ function lookupRequest(type, payload={}) {
         };
         const timeout = setTimeout(() => finish(null), 8000);
         try {
-            lookup = new WebSocket(OFFICIAL_SERVER_URL);
+            lookup = new WebSocket(defaultServer().url);
         } catch (e) {
             finish(null);
             return;

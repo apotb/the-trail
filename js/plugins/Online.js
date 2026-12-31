@@ -538,7 +538,7 @@ Window_OnlineCommand.prototype.makeCommandList = function() {
     const active = !!socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING);
     this.addCommand("Guilds", 'guilds', isOnline());
     this.addCommand("Change representative", 'actor');
-    this.addCommand("Connect to main server", 'main', !active);
+    this.addCommand(usesDevServer() ? "Connect to dev server" : "Connect to main server", 'main', !active);
     this.addCommand("Connect to IP", 'connect', !active);
     this.addCommand("Disconnect", 'disconnect', active);
 };
